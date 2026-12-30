@@ -491,13 +491,64 @@
     </section>
   </main>
 
-  <!-- ================= STAGE 4 MODAL 1: BANGLA LOVE LETTER PAPER ================= -->
+  <!-- ================= STAGE 4 MODAL 1: ANIMATED ENVELOPE -> BANGLA LOVE LETTER (rFOOvaKmVn8 inspired) ================= -->
   <div id="modal-letter" class="modal" role="dialog" aria-modal="true" aria-labelledby="letter-title" aria-hidden="true">
     <div class="modal__backdrop" data-close-modal></div>
     <div class="modal__dialog modal__dialog--letter">
       <button class="modal__close modal__close--paper" type="button" data-close-modal aria-label="Close letter">✕</button>
 
-      <article class="letter-paper">
+      <!-- Step 1 & 2: Closed Velvet-Red Envelope -> Flap Opens -> Letter Slides Up with Hearts -->
+      <div id="envelope-stage" class="envelope-stage">
+        <p class="envelope-eyebrow">A Love Letter For Moon</p>
+
+        <div id="valentine-envelope" class="valentine-envelope" role="button" tabindex="0" aria-label="Open love envelope">
+          <!-- Floating Hearts popping out when envelope opens -->
+          <div class="env-hearts" aria-hidden="true">
+            <span class="env-heart env-heart--1">❤</span>
+            <span class="env-heart env-heart--2">💗</span>
+            <span class="env-heart env-heart--3">💕</span>
+          </div>
+
+          <!-- Back inside wall of envelope -->
+          <div class="env-back" aria-hidden="true"></div>
+
+          <!-- Peeking Cream Letter Card that slides out -->
+          <div id="env-letter-peek" class="env-letter-peek">
+            <p class="env-peek__title">My Love,</p>
+            <p class="env-peek__sub bn">আমার জান, আমার প্রিয়তমা</p>
+            <div class="env-peek__lines" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span class="short"></span>
+            </div>
+            <p class="env-peek__cta bn">পড়তে চিঠিতে ক্লিক করো 💌</p>
+          </div>
+
+          <!-- Front envelope side & bottom triangular flaps (pocket) -->
+          <div class="env-pocket" aria-hidden="true"></div>
+
+          <!-- Top 3D folding crimson flap -->
+          <div class="env-flap" aria-hidden="true"></div>
+
+          <!-- Embossed Gold Wax Seal (breaks/fades when opened) -->
+          <div class="env-wax-seal" aria-hidden="true">
+            <span>♥</span>
+          </div>
+        </div>
+
+        <p id="envelope-hint" class="envelope-hint">(tap the envelope to open it!)</p>
+        <button id="env-action-btn" class="chunky-btn chunky-btn--gold env-action-btn" type="button">
+          Open Envelope 💌
+        </button>
+      </div>
+
+      <!-- Step 3: Full Expanded Vintage Parchment Bangla Love Letter -->
+      <div id="letter-full-wrap" class="letter-full-wrap hidden">
+        <button id="env-replay-btn" class="env-replay-btn" type="button">
+          ↩ Replay Envelope
+        </button>
+
+        <article class="letter-paper">
         <div class="letter-paper__fold letter-paper__fold--top" aria-hidden="true"></div>
         <div class="letter-paper__fold letter-paper__fold--bottom" aria-hidden="true"></div>
 
@@ -546,6 +597,7 @@
           </div>
         </div>
       </article>
+      </div>
     </div>
   </div>
 

@@ -158,6 +158,14 @@
   const lightboxPrev = document.getElementById("lightbox-prev");
   const lightboxNext = document.getElementById("lightbox-next");
 
+  const envelopeStage = document.getElementById("envelope-stage");
+  const valentineEnvelope = document.getElementById("valentine-envelope");
+  const envLetterPeek = document.getElementById("env-letter-peek");
+  const envelopeHint = document.getElementById("envelope-hint");
+  const envActionBtn = document.getElementById("env-action-btn");
+  const letterFullWrap = document.getElementById("letter-full-wrap");
+  const envReplayBtn = document.getElementById("env-replay-btn");
+
   const sealPromiseBtn = document.getElementById("seal-promise-btn");
   const promiseMainContent = document.getElementById("promise-main-content");
   const loveExplosion = document.getElementById("love-explosion");
@@ -772,6 +780,71 @@
     if (e.key === "Escape" && activeModal) {
       closeModal(activeModal);
     }
+  });
+
+  // ---------------- Modal 1: Animated Velvet Envelope -> Full Bangla Letter ----------------
+  let envelopeOpened = false;
+
+  function resetEnvelopeState() {
+    envelopeOpened = false;
+    valentineEnvelope.classList.remove("is-opened");
+    envelopeStage.classList.remove("hidden");
+    letterFullWrap.classList.add("hidden");
+    envelopeHint.textContent = "(tap the envelope to open it!)";
+    envActionBtn.textContent = "Open Envelope 💌";
+  }
+
+  function openEnvelopeFlap() {
+    if (envelopeOpened) return;
+    envelopeOpened = true;
+    valentineEnvelope.classList.add("is-opened");
+    playPopSound();
+    const r = valentineEnvelope.getBoundingClientRect();
+    burstConfetti(r.left + r.width / 2, r.top + 40, 48, 0.78);
+    envelopeHint.textContent = "(click on the letter to read it!)";
+    envActionBtn.textContent = "Read Full Letter 📜";
+  }
+
+  function expandFullLetter() {
+    envelopeStage.classList.add("hidden");
+    letterFullWrap.classList.remove("hidden");
+    const dialog = document.querySelector(".modal__dialog--letter");
+    if (dialog) dialog.scrollTop = 0;
+  }
+
+  valentineEnvelope.addEventListener("click", (e) => {
+    if (!envelopeOpened) {
+      openEnvelopeFlap();
+    } else if (e.target.closest("#env-letter-peek")) {
+      expandFullLetter();
+    } else {
+      expandFullLetter();
+    }
+  });
+
+  valentineEnvelope.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (!envelopeOpened) openEnvelopeFlap();
+      else expandFullLetter();
+    }
+  });
+
+  envLetterPeek.addEventListener("click", (e) => {
+    if (!envelopeOpened) return;
+    e.stopPropagation();
+    expandFullLetter();
+  });
+
+  envActionBtn.addEventListener("click", () => {
+    if (!envelopeOpened) openEnvelopeFlap();
+    else expandFullLetter();
+  });
+
+  envReplayBtn.addEventListener("click", resetEnvelopeState);
+
+  document.querySelectorAll('[data-open-modal="modal-letter"]').forEach((btn) => {
+    btn.addEventListener("click", resetEnvelopeState);
   });
 
   // ---------------- Modal 3: Full-Modal Animated "I LOVE YOU jan" Reveal ----------------
