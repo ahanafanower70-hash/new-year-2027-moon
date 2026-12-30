@@ -729,7 +729,9 @@
   let pullStartY = 0;
   let pullAmount = 0;
   let arrowShot = false;
+  let heartHitDone = false;
   let arrowAnimId = null;
+  let arrowFallbackTimer = null;
 
   function setBowDraw(amount) {
     pullAmount = Math.max(0, Math.min(58, amount));
@@ -746,8 +748,11 @@
 
   function resetArcheryGame() {
     cancelAnimationFrame(arrowAnimId);
+    clearTimeout(arrowFallbackTimer);
+    arrowFallbackTimer = null;
     isPulling = false;
     arrowShot = false;
+    heartHitDone = false;
     targetHeart.classList.remove("is-hit");
     popBurst.classList.remove("is-bursting");
     archeryArena.classList.remove("hidden");
@@ -762,6 +767,7 @@
   function fireArrow(startPull = 38) {
     if (arrowShot) return;
     arrowShot = true;
+    heartHitDone = false;
     isPulling = false;
     shootBtn.disabled = true;
     aimGuide.setAttribute("opacity", "0");
@@ -779,7 +785,8 @@
     const startTime = performance.now();
 
     function step(now) {
-      const t = Math.min(1, (now - startTime) / duration);
+      if (heartHitDone) return;
+      const t = Math.max(0, Math.min(1, (now - startTime) / duration));
       // Fast confident arrow easing
       const eased = 1 - Math.pow(1 - t, 2.2);
       const dist = startDist + (endDist - startDist) * eased;
@@ -795,9 +802,19 @@
     }
 
     arrowAnimId = requestAnimationFrame(step);
+    // Safety fallback so low-power/throttled mobile browsers never get stuck before revealing the wish
+    clearTimeout(arrowFallbackTimer);
+    arrowFallbackTimer = setTimeout(() => {
+      if (!heartHitDone) onHeartHit();
+    }, duration + 160);
   }
 
   function onHeartHit() {
+    if (heartHitDone) return;
+    heartHitDone = true;
+    cancelAnimationFrame(arrowAnimId);
+    clearTimeout(arrowFallbackTimer);
+    arrowFallbackTimer = null;
     playPopSound();
     targetHeart.classList.add("is-hit");
     popBurst.classList.add("is-bursting");
