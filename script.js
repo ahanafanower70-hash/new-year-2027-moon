@@ -927,14 +927,117 @@
   // ---------------- Stage 3 & 4: Modals ----------------
   let activeModal = null;
 
-  function openModal(modalId) {
+  const STAR_UNLOCK_RULES = {
+    "modal-letter": { req: 10, label: "তোমার জন্য চিঠি", emoji: "💌" },
+    "modal-gallery": { req: 20, label: "আমাদের ১৫টি স্মৃতি", emoji: "📸" },
+    "modal-promise": { req: 20, label: "নতুন বছরের প্রতিশ্রুতি", emoji: "💝" },
+    "modal-chat": { req: 50, label: "আমাদের ছোট্ট চ্যাট", emoji: "💬" },
+  };
+
+  function getStarRequirement(modalId) {
+    return STAR_UNLOCK_RULES[modalId] ? STAR_UNLOCK_RULES[modalId].req : 0;
+  }
+
+  function updateStarUnlockUI(justUnlockedIds = []) {
+    if (starScoreCount) starScoreCount.textContent = String(caughtStars);
+    const missionCount = document.getElementById("mission-star-count");
+    if (missionCount) missionCount.textContent = String(caughtStars);
+
+    const fill = document.getElementById("star-mission-fill");
+    if (fill) {
+      const pct = Math.max(0, Math.min(100, (caughtStars / 50) * 100));
+      fill.style.width = `${pct}%`;
+    }
+
+    const nextHint = document.getElementById("mission-next-hint");
+    if (nextHint) {
+      if (caughtStars < 10) {
+        nextHint.textContent = `পরের আনলক: আরও ${10 - caughtStars}টি তারায় চিঠি 💌`;
+      } else if (caughtStars < 20) {
+        nextHint.textContent = `পরের আনলক: আরও ${20 - caughtStars}টি তারায় স্মৃতি ও প্রতিশ্রুতি 📸💝`;
+      } else if (caughtStars < 50) {
+        nextHint.textContent = `পরের আনলক: আরও ${50 - caughtStars}টি তারায় চ্যাট 💬`;
+      } else {
+        nextHint.textContent = "সব সারপ্রাইজ আনলক হয়ে গেছে! 🎉💖";
+      }
+    }
+
+    const ms10 = document.getElementById("ms-10");
+    const ms20 = document.getElementById("ms-20");
+    const ms50 = document.getElementById("ms-50");
+    if (ms10) {
+      ms10.classList.toggle("is-unlocked", caughtStars >= 10);
+      ms10.textContent = caughtStars >= 10 ? "✅ ১০: চিঠি খোলা!" : "💌 ১০: চিঠি";
+    }
+    if (ms20) {
+      ms20.classList.toggle("is-unlocked", caughtStars >= 20);
+      ms20.textContent = caughtStars >= 20 ? "✅ ২০: স্মৃতি+প্রতিশ্রুতি!" : "📸 ২০: স্মৃতি+প্রতিশ্রুতি";
+    }
+    if (ms50) {
+      ms50.classList.toggle("is-unlocked", caughtStars >= 50);
+      ms50.textContent = caughtStars >= 50 ? "✅ ৫০: চ্যাট খোলা!" : "💬 ৫০: চ্যাট";
+    }
+
+    document.querySelectorAll(".surprise-card[data-star-req]").forEach((card) => {
+      const req = Number(card.dataset.starReq) || 0;
+      const modalId = card.dataset.openModal;
+      const unlocked = caughtStars >= req;
+      card.classList.toggle("is-star-locked", !unlocked);
+      card.setAttribute("aria-disabled", String(!unlocked));
+
+      const badge = card.querySelector(".card-lock-badge");
+      if (badge) {
+        if (unlocked) {
+          badge.classList.add("hidden");
+        } else {
+          badge.classList.remove("hidden");
+          badge.textContent = `🔒 ${caughtStars} / ${req} ⭐`;
+        }
+      }
+
+      const cta = card.querySelector(".surprise-card__cta");
+      if (cta) {
+        if (!cta.dataset.openLabel) cta.dataset.openLabel = cta.textContent.trim();
+        cta.textContent = unlocked ? cta.dataset.openLabel : `আরও ${req - caughtStars}টি তারা ধরো 🔒`;
+      }
+
+      if (unlocked && justUnlockedIds.includes(modalId)) {
+        card.classList.remove("is-just-unlocked");
+        void card.offsetWidth;
+        card.classList.add("is-just-unlocked");
+        setTimeout(() => card.classList.remove("is-just-unlocked"), 700);
+      }
+    });
+  }
+
+  function handleLockedCardTap(modalId, cardEl) {
+    const rule = STAR_UNLOCK_RULES[modalId];
+    if (!rule) return;
+    const need = rule.req - caughtStars;
+    playCuteBoop();
+    if (cardEl) {
+      cardEl.classList.remove("is-locked-shake");
+      void cardEl.offsetWidth;
+      cardEl.classList.add("is-locked-shake");
+      setTimeout(() => cardEl.classList.remove("is-locked-shake"), 460);
+    }
+    showToast(`${rule.emoji} "${rule.label}" খুলতে আরও ${need}টি তারা ধরো, জান! ⭐`, 2400);
+  }
+
+  function openModal(modalId, triggerEl = null) {
+    const req = getStarRequirement(modalId);
+    if (req > 0 && caughtStars < req) {
+      handleLockedCardTap(modalId, triggerEl);
+      return false;
+    }
     const modal = document.getElementById(modalId);
-    if (!modal) return;
+    if (!modal) return false;
     activeModal = modal;
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     const dialog = modal.querySelector(".modal__dialog");
     if (dialog) dialog.scrollTop = 0;
+    return true;
   }
 
   function closeModal(modal) {
@@ -952,7 +1055,20 @@
   }
 
   document.querySelectorAll("[data-open-modal]").forEach((trigger) => {
-    trigger.addEventListener("click", () => openModal(trigger.dataset.openModal));
+    trigger.addEventListener("click", () => {
+      const id = trigger.dataset.openModal;
+      const opened = openModal(id, trigger);
+      if (!opened) return;
+      if (id === "modal-letter") resetEnvelopeState();
+      if (id === "modal-promise") resetPromiseModal();
+      if (id === "modal-chat") {
+        if (chatUnlocked) showChatRoom();
+        else showChatLock();
+      }
+      if (id === "modal-fireworks") {
+        setTimeout(startFireworksShow, 60);
+      }
+    });
   });
 
   document.querySelectorAll("[data-close-modal]").forEach((closer) => {
@@ -1217,9 +1333,7 @@
 
   envReplayBtn.addEventListener("click", resetEnvelopeState);
 
-  document.querySelectorAll('[data-open-modal="modal-letter"]').forEach((btn) => {
-    btn.addEventListener("click", resetEnvelopeState);
-  });
+  // Reset/init hooks are handled centrally inside the guarded [data-open-modal] click handler.
 
   // ---------------- Modal 3: Wax-Sealed ("সিলগালা") Vintage Parchment Promise + Typographic Rose Bouquet ----------------
   let promiseSealBroken = false;
@@ -1563,11 +1677,10 @@
     setTimeout(resetPromiseModal, 360);
   });
 
-  document.querySelectorAll('[data-open-modal="modal-promise"]').forEach((btn) => {
-    btn.addEventListener("click", resetPromiseModal);
-  });
+  // Promise modal reset handled centrally inside the guarded [data-open-modal] click handler.
 
   // ---------------- Interactive Catchable Diagonal Shooting Stars on Stage 3 Hub ----------------
+  const STAR_COUNT_KEY = "moon_2027_caught_stars_v1";
   const STAR_WISHES = [
     "I love you! 💖",
     "Forever Moon 🌙",
@@ -1581,6 +1694,20 @@
   const STAR_ICONS = ["⭐", "🌟", "✨", "💫"];
   let starTimer = null;
   let caughtStars = 0;
+  try {
+    const savedStars = parseInt(localStorage.getItem(STAR_COUNT_KEY) || "0", 10);
+    if (Number.isFinite(savedStars) && savedStars > 0) caughtStars = savedStars;
+  } catch {
+    // ignore
+  }
+
+  function saveStarCount() {
+    try {
+      localStorage.setItem(STAR_COUNT_KEY, String(caughtStars));
+    } catch {
+      // ignore
+    }
+  }
 
   function playStarChime() {
     try {
@@ -1610,7 +1737,7 @@
 
   function spawnShootingStar() {
     if (!stageHub.classList.contains("stage--active") || !fallingStarsLayer) return;
-    if (fallingStarsLayer.children.length >= 6) return;
+    if (fallingStarsLayer.children.length >= 8) return;
 
     const star = document.createElement("div");
     star.className = "catch-star";
@@ -1626,13 +1753,13 @@
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const fromRight = Math.random() > 0.25;
-    const startX = fromRight ? vw * (0.45 + Math.random() * 0.62) : vw * (0.02 + Math.random() * 0.48);
-    const startY = -65 - Math.random() * 40;
-    const dx = fromRight ? -(vw * (0.48 + Math.random() * 0.32)) : vw * (0.48 + Math.random() * 0.32);
+    const fromRight = Math.random() > 0.35;
+    const startX = fromRight ? vw * (0.28 + Math.random() * 0.72) : vw * (0.04 + Math.random() * 0.65);
+    const startY = -55 - Math.random() * 35;
+    const dx = fromRight ? -(vw * (0.38 + Math.random() * 0.36)) : vw * (0.38 + Math.random() * 0.36);
     const dy = vh + 140;
     const tailAngleDeg = (Math.atan2(-dy, -dx) * 180) / Math.PI;
-    const dur = 4.2 + Math.random() * 2.8;
+    const dur = 5.0 + Math.random() * 2.2;
 
     star.style.setProperty("--start-x", `${startX}px`);
     star.style.setProperty("--start-y", `${startY}px`);
@@ -1663,15 +1790,35 @@
     star.style.setProperty("--catch-y", `${rect.top}px`);
     star.classList.add("is-caught");
 
+    const prevStars = caughtStars;
     caughtStars += 1;
-    starScoreCount.textContent = String(caughtStars);
+    saveStarCount();
     starScorePill.classList.remove("is-bump");
     void starScorePill.offsetWidth;
     starScorePill.classList.add("is-bump");
     setTimeout(() => starScorePill.classList.remove("is-bump"), 220);
 
-    playStarChime();
-    burstConfetti(cx, cy, 28, 0.78);
+    const justUnlocked = [];
+    if (prevStars < 10 && caughtStars >= 10) justUnlocked.push("modal-letter");
+    if (prevStars < 20 && caughtStars >= 20) justUnlocked.push("modal-gallery", "modal-promise");
+    if (prevStars < 50 && caughtStars >= 50) justUnlocked.push("modal-chat");
+
+    updateStarUnlockUI(justUnlocked);
+
+    if (justUnlocked.length > 0) {
+      playPopSound();
+      burstConfetti(window.innerWidth * 0.5, window.innerHeight * 0.35, 110, 1.08);
+      if (justUnlocked.includes("modal-letter")) {
+        showToast("🎉 ১০টি তারা ধরেছো! \"তোমার জন্য চিঠি\" খুলে গেছে! 💌", 3200);
+      } else if (justUnlocked.includes("modal-gallery")) {
+        showToast("🎉 ২০টি তারা ধরেছো! \"১৫টি স্মৃতি\" ও \"প্রতিশ্রুতি\" খুলে গেছে! 📸💝", 3400);
+      } else if (justUnlocked.includes("modal-chat")) {
+        showToast("🎉 ৫০টি তারা ধরেছো! \"আমাদের ছোট্ট চ্যাট\" আনলক হয়েছে! 💬💖", 3600);
+      }
+    } else {
+      playStarChime();
+      burstConfetti(cx, cy, 28, 0.78);
+    }
 
     const wish = document.createElement("span");
     wish.className = "star-wish-float bn";
@@ -1691,7 +1838,7 @@
       return;
     }
     const stars = fallingStarsLayer ? fallingStarsLayer.querySelectorAll(".catch-star") : [];
-    const hitRadius = 56; // Generous thumb hitbox for mobile!
+    const hitRadius = 64; // Extra-generous thumb hitbox for mobile!
     for (const star of stars) {
       if (star.dataset.caught === "1") continue;
       const r = star.getBoundingClientRect();
@@ -1709,11 +1856,11 @@
   });
 
   function startFallingStars() {
-    if (prefersReducedMotion || starTimer) return;
+    if (starTimer) return;
     spawnShootingStar();
-    setTimeout(spawnShootingStar, 450);
-    setTimeout(spawnShootingStar, 1050);
-    starTimer = setInterval(spawnShootingStar, 1250);
+    setTimeout(spawnShootingStar, 320);
+    setTimeout(spawnShootingStar, 760);
+    starTimer = setInterval(spawnShootingStar, 900);
   }
 
   function stopFallingStars() {
@@ -2583,12 +2730,7 @@
 
   chatRelockBtn.addEventListener("click", showChatLock);
 
-  document.querySelectorAll('[data-open-modal="modal-chat"]').forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (chatUnlocked) showChatRoom();
-      else showChatLock();
-    });
-  });
+  // Chat modal open handled centrally inside the guarded [data-open-modal] click handler.
 
   // ---------------- Modal 5: Fullscreen Realistic Fireworks ("আতশবাজি") Show ----------------
   const fwCtx = fireworksCanvas ? fireworksCanvas.getContext("2d") : null;
@@ -2889,11 +3031,7 @@
     if (fwBurstMessages) fwBurstMessages.innerHTML = "";
   }
 
-  document.querySelectorAll('[data-open-modal="modal-fireworks"]').forEach((btn) => {
-    btn.addEventListener("click", () => {
-      setTimeout(startFireworksShow, 60);
-    });
-  });
+  // Fireworks show start handled centrally inside the guarded [data-open-modal] click handler.
 
   if (fireworksCanvas) {
     fireworksCanvas.addEventListener("pointerdown", (e) => {
@@ -3364,6 +3502,7 @@
   initDeckDots();
   paintDeckCard(0);
   syncSongUI();
+  updateStarUnlockUI();
   initYouTubePlayer();
   updateMuteUI();
   resizeCanvases();

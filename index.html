@@ -65,14 +65,14 @@
       </div>
 
       <div class="music-tabs" role="tablist" aria-label="Choose version">
-        <button class="music-tab is-active" type="button" data-version="full" data-video-id="LMnJp_dSdnw" role="tab"
-          aria-selected="true">
-          Full Song
-        </button>
-        <button class="music-tab" type="button" data-version="lyrics" data-video-id="j-CXd_qc4CY" role="tab"
-          aria-selected="false">
-          Lyrics
-        </button>
+          <button class="music-tab is-active" type="button" data-version="full" data-video-id="LMnJp_dSdnw" role="tab"
+            aria-selected="true">
+            Full Song
+          </button>
+            <button class="music-tab" type="button" data-version="lyrics" data-video-id="j-CXd_qc4CY" role="tab"
+              aria-selected="false">
+              Lyrics
+            </button>
       </div>
 
       <div class="music-panel__frame-wrap">
@@ -414,7 +414,21 @@
           <span class="hub-pill">✨ Forever Yours • 2024 — 2027 ✨</span>
           <h2 class="hub-title">Happy New Year, <span>Moon</span>!</h2>
           <p class="hub-subtitle bn">এই রাতের প্রতিটি তারা আর আমার প্রতিটি নিঃশ্বাসে শুধু তুমিই আছো</p>
-          <p class="star-catch-tip bn">✨ আকাশ থেকে পড়া তারাগুলো ছুঁয়ে ধরে দেখো! ✨</p>
+          <p class="star-catch-tip bn">✨ আকাশ থেকে পড়া তারাগুলো ধরো — ১০টিতে চিঠি, ২০টিতে স্মৃতি ও প্রতিশ্রুতি, ৫০টিতে চ্যাট! ✨</p>
+          <div id="star-mission-bar" class="star-mission-bar" aria-label="Star unlock progress">
+            <div class="star-mission-top">
+              <span class="star-mission-count bn">ধরা হয়েছে: <strong id="mission-star-count">0</strong> / 50 ⭐</span>
+              <span id="mission-next-hint" class="star-mission-next bn">পরের আনলক: ১০টি তারায় চিঠি 💌</span>
+            </div>
+            <div class="star-mission-track" aria-hidden="true">
+              <div id="star-mission-fill" class="star-mission-fill"></div>
+            </div>
+            <div class="star-milestones">
+              <span id="ms-10" class="star-milestone bn">💌 ১০: চিঠি</span>
+              <span id="ms-20" class="star-milestone bn">📸 ২০: স্মৃতি+প্রতিশ্রুতি</span>
+              <span id="ms-50" class="star-milestone bn">💬 ৫০: চ্যাট</span>
+            </div>
+          </div>
         </header>
 
         <!-- Adorable Cartoon Penguin Duo on cozy cloud cushion -->
@@ -495,202 +509,216 @@
           </svg>
         </div>
 
-        <!-- Cute Integrated Mini Vinyl Song Card with Song Switcher -->
-        <div class="hub-song-card cartoon-card" aria-label="Now playing song card">
-          <div class="hub-song-top">
-            <div id="hub-vinyl" class="hub-vinyl" aria-hidden="true">
-              <span class="hub-vinyl__grooves"></span>
-              <span class="hub-vinyl__center">♥</span>
-            </div>
-            <div class="hub-song-meta">
-              <span class="hub-song-kicker">♪ NOW PLAYING</span>
-              <p id="hub-song-title" class="hub-song-title">♥ Darkhaast</p>
-              <p id="hub-song-sub" class="hub-song-sub">Tu Meri Baahon Mein Duniya Bhula De</p>
-            </div>
-            <div class="hub-song-actions">
-              <button id="hub-song-mute" class="hub-song-btn hub-song-btn--mute" type="button"
-                aria-label="Mute or unmute song">
-                <span id="hub-mute-icon">🔊</span>
-              </button>
-              <button id="hub-song-open" class="hub-song-btn hub-song-btn--open" type="button"
-                aria-label="Open music player">
-                ♫
-              </button>
-            </div>
-          </div>
-
-          <div class="hub-song-switcher" role="group" aria-label="Switch song">
-            <button class="hub-song-pill is-active" type="button" data-song-id="darkhaast" aria-pressed="true">
-              ♥ Darkhaast
-            </button>
-            <button class="hub-song-pill bn" type="button" data-song-id="sobtai-tumi" aria-pressed="false">
-              🎧 সবটাই তুমি (EDM)
-            </button>
-          </div>
-        </div>
-
-        <!-- Four Extra-Cute Kawaii Illustrated Cartoon Surprise Cards (2x2 on laptop, 1 col on mobile) -->
-        <div class="hub-grid">
-          <button class="surprise-card surprise-card--pink cartoon-card" type="button" data-open-modal="modal-letter">
-            <span class="surprise-card__badge">01</span>
-            <span class="surprise-card__sticker" aria-hidden="true">
-              <svg viewBox="0 0 96 84" class="sticker-svg">
-                <ellipse cx="48" cy="76" rx="32" ry="5" fill="rgba(45,30,46,0.14)" />
-                <path class="sticker-mini-heart"
-                  d="M72 22 C72 22, 63 16, 63 11 C63 8, 65.5 6, 68 6 C69.8 6, 71 7.2, 72 8.6 C73 7.2, 74.2 6, 76 6 C78.5 6, 81 8, 81 11 C81 16, 72 22, 72 22 Z"
-                  fill="#ff5d96" stroke="#2d1e2e" stroke-width="2.4" />
-                <path d="M21 18 L23 23 L28 25 L23 27 L21 32 L19 27 L14 25 L19 23 Z" fill="#ffd166" stroke="#2d1e2e"
-                  stroke-width="2" stroke-linejoin="round" />
-                <rect x="14" y="28" width="68" height="44" rx="10" fill="#fffaf4" stroke="#2d1e2e" stroke-width="3.5" />
-                <path d="M16 30 L48 53 L80 30" fill="#ffe0ea" stroke="#2d1e2e" stroke-width="3.5"
-                  stroke-linejoin="round" />
-                <path d="M16 70 L39 50 M80 70 L57 50" stroke="#2d1e2e" stroke-width="2.8" stroke-linecap="round"
-                  opacity="0.55" />
-                <circle cx="48" cy="51" r="11.5" fill="#ff6f96" stroke="#2d1e2e" stroke-width="3" />
-                <path
-                  d="M48 56.5 C48 56.5, 42 52.5, 42 48.8 C42 46.8, 43.6 45.4, 45.4 45.4 C46.6 45.4, 47.4 46.2, 48 47.1 C48.6 46.2, 49.4 45.4, 50.6 45.4 C52.4 45.4, 54 46.8, 54 48.8 C54 52.5, 48 56.5, 48 56.5 Z"
-                  fill="#fff5f8" />
-                <circle cx="30" cy="59" r="2.2" fill="#2d1e2e" />
-                <circle cx="66" cy="59" r="2.2" fill="#2d1e2e" />
-                <ellipse cx="26" cy="63" rx="3.8" ry="2" fill="#ff9eb5" opacity="0.8" />
-                <ellipse cx="70" cy="63" rx="3.8" ry="2" fill="#ff9eb5" opacity="0.8" />
-              </svg>
-            </span>
-            <h3 class="surprise-card__title bn">তোমার জন্য চিঠি</h3>
-            <p class="surprise-card__desc bn">হৃদয়ের সব কথা যা শুধু তোমাকেই বলতে চাই</p>
-            <span class="surprise-card__cta">Open Letter →</span>
-          </button>
-
-          <button class="surprise-card surprise-card--gold cartoon-card" type="button" data-open-modal="modal-gallery">
-            <span class="surprise-card__badge">02</span>
-            <span class="surprise-card__sticker" aria-hidden="true">
-              <svg viewBox="0 0 96 84" class="sticker-svg">
-                <ellipse cx="48" cy="76" rx="33" ry="5" fill="rgba(45,30,46,0.14)" />
-                <rect x="28" y="21" width="22" height="10" rx="4" fill="#ff85a7" stroke="#2d1e2e" stroke-width="3" />
-                <rect x="61" y="22" width="12" height="9" rx="3.5" fill="#fff" stroke="#2d1e2e" stroke-width="2.8" />
-                <rect x="14" y="28" width="68" height="44" rx="13" fill="#fff6e0" stroke="#2d1e2e" stroke-width="3.5" />
-                <rect x="14" y="38" width="68" height="16" fill="#ffd166" stroke="#2d1e2e" stroke-width="2.6"
-                  opacity="0.9" />
-                <circle cx="48" cy="49" r="16.5" fill="#fff" stroke="#2d1e2e" stroke-width="3.5" />
-                <circle cx="48" cy="49" r="11" fill="#46445f" stroke="#2d1e2e" stroke-width="2.8" />
-                <circle cx="44" cy="45" r="3.4" fill="#fff" opacity="0.85" />
-                <path
-                  d="M51 52.5 C51 52.5, 46 49.4, 46 46.8 C46 45.4, 47.2 44.3, 48.5 44.3 C49.4 44.3, 50.4 44.9, 51 45.8 C51.6 44.9, 52.6 44.3, 53.5 44.3 C54.8 44.3, 56 45.4, 56 46.8 C56 49.4, 51 52.5, 51 52.5 Z"
-                  fill="#ff85a7" />
-                <ellipse cx="26" cy="58" rx="4.2" ry="2.4" fill="#ff9eb5" opacity="0.82" />
-                <ellipse cx="70" cy="58" rx="4.2" ry="2.4" fill="#ff9eb5" opacity="0.82" />
-                <path d="M77 10 L79 15 L84 17 L79 19 L77 24 L75 19 L70 17 L75 15 Z" fill="#ffd166" stroke="#2d1e2e"
-                  stroke-width="2" stroke-linejoin="round" />
-              </svg>
-            </span>
-            <h3 class="surprise-card__title bn">আমাদের ১৫টি স্মৃতি</h3>
-            <p class="surprise-card__desc bn">একসাথে কাটানো সবচেয়ে সুন্দর পনেরোটি মুহূর্ত</p>
-            <span class="surprise-card__cta">View Gallery →</span>
-          </button>
-
-          <button class="surprise-card surprise-card--mint cartoon-card" type="button" data-open-modal="modal-promise">
-            <span class="surprise-card__badge">03</span>
-            <span class="surprise-card__sticker" aria-hidden="true">
-              <svg viewBox="0 0 96 84" class="sticker-svg">
-                <ellipse cx="48" cy="76" rx="30" ry="5" fill="rgba(45,30,46,0.14)" />
-                <path d="M18 18 L20 22 L24 24 L20 26 L18 30 L16 26 L12 24 L16 22 Z" fill="#ffd166" stroke="#2d1e2e"
-                  stroke-width="2" stroke-linejoin="round" />
-                <path d="M79 20 L81 24 L85 26 L81 28 L79 32 L77 28 L73 26 L77 24 Z" fill="#ff85a7" stroke="#2d1e2e"
-                  stroke-width="2" stroke-linejoin="round" />
-                <path
-                  d="M40 65 C40 65, 16 50, 16 34 C16 24, 24 18, 32 18 C36.5 18, 39.5 21, 41 24.5 C42.5 21, 45.5 18, 50 18 C58 18, 65 24, 65 34 C65 50, 40 65, 40 65 Z"
-                  fill="#ff85a7" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
-                <path class="sticker-mini-heart"
-                  d="M62 69 C62 69, 44 58, 44 45 C44 38, 50 33, 56 33 C59.2 33, 61.2 35.2, 62 37.8 C62.8 35.2, 64.8 33, 68 33 C74 33, 80 38, 80 45 C80 58, 62 69, 62 69 Z"
-                  fill="#ffd166" stroke="#2d1e2e" stroke-width="3.2" stroke-linejoin="round" />
-                <circle cx="33" cy="39" r="2.6" fill="#2d1e2e" />
-                <circle cx="46" cy="39" r="2.6" fill="#2d1e2e" />
-                <path d="M37 45 Q39.5 48 42 45" fill="none" stroke="#2d1e2e" stroke-width="2.4"
-                  stroke-linecap="round" />
-                <ellipse cx="28" cy="43" rx="3.4" ry="2" fill="#ffe0ea" opacity="0.9" />
-                <circle cx="57" cy="49" r="2.2" fill="#2d1e2e" />
-                <circle cx="67" cy="49" r="2.2" fill="#2d1e2e" />
-                <path d="M60 54 Q62 56.5 64 54" fill="none" stroke="#2d1e2e" stroke-width="2.1"
-                  stroke-linecap="round" />
-              </svg>
-            </span>
-            <h3 class="surprise-card__title bn">নতুন বছরের প্রতিশ্রুতি</h3>
-            <p class="surprise-card__desc bn">২০২৭ আর বাকি সারা জীবনের জন্য আমার কথা</p>
-            <span class="surprise-card__cta">Read Promise →</span>
-          </button>
-
-          <button class="surprise-card surprise-card--lavender cartoon-card" type="button" data-open-modal="modal-chat">
-            <span class="surprise-card__badge">04</span>
-            <span class="surprise-card__sticker" aria-hidden="true">
-              <svg viewBox="0 0 96 84" class="sticker-svg">
-                <ellipse cx="48" cy="76" rx="31" ry="5" fill="rgba(45,30,46,0.14)" />
-                <path d="M74 14 L76 19 L81 21 L76 23 L74 28 L72 23 L67 21 L72 19 Z" fill="#ffd166" stroke="#2d1e2e"
-                  stroke-width="2" stroke-linejoin="round" />
-                <path
-                  d="M16 24 C16 17, 22 12, 30 12 L58 12 C66 12, 72 17, 72 24 L72 40 C72 47, 66 52, 58 52 L34 52 L22 61 L24 52 C19 50, 16 45, 16 40 Z"
-                  fill="#ebe3ff" stroke="#2d1e2e" stroke-width="3.4" stroke-linejoin="round" />
-                <circle cx="33" cy="31" r="2.6" fill="#2d1e2e" />
-                <circle cx="53" cy="31" r="2.6" fill="#2d1e2e" />
-                <path d="M39 36 Q43 40 47 36" fill="none" stroke="#2d1e2e" stroke-width="2.4" stroke-linecap="round" />
-                <ellipse cx="27" cy="35" rx="3.4" ry="2" fill="#ff9eb5" opacity="0.78" />
-                <ellipse cx="59" cy="35" rx="3.4" ry="2" fill="#ff9eb5" opacity="0.78" />
-                <path
-                  d="M40 41 C40 33, 46 28, 53 28 L71 28 C78 28, 84 33, 84 41 L84 53 C84 60, 78 65, 71 65 L69 65 L73 73 L61 65 L53 65 C46 65, 40 60, 40 53 Z"
-                  fill="#ff85a7" stroke="#2d1e2e" stroke-width="3.2" stroke-linejoin="round" />
-                <path class="sticker-mini-heart"
-                  d="M62 55 C62 55, 53 49, 53 43.5 C53 40.5, 55.5 38.5, 58 38.5 C59.8 38.5, 61.1 39.6, 62 41 C62.9 39.6, 64.2 38.5, 66 38.5 C68.5 38.5, 71 40.5, 71 43.5 C71 49, 62 55, 62 55 Z"
-                  fill="#fff5f8" stroke="#2d1e2e" stroke-width="2" />
-              </svg>
-            </span>
-            <h3 class="surprise-card__title bn">আমাদের ছোট্ট চ্যাট</h3>
-            <p class="surprise-card__desc bn">শুধু আমাদের দুজনের মিষ্টি কথা বলার জায়গা</p>
-            <span class="surprise-card__cta">Open Chat →</span>
-          </button>
-
-          <!-- 05: Interactive Fireworks Celebration Button Card -->
-          <button id="fireworks-card-btn" class="surprise-card surprise-card--fireworks cartoon-card" type="button"
-            data-open-modal="modal-fireworks">
-            <span class="surprise-card__badge">05</span>
-            <div class="fw-card-layout">
-              <span class="surprise-card__sticker fw-card-sticker" aria-hidden="true">
-                <svg viewBox="0 0 96 84" class="sticker-svg">
-                  <g stroke="#2d1e2e" stroke-width="2.6" stroke-linecap="round">
-                    <line x1="48" y1="42" x2="48" y2="10" />
-                    <line x1="48" y1="42" x2="76" y2="20" />
-                    <line x1="48" y1="42" x2="80" y2="48" />
-                    <line x1="48" y1="42" x2="66" y2="70" />
-                    <line x1="48" y1="42" x2="30" y2="70" />
-                    <line x1="48" y1="42" x2="16" y2="48" />
-                    <line x1="48" y1="42" x2="20" y2="20" />
-                  </g>
-                  <circle cx="48" cy="10" r="5" fill="#ffd166" stroke="#2d1e2e" stroke-width="2.2" />
-                  <circle cx="76" cy="20" r="5" fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2.2" />
-                  <circle cx="80" cy="48" r="4.5" fill="#7be5d6" stroke="#2d1e2e" stroke-width="2.2" />
-                  <circle cx="66" cy="70" r="4.5" fill="#ffd166" stroke="#2d1e2e" stroke-width="2.2" />
-                  <circle cx="30" cy="70" r="4.5" fill="#ff9eb5" stroke="#2d1e2e" stroke-width="2.2" />
-                  <circle cx="16" cy="48" r="4.5" fill="#ffe28a" stroke="#2d1e2e" stroke-width="2.2" />
-                  <circle cx="20" cy="20" r="5" fill="#c8a8ff" stroke="#2d1e2e" stroke-width="2.2" />
-                  <circle class="sticker-mini-heart" cx="48" cy="42" r="10" fill="#fff5cc" stroke="#2d1e2e"
-                    stroke-width="2.8" />
-                  <path
-                    d="M48 46 C48 46, 42.5 42.5, 42.5 39.2 C42.5 37.3, 44 36, 45.6 36 C46.8 36, 47.5 36.7, 48 37.5 C48.5 36.7, 49.2 36, 50.4 36 C52 36, 53.5 37.3, 53.5 39.2 C53.5 42.5, 48 46, 48 46 Z"
-                    fill="#ff5d96" />
-                </svg>
-              </span>
-              <div class="fw-card-copy">
-                <h3 class="surprise-card__title bn">আতশবাজি ফুটাও! 🎆</h3>
-                <p class="surprise-card__desc bn">চাপ দাও — আকাশ জুড়ে আতশবাজি ফুটে তোমায় ২০২৭-এ স্বাগত জানাবে</p>
+            <!-- Cute Integrated Mini Vinyl Song Card with Song Switcher -->
+            <div class="hub-song-card cartoon-card" aria-label="Now playing song card">
+              <div class="hub-song-top">
+                <div id="hub-vinyl" class="hub-vinyl" aria-hidden="true">
+                  <span class="hub-vinyl__grooves"></span>
+                  <span class="hub-vinyl__center">♥</span>
+                </div>
+                <div class="hub-song-meta">
+                  <span class="hub-song-kicker">♪ NOW PLAYING</span>
+                  <p id="hub-song-title" class="hub-song-title">♥ Darkhaast</p>
+                  <p id="hub-song-sub" class="hub-song-sub">Tu Meri Baahon Mein Duniya Bhula De</p>
+                </div>
+                <div class="hub-song-actions">
+                  <button id="hub-song-mute" class="hub-song-btn hub-song-btn--mute" type="button"
+                    aria-label="Mute or unmute song">
+                    <span id="hub-mute-icon">🔊</span>
+                  </button>
+                  <button id="hub-song-open" class="hub-song-btn hub-song-btn--open" type="button"
+                    aria-label="Open music player">
+                    ♫
+                  </button>
+                </div>
               </div>
-              <span class="surprise-card__cta fw-card-cta">Launch Fireworks 🎆</span>
-            </div>
-          </button>
-        </div>
 
-        <footer class="hub-footer">
-          <p>Made with endless love for <span>Moon</span> • Happy New Year 2027 💖</p>
-          <p class="creator-credit">Creator: <span>Ahanaf Anwar Piash</span></p>
-        </footer>
-      </div>
+                  <div class="hub-song-switcher" role="group" aria-label="Switch song">
+                    <button class="hub-song-pill is-active" type="button" data-song-id="darkhaast" aria-pressed="true">
+                      ♥ Darkhaast
+                    </button>
+                      <button class="hub-song-pill bn" type="button" data-song-id="sobtai-tumi" aria-pressed="false">
+                        🎧 সবটাই তুমি (EDM)
+                      </button>
+                  </div>
+              </div>
+
+              <!-- Four Extra-Cute Kawaii Illustrated Cartoon Surprise Cards (2x2 on laptop, 1 col on mobile) -->
+              <div class="hub-grid">
+                <button class="surprise-card surprise-card--pink cartoon-card is-star-locked" type="button"
+                  data-open-modal="modal-letter" data-star-req="10">
+                  <span class="surprise-card__badge">01</span>
+                  <span class="card-lock-badge bn" aria-live="polite">🔒 0 / 10 ⭐</span>
+                  <span class="surprise-card__sticker" aria-hidden="true">
+                    <svg viewBox="0 0 96 84" class="sticker-svg">
+                      <ellipse cx="48" cy="76" rx="32" ry="5" fill="rgba(45,30,46,0.14)" />
+                      <path class="sticker-mini-heart"
+                        d="M72 22 C72 22, 63 16, 63 11 C63 8, 65.5 6, 68 6 C69.8 6, 71 7.2, 72 8.6 C73 7.2, 74.2 6, 76 6 C78.5 6, 81 8, 81 11 C81 16, 72 22, 72 22 Z"
+                        fill="#ff5d96" stroke="#2d1e2e" stroke-width="2.4" />
+                      <path d="M21 18 L23 23 L28 25 L23 27 L21 32 L19 27 L14 25 L19 23 Z" fill="#ffd166"
+                        stroke="#2d1e2e" stroke-width="2" stroke-linejoin="round" />
+                      <rect x="14" y="28" width="68" height="44" rx="10" fill="#fffaf4" stroke="#2d1e2e"
+                        stroke-width="3.5" />
+                      <path d="M16 30 L48 53 L80 30" fill="#ffe0ea" stroke="#2d1e2e" stroke-width="3.5"
+                        stroke-linejoin="round" />
+                      <path d="M16 70 L39 50 M80 70 L57 50" stroke="#2d1e2e" stroke-width="2.8" stroke-linecap="round"
+                        opacity="0.55" />
+                      <circle cx="48" cy="51" r="11.5" fill="#ff6f96" stroke="#2d1e2e" stroke-width="3" />
+                      <path
+                        d="M48 56.5 C48 56.5, 42 52.5, 42 48.8 C42 46.8, 43.6 45.4, 45.4 45.4 C46.6 45.4, 47.4 46.2, 48 47.1 C48.6 46.2, 49.4 45.4, 50.6 45.4 C52.4 45.4, 54 46.8, 54 48.8 C54 52.5, 48 56.5, 48 56.5 Z"
+                        fill="#fff5f8" />
+                      <circle cx="30" cy="59" r="2.2" fill="#2d1e2e" />
+                      <circle cx="66" cy="59" r="2.2" fill="#2d1e2e" />
+                      <ellipse cx="26" cy="63" rx="3.8" ry="2" fill="#ff9eb5" opacity="0.8" />
+                      <ellipse cx="70" cy="63" rx="3.8" ry="2" fill="#ff9eb5" opacity="0.8" />
+                    </svg>
+                  </span>
+                  <h3 class="surprise-card__title bn">তোমার জন্য চিঠি</h3>
+                  <p class="surprise-card__desc bn">হৃদয়ের সব কথা যা শুধু তোমাকেই বলতে চাই</p>
+                  <span class="surprise-card__cta">Open Letter →</span>
+                </button>
+
+                <button class="surprise-card surprise-card--gold cartoon-card is-star-locked" type="button"
+                  data-open-modal="modal-gallery" data-star-req="20">
+                  <span class="surprise-card__badge">02</span>
+                  <span class="card-lock-badge bn" aria-live="polite">🔒 0 / 20 ⭐</span>
+                  <span class="surprise-card__sticker" aria-hidden="true">
+                    <svg viewBox="0 0 96 84" class="sticker-svg">
+                      <ellipse cx="48" cy="76" rx="33" ry="5" fill="rgba(45,30,46,0.14)" />
+                      <rect x="28" y="21" width="22" height="10" rx="4" fill="#ff85a7" stroke="#2d1e2e"
+                        stroke-width="3" />
+                      <rect x="61" y="22" width="12" height="9" rx="3.5" fill="#fff" stroke="#2d1e2e"
+                        stroke-width="2.8" />
+                      <rect x="14" y="28" width="68" height="44" rx="13" fill="#fff6e0" stroke="#2d1e2e"
+                        stroke-width="3.5" />
+                      <rect x="14" y="38" width="68" height="16" fill="#ffd166" stroke="#2d1e2e" stroke-width="2.6"
+                        opacity="0.9" />
+                      <circle cx="48" cy="49" r="16.5" fill="#fff" stroke="#2d1e2e" stroke-width="3.5" />
+                      <circle cx="48" cy="49" r="11" fill="#46445f" stroke="#2d1e2e" stroke-width="2.8" />
+                      <circle cx="44" cy="45" r="3.4" fill="#fff" opacity="0.85" />
+                      <path
+                        d="M51 52.5 C51 52.5, 46 49.4, 46 46.8 C46 45.4, 47.2 44.3, 48.5 44.3 C49.4 44.3, 50.4 44.9, 51 45.8 C51.6 44.9, 52.6 44.3, 53.5 44.3 C54.8 44.3, 56 45.4, 56 46.8 C56 49.4, 51 52.5, 51 52.5 Z"
+                        fill="#ff85a7" />
+                      <ellipse cx="26" cy="58" rx="4.2" ry="2.4" fill="#ff9eb5" opacity="0.82" />
+                      <ellipse cx="70" cy="58" rx="4.2" ry="2.4" fill="#ff9eb5" opacity="0.82" />
+                      <path d="M77 10 L79 15 L84 17 L79 19 L77 24 L75 19 L70 17 L75 15 Z" fill="#ffd166"
+                        stroke="#2d1e2e" stroke-width="2" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  <h3 class="surprise-card__title bn">আমাদের ১৫টি স্মৃতি</h3>
+                  <p class="surprise-card__desc bn">একসাথে কাটানো সবচেয়ে সুন্দর পনেরোটি মুহূর্ত</p>
+                  <span class="surprise-card__cta">View Gallery →</span>
+                </button>
+
+                <button class="surprise-card surprise-card--mint cartoon-card is-star-locked" type="button"
+                  data-open-modal="modal-promise" data-star-req="20">
+                  <span class="surprise-card__badge">03</span>
+                  <span class="card-lock-badge bn" aria-live="polite">🔒 0 / 20 ⭐</span>
+                  <span class="surprise-card__sticker" aria-hidden="true">
+                    <svg viewBox="0 0 96 84" class="sticker-svg">
+                      <ellipse cx="48" cy="76" rx="30" ry="5" fill="rgba(45,30,46,0.14)" />
+                      <path d="M18 18 L20 22 L24 24 L20 26 L18 30 L16 26 L12 24 L16 22 Z" fill="#ffd166"
+                        stroke="#2d1e2e" stroke-width="2" stroke-linejoin="round" />
+                      <path d="M79 20 L81 24 L85 26 L81 28 L79 32 L77 28 L73 26 L77 24 Z" fill="#ff85a7"
+                        stroke="#2d1e2e" stroke-width="2" stroke-linejoin="round" />
+                      <path
+                        d="M40 65 C40 65, 16 50, 16 34 C16 24, 24 18, 32 18 C36.5 18, 39.5 21, 41 24.5 C42.5 21, 45.5 18, 50 18 C58 18, 65 24, 65 34 C65 50, 40 65, 40 65 Z"
+                        fill="#ff85a7" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
+                      <path class="sticker-mini-heart"
+                        d="M62 69 C62 69, 44 58, 44 45 C44 38, 50 33, 56 33 C59.2 33, 61.2 35.2, 62 37.8 C62.8 35.2, 64.8 33, 68 33 C74 33, 80 38, 80 45 C80 58, 62 69, 62 69 Z"
+                        fill="#ffd166" stroke="#2d1e2e" stroke-width="3.2" stroke-linejoin="round" />
+                      <circle cx="33" cy="39" r="2.6" fill="#2d1e2e" />
+                      <circle cx="46" cy="39" r="2.6" fill="#2d1e2e" />
+                      <path d="M37 45 Q39.5 48 42 45" fill="none" stroke="#2d1e2e" stroke-width="2.4"
+                        stroke-linecap="round" />
+                      <ellipse cx="28" cy="43" rx="3.4" ry="2" fill="#ffe0ea" opacity="0.9" />
+                      <circle cx="57" cy="49" r="2.2" fill="#2d1e2e" />
+                      <circle cx="67" cy="49" r="2.2" fill="#2d1e2e" />
+                      <path d="M60 54 Q62 56.5 64 54" fill="none" stroke="#2d1e2e" stroke-width="2.1"
+                        stroke-linecap="round" />
+                    </svg>
+                  </span>
+                  <h3 class="surprise-card__title bn">নতুন বছরের প্রতিশ্রুতি</h3>
+                  <p class="surprise-card__desc bn">২০২৭ আর বাকি সারা জীবনের জন্য আমার কথা</p>
+                  <span class="surprise-card__cta">Read Promise →</span>
+                </button>
+
+                <button class="surprise-card surprise-card--lavender cartoon-card is-star-locked" type="button"
+                  data-open-modal="modal-chat" data-star-req="50">
+                  <span class="surprise-card__badge">04</span>
+                  <span class="card-lock-badge bn" aria-live="polite">🔒 0 / 50 ⭐</span>
+                  <span class="surprise-card__sticker" aria-hidden="true">
+                    <svg viewBox="0 0 96 84" class="sticker-svg">
+                      <ellipse cx="48" cy="76" rx="31" ry="5" fill="rgba(45,30,46,0.14)" />
+                      <path d="M74 14 L76 19 L81 21 L76 23 L74 28 L72 23 L67 21 L72 19 Z" fill="#ffd166"
+                        stroke="#2d1e2e" stroke-width="2" stroke-linejoin="round" />
+                      <path
+                        d="M16 24 C16 17, 22 12, 30 12 L58 12 C66 12, 72 17, 72 24 L72 40 C72 47, 66 52, 58 52 L34 52 L22 61 L24 52 C19 50, 16 45, 16 40 Z"
+                        fill="#ebe3ff" stroke="#2d1e2e" stroke-width="3.4" stroke-linejoin="round" />
+                      <circle cx="33" cy="31" r="2.6" fill="#2d1e2e" />
+                      <circle cx="53" cy="31" r="2.6" fill="#2d1e2e" />
+                      <path d="M39 36 Q43 40 47 36" fill="none" stroke="#2d1e2e" stroke-width="2.4"
+                        stroke-linecap="round" />
+                      <ellipse cx="27" cy="35" rx="3.4" ry="2" fill="#ff9eb5" opacity="0.78" />
+                      <ellipse cx="59" cy="35" rx="3.4" ry="2" fill="#ff9eb5" opacity="0.78" />
+                      <path
+                        d="M40 41 C40 33, 46 28, 53 28 L71 28 C78 28, 84 33, 84 41 L84 53 C84 60, 78 65, 71 65 L69 65 L73 73 L61 65 L53 65 C46 65, 40 60, 40 53 Z"
+                        fill="#ff85a7" stroke="#2d1e2e" stroke-width="3.2" stroke-linejoin="round" />
+                      <path class="sticker-mini-heart"
+                        d="M62 55 C62 55, 53 49, 53 43.5 C53 40.5, 55.5 38.5, 58 38.5 C59.8 38.5, 61.1 39.6, 62 41 C62.9 39.6, 64.2 38.5, 66 38.5 C68.5 38.5, 71 40.5, 71 43.5 C71 49, 62 55, 62 55 Z"
+                        fill="#fff5f8" stroke="#2d1e2e" stroke-width="2" />
+                    </svg>
+                  </span>
+                  <h3 class="surprise-card__title bn">আমাদের ছোট্ট চ্যাট</h3>
+                  <p class="surprise-card__desc bn">শুধু আমাদের দুজনের মিষ্টি কথা বলার জায়গা</p>
+                  <span class="surprise-card__cta">Open Chat →</span>
+                </button>
+
+                <!-- 05: Interactive Fireworks Celebration Button Card -->
+                <button id="fireworks-card-btn" class="surprise-card surprise-card--fireworks cartoon-card"
+                  type="button" data-open-modal="modal-fireworks">
+                  <span class="surprise-card__badge">05</span>
+                  <div class="fw-card-layout">
+                    <span class="surprise-card__sticker fw-card-sticker" aria-hidden="true">
+                      <svg viewBox="0 0 96 84" class="sticker-svg">
+                        <g stroke="#2d1e2e" stroke-width="2.6" stroke-linecap="round">
+                          <line x1="48" y1="42" x2="48" y2="10" />
+                          <line x1="48" y1="42" x2="76" y2="20" />
+                          <line x1="48" y1="42" x2="80" y2="48" />
+                          <line x1="48" y1="42" x2="66" y2="70" />
+                          <line x1="48" y1="42" x2="30" y2="70" />
+                          <line x1="48" y1="42" x2="16" y2="48" />
+                          <line x1="48" y1="42" x2="20" y2="20" />
+                        </g>
+                        <circle cx="48" cy="10" r="5" fill="#ffd166" stroke="#2d1e2e" stroke-width="2.2" />
+                        <circle cx="76" cy="20" r="5" fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2.2" />
+                        <circle cx="80" cy="48" r="4.5" fill="#7be5d6" stroke="#2d1e2e" stroke-width="2.2" />
+                        <circle cx="66" cy="70" r="4.5" fill="#ffd166" stroke="#2d1e2e" stroke-width="2.2" />
+                        <circle cx="30" cy="70" r="4.5" fill="#ff9eb5" stroke="#2d1e2e" stroke-width="2.2" />
+                        <circle cx="16" cy="48" r="4.5" fill="#ffe28a" stroke="#2d1e2e" stroke-width="2.2" />
+                        <circle cx="20" cy="20" r="5" fill="#c8a8ff" stroke="#2d1e2e" stroke-width="2.2" />
+                        <circle class="sticker-mini-heart" cx="48" cy="42" r="10" fill="#fff5cc" stroke="#2d1e2e"
+                          stroke-width="2.8" />
+                        <path
+                          d="M48 46 C48 46, 42.5 42.5, 42.5 39.2 C42.5 37.3, 44 36, 45.6 36 C46.8 36, 47.5 36.7, 48 37.5 C48.5 36.7, 49.2 36, 50.4 36 C52 36, 53.5 37.3, 53.5 39.2 C53.5 42.5, 48 46, 48 46 Z"
+                          fill="#ff5d96" />
+                      </svg>
+                    </span>
+                    <div class="fw-card-copy">
+                      <h3 class="surprise-card__title bn">আতশবাজি ফুটাও! 🎆</h3>
+                      <p class="surprise-card__desc bn">চাপ দাও — আকাশ জুড়ে আতশবাজি ফুটে তোমায় ২০২৭-এ স্বাগত জানাবে
+                      </p>
+                    </div>
+                    <span class="surprise-card__cta fw-card-cta">Launch Fireworks 🎆</span>
+                  </div>
+                </button>
+              </div>
+
+              <footer class="hub-footer">
+                <p>Made with endless love for <span>Moon</span> • Happy New Year 2027 💖</p>
+                <p class="creator-credit">Creator: <span>Ahanaf Anwar Piash</span></p>
+              </footer>
+            </div>
     </section>
   </main>
 

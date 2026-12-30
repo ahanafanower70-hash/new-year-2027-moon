@@ -1849,6 +1849,135 @@ input:focus-visible {
   transform: scale(1.18);
 }
 
+/* Star Mission Unlock Progress Bar & Card Lock Badges (10 / 20 / 50 stars) */
+.star-mission-bar {
+  max-width: 470px;
+  margin: 0.75rem auto 0;
+  padding: 10px 14px 11px;
+  border-radius: 20px;
+  background: rgba(34, 20, 52, 0.78);
+  border: 2.2px solid rgba(255, 224, 138, 0.65);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(8px);
+}
+
+.star-mission-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 7px;
+  font-size: 0.8rem;
+  color: #fff3d6;
+}
+
+.star-mission-count strong {
+  color: #ffd166;
+  font-size: 0.96rem;
+}
+
+.star-mission-next {
+  font-size: 0.75rem;
+  color: #ffd6e6;
+  font-weight: 600;
+}
+
+.star-mission-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 226, 138, 0.45);
+  margin-bottom: 8px;
+}
+
+.star-mission-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff7fa3 0%, #ffd166 60%, #7ef0ae 100%);
+  transition: width 0.35s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.star-milestones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.star-milestone {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: rgba(255, 240, 245, 0.85);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.4px solid rgba(255, 255, 255, 0.25);
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.star-milestone.is-unlocked {
+  background: linear-gradient(135deg, #ffe28a 0%, #f5b33d 100%);
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+  transform: scale(1.04);
+}
+
+.surprise-card > .card-lock-badge,
+.card-lock-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3c2648 0%, #5c2a4d 100%);
+  color: #ffe8a3;
+  border: 2px solid #ffd166;
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow: 0 3px 0 rgba(45, 30, 46, 0.7);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.surprise-card.is-star-locked {
+  filter: saturate(0.62) brightness(0.92);
+}
+
+.surprise-card.is-star-locked .surprise-card__cta {
+  background: #5a4266;
+  color: #ffe8a3;
+}
+
+.surprise-card.is-star-locked .surprise-card__sticker {
+  opacity: 0.72;
+}
+
+.surprise-card.is-locked-shake {
+  animation: lockedCardShake 0.42s ease;
+}
+
+@keyframes lockedCardShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px) rotate(-1deg); }
+  45% { transform: translateX(7px) rotate(1deg); }
+  70% { transform: translateX(-4px); }
+}
+
+.surprise-card.is-just-unlocked {
+  animation: cardUnlockPop 0.62s cubic-bezier(0.22, 1.5, 0.36, 1);
+}
+
+@keyframes cardUnlockPop {
+  0% { transform: scale(0.92); box-shadow: 0 8px 0 var(--ink), 0 0 0 0 rgba(255, 209, 102, 0.9); }
+  50% { transform: scale(1.06); box-shadow: 0 10px 0 var(--ink), 0 0 32px 10px rgba(255, 209, 102, 0.65); }
+  100% { transform: scale(1); }
+}
+
 .star-catch-tip {
   display: inline-block;
   margin-top: 0.45rem;
