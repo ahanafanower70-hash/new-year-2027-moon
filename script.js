@@ -1347,6 +1347,11 @@
   const CHAT_SENDER_KEY = "moon_2027_messenger_sender";
   const CHAT_TTL_MS = 24 * 60 * 60 * 1000; // Strictly auto-delete after 24 hours (1 day)
   const CHAT_APP_SALT = "MoonAndJaan_NewYear_2027_Private_Salt_v2";
+  const CHAT_MAX_RETAINED = 40;
+  const CHAT_MQTT_BROKERS = [
+    "wss://broker.emqx.io:8084/mqtt",
+    "wss://broker.hivemq.com:8884/mqtt",
+  ];
 
   let chatUnlocked = false;
   let chatPinValue = "";
@@ -1361,11 +1366,15 @@
 
   let chatTopic = "";
   let chatCryptoKey = null;
-  let chatWs = null;
-  let chatPollTimer = null;
+  let chatSockets = [];
+  let chatReconnectTimers = {};
+  let chatPingTimer = null;
   let chatExpiryTimer = null;
+  let chatPendingPublishes = [];
   let chatHistory = [];
   let chatSeenIds = new Set();
+  const chatTextEnc = new TextEncoder();
+  const chatTextDec = new TextDecoder();
 
   function formatMsgTime(ts) {
     try {
@@ -1424,8 +1433,10 @@
     if (chatCryptoKey && chatTopic) return;
     if (!window.crypto || !window.crypto.subtle) return;
 
-    const enc = new TextEncoder();
-    const topicHash = await crypto.subtle.digest("SHA-256", enc.encode(`${CHAT_APP_SALT}:${EXACT_PASSWORD}:topic`));
+    const topicHash = await crypto.subtle.digest(
+      "SHA-256",
+      chatTextEnc.encode(`${CHAT_APP_SALT}:${EXACT_PASSWORD}:topic`)
+    );
     const hex = Array.from(new Uint8Array(topicHash))
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("")
@@ -1434,7 +1445,7 @@
 
     const keyMaterial = await crypto.subtle.importKey(
       "raw",
-      enc.encode(`${EXACT_PASSWORD}:${CHAT_APP_SALT}`),
+      chatTextEnc.encode(`${EXACT_PASSWORD}:${CHAT_APP_SALT}`),
       "PBKDF2",
       false,
       ["deriveKey"]
@@ -1442,7 +1453,7 @@
     chatCryptoKey = await crypto.subtle.deriveKey(
       {
         name: "PBKDF2",
-        salt: enc.encode(CHAT_APP_SALT),
+        salt: chatTextEnc.encode(CHAT_APP_SALT),
         iterations: 100000,
         hash: "SHA-256",
       },
@@ -1456,7 +1467,7 @@
   async function encryptPayload(obj) {
     await initChatCrypto();
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const encoded = new TextEncoder().encode(JSON.stringify(obj));
+    const encoded = chatTextEnc.encode(JSON.stringify(obj));
     const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, chatCryptoKey, encoded);
     return `v2:${bytesToBase64(iv)}:${bytesToBase64(new Uint8Array(cipher))}`;
   }
@@ -1469,12 +1480,103 @@
     const iv = base64ToBytes(parts[1]);
     const cipher = base64ToBytes(parts[2]);
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, chatCryptoKey, cipher);
-    return JSON.parse(new TextDecoder().decode(plain));
+    return JSON.parse(chatTextDec.decode(plain));
+  }
+
+  // Compact pure-JS MQTT 3.1.1 over WSS (zero external CDN, works on GitHub Pages + all phones!)
+  function mqttEncodeVarLen(n) {
+    const out = [];
+    let val = n;
+    do {
+      let b = val % 128;
+      val = Math.floor(val / 128);
+      if (val > 0) b |= 0x80;
+      out.push(b);
+    } while (val > 0);
+    return out;
+  }
+
+  function mqttEncodeStr(str) {
+    const b = chatTextEnc.encode(str);
+    return [b.length >> 8, b.length & 0xff, ...b];
+  }
+
+  function mqttConnectPkt(clientId) {
+    // MQTT 3.1.1, Clean Session=1, Keep Alive=60s
+    const vh = [0, 4, 77, 81, 84, 84, 4, 2, 0, 60];
+    const pl = mqttEncodeStr(clientId);
+    return new Uint8Array([0x10, ...mqttEncodeVarLen(vh.length + pl.length), ...vh, ...pl]);
+  }
+
+  function mqttSubscribePkt(packetId, topics) {
+    const vh = [packetId >> 8, packetId & 0xff];
+    const pl = [];
+    topics.forEach((t) => {
+      pl.push(...mqttEncodeStr(t), 0); // QoS 0
+    });
+    return new Uint8Array([0x82, ...mqttEncodeVarLen(vh.length + pl.length), ...vh, ...pl]);
+  }
+
+  function mqttPublishPkt(topic, payloadStr, retain) {
+    const tBytes = mqttEncodeStr(topic);
+    const pBytes = chatTextEnc.encode(payloadStr);
+    const header = retain ? 0x31 : 0x30;
+    return new Uint8Array([header, ...mqttEncodeVarLen(tBytes.length + pBytes.length), ...tBytes, ...pBytes]);
+  }
+
+  function mqttParsePackets(buf, onConnAck, onMsg) {
+    let offset = 0;
+    while (offset + 2 <= buf.length) {
+      const h = buf[offset];
+      let mult = 1;
+      let rem = 0;
+      let pos = offset + 1;
+      let b = 0;
+      let complete = true;
+      do {
+        if (pos >= buf.length) {
+          complete = false;
+          break;
+        }
+        b = buf[pos];
+        pos += 1;
+        rem += (b & 127) * mult;
+        mult *= 128;
+      } while ((b & 128) !== 0);
+      if (!complete || pos + rem > buf.length) break;
+
+      const type = h >> 4;
+      if (type === 2 && rem >= 2) {
+        onConnAck(buf[pos + 1]);
+      } else if (type === 3 && rem >= 2) {
+        const qos = (h >> 1) & 3;
+        const retained = (h & 1) === 1;
+        const tlen = (buf[pos] << 8) | buf[pos + 1];
+        const topic = chatTextDec.decode(buf.subarray(pos + 2, pos + 2 + tlen));
+        let pStart = pos + 2 + tlen;
+        if (qos > 0) pStart += 2;
+        if (pStart <= pos + rem) {
+          const payload = chatTextDec.decode(buf.subarray(pStart, pos + rem));
+          onMsg(topic, payload, retained);
+        }
+      }
+      offset = pos + rem;
+    }
+    return buf.subarray(offset);
   }
 
   function setConnStatus(isOnline, text) {
     if (msgOnlineDot) msgOnlineDot.classList.toggle("is-offline", !isOnline);
     if (msgConnStatus) msgConnStatus.textContent = text;
+  }
+
+  function updateConnectedStatus() {
+    const readyCount = chatSockets.filter((c) => c && c.ready && c.ws && c.ws.readyState === WebSocket.OPEN).length;
+    if (readyCount > 0) {
+      setConnStatus(true, "⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • লাইভ কানেক্টেড");
+    } else if (chatUnlocked) {
+      setConnStatus(false, "⏳ পুনরায় সংযুক্ত হচ্ছে...");
+    }
   }
 
   function updateSenderUI() {
@@ -1523,70 +1625,180 @@
     chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
   }
 
+  function normalizeIncomingMsg(msg) {
+    if (!msg || !msg.id || typeof msg.text !== "string" || typeof msg.ts !== "number") return null;
+    if (msg.ts <= Date.now() - CHAT_TTL_MS) return null;
+    return {
+      id: String(msg.id).slice(0, 64),
+      sender: msg.sender === "him" ? "him" : "moon",
+      text: msg.text.slice(0, 500),
+      ts: msg.ts,
+    };
+  }
+
   async function ingestEncryptedEnvelope(rawStr, playSound = false) {
     try {
-      const msg = await decryptPayload(rawStr);
-      if (!msg || !msg.id || typeof msg.text !== "string" || typeof msg.ts !== "number") return false;
-      if (msg.ts <= Date.now() - CHAT_TTL_MS) return false;
-      if (chatSeenIds.has(msg.id)) return false;
+      const data = await decryptPayload(rawStr);
+      if (!data) return false;
+      const items = Array.isArray(data)
+        ? data
+        : Array.isArray(data.msgs)
+          ? data.msgs
+          : data.msg
+            ? [data.msg]
+            : [data];
 
-      chatSeenIds.add(msg.id);
-      chatHistory.push({
-        id: msg.id,
-        sender: msg.sender === "him" ? "him" : "moon",
-        text: msg.text.slice(0, 500),
-        ts: msg.ts,
+      let added = false;
+      let shouldChime = false;
+      items.forEach((rawItem) => {
+        const clean = normalizeIncomingMsg(rawItem);
+        if (!clean || chatSeenIds.has(clean.id)) return;
+        chatSeenIds.add(clean.id);
+        chatHistory.push(clean);
+        added = true;
+        if (playSound && clean.sender !== activeSender) shouldChime = true;
       });
-      saveLocalChat();
-      renderChatMessages();
-      if (playSound && msg.sender !== activeSender) playStarChime();
-      return true;
+
+      if (added) {
+        saveLocalChat();
+        renderChatMessages();
+        if (shouldChime) playStarChime();
+      }
+      return added;
     } catch {
       return false;
     }
   }
 
-  async function pollChatHistory() {
-    if (!chatUnlocked) return;
-    try {
-      await initChatCrypto();
-      if (!chatTopic) return;
-      const res = await fetch(`https://ntfy.sh/${chatTopic}/json?poll=1&since=24h`, {
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error("poll failed");
-      const text = await res.text();
-      let added = false;
-      for (const line of text.split("\n")) {
-        if (!line.trim()) continue;
+  function publishToConnectedBrokers(topic, payloadStr, retain) {
+    let sent = 0;
+    const pkt = mqttPublishPkt(topic, payloadStr, retain);
+    chatSockets.forEach((client) => {
+      if (client && client.ready && client.ws && client.ws.readyState === WebSocket.OPEN) {
         try {
-          const ev = JSON.parse(line);
-          if (ev.event === "message" && ev.message) {
-            const ok = await ingestEncryptedEnvelope(ev.message, false);
-            if (ok) added = true;
-          }
+          client.ws.send(pkt);
+          sent += 1;
         } catch {
-          // ignore malformed line
+          // ignore
         }
       }
-      if (added) renderChatMessages();
-      setConnStatus(true, "⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • লাইভ কানেক্টেড");
+    });
+    return sent > 0;
+  }
+
+  function flushPendingPublishes() {
+    if (chatPendingPublishes.length === 0) return;
+    const remaining = [];
+    chatPendingPublishes.forEach((item) => {
+      if (!publishToConnectedBrokers(item.topic, item.payload, item.retain)) {
+        remaining.push(item);
+      }
+    });
+    chatPendingPublishes = remaining.slice(-20);
+  }
+
+  function scheduleBrokerReconnect(idx) {
+    if (!chatUnlocked) return;
+    clearTimeout(chatReconnectTimers[idx]);
+    chatReconnectTimers[idx] = setTimeout(() => {
+      if (chatUnlocked) connectMqttBroker(idx);
+    }, 2800);
+  }
+
+  function connectMqttBroker(idx) {
+    if (!chatUnlocked || !chatTopic) return;
+    const url = CHAT_MQTT_BROKERS[idx];
+    const existing = chatSockets[idx];
+    if (existing && existing.ws) {
+      try {
+        existing.ws.onclose = null;
+        existing.ws.close();
+      } catch {
+        // ignore
+      }
+    }
+
+    const client = { ws: null, ready: false, pending: new Uint8Array(0), pktId: 1 };
+    chatSockets[idx] = client;
+
+    const liveTopic = `${chatTopic}/live`;
+    const stateTopic = `${chatTopic}/state`;
+
+    try {
+      const ws = new WebSocket(url, "mqtt");
+      ws.binaryType = "arraybuffer";
+      client.ws = ws;
+
+      ws.onopen = () => {
+        if (!chatUnlocked) {
+          ws.close();
+          return;
+        }
+        const cid = `mn27_${idx}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+        ws.send(mqttConnectPkt(cid));
+      };
+
+      ws.onmessage = (ev) => {
+        if (!(ev.data instanceof ArrayBuffer)) return;
+        const chunk = new Uint8Array(ev.data);
+        const merged = new Uint8Array(client.pending.length + chunk.length);
+        merged.set(client.pending);
+        merged.set(chunk, client.pending.length);
+        client.pending = mqttParsePackets(
+          merged,
+          (rc) => {
+            if (rc === 0) {
+              client.ready = true;
+              client.pktId += 1;
+              ws.send(mqttSubscribePkt(client.pktId, [liveTopic, stateTopic]));
+              updateConnectedStatus();
+              flushPendingPublishes();
+            } else {
+              client.ready = false;
+              ws.close();
+            }
+          },
+          (topic, payload, retained) => {
+            if (!payload) return;
+            const isLive = topic === liveTopic && !retained;
+            ingestEncryptedEnvelope(payload, isLive);
+          }
+        );
+      };
+
+      ws.onerror = () => {
+        client.ready = false;
+        updateConnectedStatus();
+      };
+
+      ws.onclose = () => {
+        client.ready = false;
+        updateConnectedStatus();
+        scheduleBrokerReconnect(idx);
+      };
     } catch {
-      setConnStatus(false, "⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • অফলাইন (রিসেট হচ্ছে)");
+      client.ready = false;
+      updateConnectedStatus();
+      scheduleBrokerReconnect(idx);
     }
   }
 
   function disconnectLiveChat() {
-    if (chatWs) {
-      try {
-        chatWs.close();
-      } catch {
-        // ignore
+    Object.values(chatReconnectTimers).forEach((t) => clearTimeout(t));
+    chatReconnectTimers = {};
+    chatSockets.forEach((client) => {
+      if (client && client.ws) {
+        try {
+          client.ws.onclose = null;
+          client.ws.close();
+        } catch {
+          // ignore
+        }
       }
-      chatWs = null;
-    }
-    clearInterval(chatPollTimer);
-    chatPollTimer = null;
+    });
+    chatSockets = [];
+    clearInterval(chatPingTimer);
+    chatPingTimer = null;
     clearInterval(chatExpiryTimer);
     chatExpiryTimer = null;
   }
@@ -1601,38 +1813,47 @@
     }
 
     setConnStatus(true, "⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • সংযুক্ত হচ্ছে...");
-    await pollChatHistory();
+    CHAT_MQTT_BROKERS.forEach((_, idx) => connectMqttBroker(idx));
 
-    try {
-      chatWs = new WebSocket(`wss://ntfy.sh/${chatTopic}/ws?since=all`);
-      chatWs.onopen = () => {
-        setConnStatus(true, "⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • লাইভ কানেক্টেড");
-      };
-      chatWs.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (data.event === "message" && data.message) {
-            ingestEncryptedEnvelope(data.message, true);
+    // MQTT keepalive PINGREQ every 25s so mobile networks keep the live pipe open
+    chatPingTimer = setInterval(() => {
+      if (!chatUnlocked) return;
+      const pingPkt = new Uint8Array([0xc0, 0x00]);
+      let anyOpen = false;
+      chatSockets.forEach((client, idx) => {
+        if (client && client.ready && client.ws && client.ws.readyState === WebSocket.OPEN) {
+          try {
+            client.ws.send(pingPkt);
+            anyOpen = true;
+          } catch {
+            scheduleBrokerReconnect(idx);
           }
-        } catch {
-          // ignore
+        } else {
+          connectMqttBroker(idx);
         }
-      };
-      chatWs.onclose = () => {
-        if (chatUnlocked) setConnStatus(false, "⏳ পুনরায় সংযুক্ত হচ্ছে...");
-      };
-      chatWs.onerror = () => {
-        if (chatUnlocked) setConnStatus(false, "⏳ অফলাইন মোড • চেষ্টা চলছে");
-      };
-    } catch {
-      setConnStatus(false, "⏳ পোলিং মোডে চলছে");
-    }
+      });
+      if (!anyOpen) updateConnectedStatus();
+    }, 25000);
 
-    // Gentle safety poll every 6s in case phone drops WebSocket while switching WiFi/4G
-    chatPollTimer = setInterval(pollChatHistory, 6000);
     // Automatically prune any message that passes 24 hours
     chatExpiryTimer = setInterval(renderChatMessages, 60000);
   }
+
+  function refreshLiveChat() {
+    if (!chatUnlocked) return;
+    connectLiveChat();
+  }
+
+  window.addEventListener("online", () => {
+    if (chatUnlocked) refreshLiveChat();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && chatUnlocked) {
+      const hasOpen = chatSockets.some((c) => c && c.ready && c.ws && c.ws.readyState === WebSocket.OPEN);
+      if (!hasOpen) refreshLiveChat();
+    }
+  });
 
   async function sendChatMessage(rawText) {
     const text = rawText.trim();
@@ -1652,16 +1873,34 @@
     renderChatMessages();
     chatInput.value = "";
 
-    // Encrypt & push to shared relay so the other phone sees it immediately!
+    // Encrypt & broadcast live + save latest 24h retained snapshot so both phones stay synced!
     try {
-      const payload = await encryptPayload(msgObj);
-      const res = await fetch(`https://ntfy.sh/${chatTopic}`, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain" },
-        body: payload,
-      });
-      if (!res.ok) throw new Error("send failed");
-      setConnStatus(true, "⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • লাইভ কানেক্টেড");
+      await initChatCrypto();
+      if (!chatTopic) throw new Error("crypto unavailable");
+      const liveTopic = `${chatTopic}/live`;
+      const stateTopic = `${chatTopic}/state`;
+      const livePayload = await encryptPayload(msgObj);
+      const snapshot = chatHistory.slice(-CHAT_MAX_RETAINED);
+      const statePayload = await encryptPayload({ v: 2, msgs: snapshot });
+
+      const liveSent = publishToConnectedBrokers(liveTopic, livePayload, false);
+      const stateSent = publishToConnectedBrokers(stateTopic, statePayload, true);
+
+      if (!liveSent) {
+        chatPendingPublishes.push({ topic: liveTopic, payload: livePayload, retain: false });
+      }
+      if (!stateSent) {
+        // Keep only the newest pending retained snapshot
+        chatPendingPublishes = chatPendingPublishes.filter((p) => p.topic !== stateTopic);
+        chatPendingPublishes.push({ topic: stateTopic, payload: statePayload, retain: true });
+      }
+
+      if (liveSent || stateSent) {
+        setConnStatus(true, "⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • লাইভ কানেক্টেড");
+      } else {
+        setConnStatus(false, "⏳ কানেক্ট হলেই মেসেজ পৌঁছে যাবে...");
+        refreshLiveChat();
+      }
     } catch {
       setConnStatus(false, "নেটওয়ার্ক সমস্যা — পরে আবার চেষ্টা করো");
       showToast("মেসেজ পাঠাতে সমস্যা হয়েছে, নেট চেক করো!", 2600);
@@ -1786,12 +2025,13 @@
   });
 
   chatSyncBtn.addEventListener("click", () => {
-    pollChatHistory();
+    refreshLiveChat();
     showToast("রিফ্রেশ হচ্ছে... ↻", 1200);
   });
 
   chatClearBtn.addEventListener("click", () => {
     chatHistory = [];
+    chatSeenIds.clear();
     saveLocalChat();
     renderChatMessages();
     showToast("এই ফোনের চ্যাট ভিউ পরিষ্কার হয়েছে", 2000);
@@ -1892,8 +2132,9 @@
     const tag = document.createElement("span");
     tag.className = "fw-burst-msg bn";
     tag.textContent = forceMain ? msgs[0] : msgs[Math.floor(Math.random() * msgs.length)];
-    const clampedX = Math.min(window.innerWidth - 135, Math.max(135, x));
-    const clampedY = Math.min(window.innerHeight - 130, Math.max(95, y));
+    const padX = Math.min(130, window.innerWidth * 0.34);
+    const clampedX = Math.min(window.innerWidth - padX, Math.max(padX, x));
+    const clampedY = Math.min(window.innerHeight - 120, Math.max(82, y));
     tag.style.left = `${clampedX}px`;
     tag.style.top = `${clampedY}px`;
     fwBurstMessages.appendChild(tag);
