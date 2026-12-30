@@ -160,6 +160,7 @@
   const lampFixture = document.getElementById("lamp-fixture");
   const lampCordBtn = document.getElementById("lamp-cord-btn");
   const lampCordLine = document.getElementById("lamp-cord-line");
+  const lampPrompt = document.getElementById("lamp-prompt");
 
   const gatePrompt = document.getElementById("gate-prompt");
   const gatePassword = document.getElementById("gate-password");
@@ -320,12 +321,12 @@
     }
   }
 
-  // ---------------- Stage 1: Hanging Lamp Pull Cord ("Dori") ----------------
+  // ---------------- Stage 1: Hanging Lamp Pull Cord ("Dori") — Mobile Touch + Mouse Bulletproof ----------------
   let isLampOn = false;
   let cordPulling = false;
   let cordStartY = 0;
   let cordStretch = 0;
-  let suppressCordClick = false;
+  let lastLampToggleAt = 0;
   const BASE_CORD_HEIGHT = window.innerWidth <= 520 ? 54 : 64;
 
   function playLampClick(turningOn) {
@@ -352,6 +353,10 @@
   }
 
   function setLampState(on) {
+    const now = Date.now();
+    if (now - lastLampToggleAt < 300) return;
+    lastLampToggleAt = now;
+
     isLampOn = on;
     stageLogin.classList.toggle("stage-login--lamp-off", !on);
     lampCordBtn.setAttribute("aria-pressed", String(on));
@@ -365,6 +370,8 @@
   }
 
   function toggleLamp() {
+    const now = Date.now();
+    if (now - lastLampToggleAt < 300) return;
     lampCordLine.style.height = `${BASE_CORD_HEIGHT + 22}px`;
     setTimeout(() => {
       lampCordLine.style.height = "";
@@ -372,61 +379,87 @@
     setLampState(!isLampOn);
   }
 
-  lampCordBtn.addEventListener("pointerdown", (e) => {
-    e.stopPropagation();
+  function beginCordPull(clientY) {
     cordPulling = true;
-    cordStartY = e.clientY;
+    cordStartY = clientY;
     cordStretch = 0;
-    suppressCordClick = false;
     lampCordLine.style.transition = "none";
-    try {
-      lampCordBtn.setPointerCapture(e.pointerId);
-    } catch {
-      // ignore if browser blocks pointer capture
-    }
-  });
+  }
 
-  lampCordBtn.addEventListener("pointermove", (e) => {
+  function moveCordPull(clientY) {
     if (!cordPulling) return;
-    e.stopPropagation();
-    cordStretch = Math.max(0, Math.min(54, e.clientY - cordStartY));
+    cordStretch = Math.max(0, Math.min(54, clientY - cordStartY));
     lampCordLine.style.height = `${BASE_CORD_HEIGHT + cordStretch}px`;
-  });
+  }
 
-  function finishCordPull(e) {
+  function endCordPull() {
     if (!cordPulling) return;
-    if (e) e.stopPropagation();
     cordPulling = false;
     lampCordLine.style.transition = "";
     lampCordLine.style.height = "";
-    if (cordStretch > 10) {
-      suppressCordClick = true;
-      setLampState(!isLampOn);
-    }
     cordStretch = 0;
+    toggleLamp();
   }
 
-  lampCordBtn.addEventListener("pointerup", finishCordPull);
-  lampCordBtn.addEventListener("pointercancel", finishCordPull);
+  // Pure touch events for instant zero-bug response on iOS & Android
+  lampCordBtn.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length === 0) return;
+      e.preventDefault();
+      beginCordPull(e.touches[0].clientY);
+    },
+    { passive: false }
+  );
+  lampCordBtn.addEventListener(
+    "touchmove",
+    (e) => {
+      if (!cordPulling || e.touches.length === 0) return;
+      e.preventDefault();
+      moveCordPull(e.touches[0].clientY);
+    },
+    { passive: false }
+  );
+  lampCordBtn.addEventListener(
+    "touchend",
+    (e) => {
+      e.preventDefault();
+      endCordPull();
+    },
+    { passive: false }
+  );
+  lampCordBtn.addEventListener("touchcancel", () => {
+    cordPulling = false;
+    lampCordLine.style.transition = "";
+    lampCordLine.style.height = "";
+  });
+
+  // Mouse drag & click fallback for desktop/laptop
+  lampCordBtn.addEventListener("mousedown", (e) => {
+    if (e.button !== 0) return;
+    beginCordPull(e.clientY);
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (cordPulling) moveCordPull(e.clientY);
+  });
+  window.addEventListener("mouseup", () => {
+    if (cordPulling) endCordPull();
+  });
   lampCordBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (suppressCordClick) {
-      suppressCordClick = false;
-      return;
-    }
     toggleLamp();
   });
 
   lampFixture.addEventListener("click", (e) => {
-    if (e.target.closest("#lamp-cord-btn")) return;
+    e.stopPropagation();
     toggleLamp();
   });
-  lampFixture.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggleLamp();
-    }
-  });
+
+  if (lampPrompt) {
+    lampPrompt.addEventListener("click", () => {
+      if (!isLampOn) toggleLamp();
+    });
+  }
 
   // ---------------- Stage 1A: Cute Cat Couple YES / NO ----------------
   const NO_MESSAGES = [
@@ -704,42 +737,71 @@
     }, 460);
   }
 
-  archeryArena.addEventListener("pointerdown", (e) => {
+  // Rock-solid Touch + Mouse handlers for Bow & Arrow (no fragile setPointerCapture!)
+  function beginBowPull(clientX, clientY) {
     if (arrowShot) return;
     isPulling = true;
-    pullStartX = e.clientX;
-    pullStartY = e.clientY;
-    try {
-      archeryArena.setPointerCapture(e.pointerId);
-    } catch {
-      // fallback safely on mobile browsers without pointer capture
-    }
+    pullStartX = clientX;
+    pullStartY = clientY;
     setBowDraw(14);
-  });
+  }
 
-  archeryArena.addEventListener("pointermove", (e) => {
+  function moveBowPull(clientX, clientY) {
     if (!isPulling || arrowShot) return;
-    const dx = pullStartX - e.clientX;
-    const dy = e.clientY - pullStartY;
+    const dx = pullStartX - clientX;
+    const dy = clientY - pullStartY;
     const dist = Math.max(0, dx * 0.72 + dy * 0.58 + 14);
     setBowDraw(dist);
-  });
+  }
 
   function releasePull() {
     if (!isPulling || arrowShot) return;
     isPulling = false;
-    if (pullAmount >= 18) {
-      fireArrow(pullAmount);
-    } else {
-      // Gentle quick click still shoots nicely if they tapped!
-      fireArrow(32);
-    }
+    if (pullAmount >= 18) fireArrow(pullAmount);
+    else fireArrow(32);
   }
 
-  archeryArena.addEventListener("pointerup", releasePull);
-  archeryArena.addEventListener("pointercancel", () => {
+  archeryArena.addEventListener(
+    "touchstart",
+    (e) => {
+      if (arrowShot || e.touches.length === 0) return;
+      e.preventDefault();
+      beginBowPull(e.touches[0].clientX, e.touches[0].clientY);
+    },
+    { passive: false }
+  );
+  archeryArena.addEventListener(
+    "touchmove",
+    (e) => {
+      if (!isPulling || arrowShot || e.touches.length === 0) return;
+      e.preventDefault();
+      moveBowPull(e.touches[0].clientX, e.touches[0].clientY);
+    },
+    { passive: false }
+  );
+  archeryArena.addEventListener(
+    "touchend",
+    (e) => {
+      if (!isPulling || arrowShot) return;
+      e.preventDefault();
+      releasePull();
+    },
+    { passive: false }
+  );
+  archeryArena.addEventListener("touchcancel", () => {
     isPulling = false;
     setBowDraw(0);
+  });
+
+  archeryArena.addEventListener("mousedown", (e) => {
+    if (e.button !== 0 || arrowShot) return;
+    beginBowPull(e.clientX, e.clientY);
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (isPulling) moveBowPull(e.clientX, e.clientY);
+  });
+  window.addEventListener("mouseup", () => {
+    if (isPulling) releasePull();
   });
 
   shootBtn.addEventListener("click", () => {
@@ -1160,10 +1222,9 @@
     if (!stageHub.classList.contains("stage--active") || !fallingStarsLayer) return;
     if (fallingStarsLayer.children.length >= 6) return;
 
-    const star = document.createElement("button");
-    star.type = "button";
+    const star = document.createElement("div");
     star.className = "catch-star";
-    star.setAttribute("aria-label", "Catch shooting star");
+    star.setAttribute("aria-hidden", "true");
 
     const head = document.createElement("span");
     head.className = "catch-star__head";
@@ -1191,49 +1252,71 @@
     star.style.setProperty("--tail-len", `${105 + Math.random() * 55}px`);
     star.style.setProperty("--fall-dur", `${dur}s`);
 
-    let caught = false;
-    const catchIt = (e) => {
-      if (caught) return;
-      caught = true;
-      e.stopPropagation();
-
-      const rect = star.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-
-      star.style.setProperty("--catch-x", `${rect.left}px`);
-      star.style.setProperty("--catch-y", `${rect.top}px`);
-      star.classList.add("is-caught");
-
-      caughtStars += 1;
-      starScoreCount.textContent = String(caughtStars);
-      starScorePill.classList.remove("is-bump");
-      void starScorePill.offsetWidth;
-      starScorePill.classList.add("is-bump");
-      setTimeout(() => starScorePill.classList.remove("is-bump"), 220);
-
-      playStarChime();
-      burstConfetti(cx, cy, 28, 0.78);
-
-      const wish = document.createElement("span");
-      wish.className = "star-wish-float bn";
-      wish.textContent = STAR_WISHES[Math.floor(Math.random() * STAR_WISHES.length)];
-      wish.style.left = `${Math.min(vw - 88, Math.max(88, cx))}px`;
-      wish.style.top = `${Math.max(44, cy - 12)}px`;
-      document.body.appendChild(wish);
-      setTimeout(() => wish.remove(), 1120);
-
-      setTimeout(() => star.remove(), 380);
-    };
-
-    star.addEventListener("pointerdown", catchIt);
-    star.addEventListener("click", catchIt);
+    star.dataset.caught = "0";
     star.addEventListener("animationend", () => {
-      if (!caught) star.remove();
+      if (star.dataset.caught !== "1") star.remove();
     });
 
     fallingStarsLayer.appendChild(star);
   }
+
+  function catchStarElement(star) {
+    if (!star || star.dataset.caught === "1") return;
+    star.dataset.caught = "1";
+
+    const rect = star.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const vw = window.innerWidth;
+
+    star.style.setProperty("--catch-x", `${rect.left}px`);
+    star.style.setProperty("--catch-y", `${rect.top}px`);
+    star.classList.add("is-caught");
+
+    caughtStars += 1;
+    starScoreCount.textContent = String(caughtStars);
+    starScorePill.classList.remove("is-bump");
+    void starScorePill.offsetWidth;
+    starScorePill.classList.add("is-bump");
+    setTimeout(() => starScorePill.classList.remove("is-bump"), 220);
+
+    playStarChime();
+    burstConfetti(cx, cy, 28, 0.78);
+
+    const wish = document.createElement("span");
+    wish.className = "star-wish-float bn";
+    wish.textContent = STAR_WISHES[Math.floor(Math.random() * STAR_WISHES.length)];
+    wish.style.left = `${Math.min(vw - 88, Math.max(88, cx))}px`;
+    wish.style.top = `${Math.max(44, cy - 12)}px`;
+    document.body.appendChild(wish);
+    setTimeout(() => wish.remove(), 1120);
+
+    setTimeout(() => star.remove(), 380);
+  }
+
+  // Non-blocking sky hit-test: stars NEVER block taps on cards/buttons/scroll on mobile!
+  function tryCatchStarAt(clientX, clientY, target) {
+    if (!stageHub.classList.contains("stage--active") || activeModal) return;
+    if (target && target.closest("button, a, input, .surprise-card, .hub-song-card, .music-widget, .modal, .lightbox")) {
+      return;
+    }
+    const stars = fallingStarsLayer ? fallingStarsLayer.querySelectorAll(".catch-star") : [];
+    const hitRadius = 56; // Generous thumb hitbox for mobile!
+    for (const star of stars) {
+      if (star.dataset.caught === "1") continue;
+      const r = star.getBoundingClientRect();
+      const sx = r.left + r.width / 2;
+      const sy = r.top + r.height / 2;
+      if (Math.hypot(clientX - sx, clientY - sy) <= hitRadius) {
+        catchStarElement(star);
+        break;
+      }
+    }
+  }
+
+  stageHub.addEventListener("pointerdown", (e) => {
+    tryCatchStarAt(e.clientX, e.clientY, e.target);
+  });
 
   function startFallingStars() {
     if (prefersReducedMotion || starTimer) return;
