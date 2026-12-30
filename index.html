@@ -363,25 +363,26 @@
               <circle cx="56" cy="0" r="2.2" fill="#fff" />
             </g>
           </svg>
-
-          <div id="wish-reveal" class="wish-reveal hidden" aria-live="polite">
-            <span class="wish-badge">🎉 2027 Unlocked!</span>
-            <h3 class="wish-headline">Happy New Year <span>2027</span>, Moon!</h3>
-            <p class="wish-bn bn">
-              নতুন বছরটা হোক তোমার হাসি, ভালোবাসা আর আমাদের একসাথে কাটানো হাজারো সুন্দর স্মৃতিতে ভরা। তুমিই আমার সবচেয়ে
-              বড় উপহার, জান! 💖
-            </p>
-            <button id="enter-hub-btn" class="chunky-btn chunky-btn--yes">
-              <span>Open Your Surprises 🎁</span>
-            </button>
-          </div>
         </div>
 
         <div id="archery-controls" class="archery-controls">
           <p class="pull-label">PULL &amp; RELEASE</p>
           <p class="pull-hint bn">তীরটা পেছনে টেনে ছেড়ে দাও — অথবা নিচের বাটনে ক্লিক করো! 🏹</p>
-          <button id="shoot-btn" class="chunky-btn chunky-btn--gold" type="button">
+          <button id="shoot-btn" class="chunky-btn chunky-btn--gold shoot-main-btn" type="button">
             <span>Shoot Arrow! 🏹</span>
+          </button>
+        </div>
+
+        <!-- Revealed Wish Panel (outside SVG box so button is ALWAYS full-size & unclipped on mobile!) -->
+        <div id="wish-reveal" class="wish-reveal hidden" aria-live="polite">
+          <span class="wish-badge">🎉 2027 Unlocked!</span>
+          <h3 class="wish-headline">Happy New Year <span>2027</span>, Moon!</h3>
+          <p class="wish-bn bn">
+            নতুন বছরটা হোক তোমার হাসি, ভালোবাসা আর আমাদের একসাথে কাটানো হাজারো সুন্দর স্মৃতিতে ভরা। তুমিই আমার সবচেয়ে
+            বড় উপহার, জান! 💖
+          </p>
+          <button id="enter-hub-btn" class="chunky-btn chunky-btn--yes enter-hub-btn" type="button">
+            <span>Open Your Surprises 🎁</span>
           </button>
         </div>
       </div>
@@ -663,6 +664,7 @@
 
         <footer class="hub-footer">
           <p>Made with endless love for <span>Moon</span> • Happy New Year 2027 💖</p>
+          <p class="creator-credit">Creator: <span>Ahanaf Anwar Piash</span></p>
         </footer>
       </div>
     </section>
@@ -1052,19 +1054,23 @@
     </div>
   </div>
 
-  <!-- ================= STAGE 4 MODAL 5: FULLSCREEN FIREWORKS ("আতশবাজি") SHOW ================= -->
+  <!-- ================= STAGE 4 MODAL 5: FULLSCREEN BIG-ROCKET FIREWORKS ("আতশবাজি") SHOW ================= -->
   <div id="modal-fireworks" class="modal modal--fireworks" role="dialog" aria-modal="true" aria-labelledby="fw-title" aria-hidden="true">
     <canvas id="fireworks-canvas" class="fireworks-canvas" aria-hidden="true"></canvas>
+    <div id="fw-burst-messages" class="fw-burst-messages" aria-hidden="true"></div>
     <button id="fw-close-btn" class="fw-close-btn" type="button" data-close-modal aria-label="Close fireworks">✕</button>
 
     <div class="fw-overlay">
       <p class="fw-eyebrow">🎆 Happy New Year 2027 🎆</p>
       <h2 id="fw-title" class="fw-headline bn">আমি তোমাকে নতুন বছর ২০২৭-এ স্বাগতম</h2>
-      <p class="fw-sub bn">যেকোনো জায়গায় ট্যাপ করো — আরও আতশবাজি ফুটে উঠবে, জান! 💖</p>
+      <p id="fw-love-line" class="fw-love-line bn">দেখো জান, সুন্দর না? তোমার জন্য! 💖</p>
+      <p class="fw-sub bn">যেকোনো জায়গায় চাপ দাও — বড় আতশবাজি উপরে উঠে ফুটবে! ✨</p>
       <button id="fw-burst-btn" class="chunky-btn chunky-btn--gold fw-burst-btn" type="button">
-        <span>আরও আতশবাজি ফুটাও! 🎆</span>
+        <span>বড় আতশবাজি ফুটাও! 🎆</span>
       </button>
     </div>
+
+    <p class="fw-creator-credit">Creator: <span>Ahanaf Anwar Piash</span></p>
   </div>
 
   <script src="script.js"></script>

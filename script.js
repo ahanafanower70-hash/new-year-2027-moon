@@ -249,6 +249,7 @@
 
   const modalFireworks = document.getElementById("modal-fireworks");
   const fireworksCanvas = document.getElementById("fireworks-canvas");
+  const fwBurstMessages = document.getElementById("fw-burst-messages");
   const fwBurstBtn = document.getElementById("fw-burst-btn");
   const fwCloseBtn = document.getElementById("fw-close-btn");
 
@@ -671,8 +672,9 @@
     arrowShot = false;
     targetHeart.classList.remove("is-hit");
     popBurst.classList.remove("is-bursting");
-    wishReveal.classList.add("hidden");
+    archeryArena.classList.remove("hidden");
     archeryControls.classList.remove("hidden");
+    wishReveal.classList.add("hidden");
     arrowTitle.textContent = "Shoot the Heart! 💘";
     arrowSprite.setAttribute("opacity", "1");
     setBowDraw(0);
@@ -737,8 +739,10 @@
 
     setTimeout(() => {
       arrowTitle.textContent = "Happy New Year 2027! 🎉";
+      archeryArena.classList.add("hidden");
       archeryControls.classList.add("hidden");
       wishReveal.classList.remove("hidden");
+      stageGift.scrollTop = 0;
     }, 460);
   }
 
@@ -1874,9 +1878,32 @@
     }
   }
 
-  function explodeFirework(x, y, isHeart = false) {
+  function showFireworkBurstCaption(x, y, forceMain = false) {
+    if (!fwBurstMessages) return;
+    if (fwBurstMessages.children.length >= 4) {
+      fwBurstMessages.firstElementChild.remove();
+    }
+    const msgs = [
+      "দেখো জান, সুন্দর না? তোমার জন্য! 💖",
+      "দেখো জান, সুন্দর না? তোমার জন্য! ✨",
+      "শুধু তোমার জন্য এই আতশবাজি, Moon! 🌙",
+      "দেখো জান, সুন্দর না? তোমার জন্য! 🎆",
+    ];
+    const tag = document.createElement("span");
+    tag.className = "fw-burst-msg bn";
+    tag.textContent = forceMain ? msgs[0] : msgs[Math.floor(Math.random() * msgs.length)];
+    const clampedX = Math.min(window.innerWidth - 135, Math.max(135, x));
+    const clampedY = Math.min(window.innerHeight - 130, Math.max(95, y));
+    tag.style.left = `${clampedX}px`;
+    tag.style.top = `${clampedY}px`;
+    fwBurstMessages.appendChild(tag);
+    setTimeout(() => tag.remove(), 2450);
+  }
+
+  function explodeFirework(x, y, isHeart = false, grand = false) {
     const colors = FW_PALETTE[Math.floor(Math.random() * FW_PALETTE.length)];
-    const count = isHeart ? 56 : 74;
+    const innerColors = FW_PALETTE[Math.floor(Math.random() * FW_PALETTE.length)];
+    const count = grand ? 128 : isHeart ? 72 : 90;
 
     for (let i = 0; i < count; i += 1) {
       let vx;
@@ -1885,12 +1912,13 @@
         const t = (i / count) * Math.PI * 2;
         const hx = 16 * Math.pow(Math.sin(t), 3);
         const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-        const scale = 0.24 + Math.random() * 0.05;
+        const scale = (grand ? 0.36 : 0.27) + Math.random() * 0.06;
         vx = hx * scale;
         vy = hy * scale;
       } else {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 1.6 + Math.pow(Math.random(), 0.7) * 5.8;
+        const angle = (i / count) * Math.PI * 2 + Math.random() * 0.14;
+        const maxSpeed = grand ? 8.8 : 6.4;
+        const speed = 1.6 + Math.pow(Math.random(), 0.65) * maxSpeed;
         vx = Math.cos(angle) * speed;
         vy = Math.sin(angle) * speed;
       }
@@ -1902,22 +1930,46 @@
         vx,
         vy,
         alpha: 1,
-        decay: 0.011 + Math.random() * 0.012,
+        decay: (grand ? 0.0085 : 0.011) + Math.random() * 0.009,
         color: colors[Math.floor(Math.random() * colors.length)],
-        size: 1.8 + Math.random() * 2.1,
+        size: (grand ? 2.6 : 2.0) + Math.random() * 2.2,
       });
     }
+
+    // Extra dazzling inner golden ring for big rockets!
+    if (grand) {
+      for (let j = 0; j < 44; j += 1) {
+        const a = (j / 44) * Math.PI * 2;
+        const sp = 2.6 + Math.random() * 1.4;
+        fwSparks.push({
+          x,
+          y,
+          px: x,
+          py: y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          alpha: 1,
+          decay: 0.014,
+          color: innerColors[0],
+          size: 3.1,
+        });
+      }
+      showFireworkBurstCaption(x, y, true);
+    } else if (Math.random() > 0.55) {
+      showFireworkBurstCaption(x, y, false);
+    }
+
     playFireworkBoom();
   }
 
-  function launchFirework(targetX, targetY) {
+  function launchFirework(targetX, targetY, grand = false) {
     const w = window.innerWidth;
     const h = window.innerHeight;
     const tx = typeof targetX === "number" ? targetX : w * (0.14 + Math.random() * 0.72);
-    const ty = typeof targetY === "number" ? targetY : h * (0.14 + Math.random() * 0.42);
-    const sx = w * (0.2 + Math.random() * 0.6);
-    const sy = h + 12;
-    const frames = 28 + Math.floor(Math.random() * 14);
+    const ty = typeof targetY === "number" ? targetY : h * (0.14 + Math.random() * 0.36);
+    const sx = grand ? w * 0.5 + (Math.random() - 0.5) * 60 : w * (0.2 + Math.random() * 0.6);
+    const sy = h + 16;
+    const frames = grand ? 34 : 26 + Math.floor(Math.random() * 12);
     const colors = FW_PALETTE[Math.floor(Math.random() * FW_PALETTE.length)];
 
     fwRockets.push({
@@ -1926,8 +1978,9 @@
       vx: (tx - sx) / frames,
       vy: (ty - sy) / frames,
       targetY: ty,
-      color: colors[0],
-      isHeart: Math.random() > 0.62,
+      color: grand ? "#ffe28a" : colors[0],
+      isHeart: Math.random() > 0.58,
+      grand,
       life: frames,
     });
   }
@@ -1951,15 +2004,32 @@
       r.y += r.vy;
       r.life -= 1;
 
+      // Glowing rising rocket tail (extra big for grand rockets!)
       fwCtx.strokeStyle = r.color;
-      fwCtx.lineWidth = 3;
+      fwCtx.lineWidth = r.grand ? 5.5 : 3.2;
+      fwCtx.lineCap = "round";
       fwCtx.beginPath();
       fwCtx.moveTo(px, py);
       fwCtx.lineTo(r.x, r.y);
       fwCtx.stroke();
 
+      if (r.grand) {
+        fwSparks.push({
+          x: r.x,
+          y: r.y,
+          px: r.x,
+          py: r.y,
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: 1.4 + Math.random() * 1.2,
+          alpha: 0.9,
+          decay: 0.04,
+          color: "#ffe28a",
+          size: 2.3,
+        });
+      }
+
       if (r.life <= 0 || r.y <= r.targetY) {
-        explodeFirework(r.x, r.y, r.isHeart);
+        explodeFirework(r.x, r.y, r.isHeart, r.grand);
         return false;
       }
       return true;
@@ -1997,14 +2067,15 @@
     resizeFireworksCanvas();
     fwRockets = [];
     fwSparks = [];
+    if (fwBurstMessages) fwBurstMessages.innerHTML = "";
     fwCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     fwRunning = true;
     ensureMusicPlaying();
 
-    // Big opening salute!
-    launchFirework(window.innerWidth * 0.25, window.innerHeight * 0.28);
-    setTimeout(() => launchFirework(window.innerWidth * 0.75, window.innerHeight * 0.25), 220);
-    setTimeout(() => launchFirework(window.innerWidth * 0.5, window.innerHeight * 0.2), 450);
+    // Big grand opening rocket straight up into the sky!
+    launchFirework(window.innerWidth * 0.5, window.innerHeight * 0.22, true);
+    setTimeout(() => launchFirework(window.innerWidth * 0.24, window.innerHeight * 0.28, false), 260);
+    setTimeout(() => launchFirework(window.innerWidth * 0.76, window.innerHeight * 0.26, false), 460);
 
     clearInterval(fwAutoTimer);
     fwAutoTimer = setInterval(() => {
@@ -2012,11 +2083,11 @@
         stopFireworksShow();
         return;
       }
-      launchFirework();
+      launchFirework(undefined, undefined, Math.random() > 0.65);
       if (Math.random() > 0.55) {
         setTimeout(() => launchFirework(), 260);
       }
-    }, 1050);
+    }, 1200);
 
     cancelAnimationFrame(fwRafId);
     fwRafId = requestAnimationFrame(stepFireworks);
@@ -2030,6 +2101,7 @@
     fwRafId = null;
     fwRockets = [];
     fwSparks = [];
+    if (fwBurstMessages) fwBurstMessages.innerHTML = "";
   }
 
   document.querySelectorAll('[data-open-modal="modal-fireworks"]').forEach((btn) => {
@@ -2040,16 +2112,17 @@
 
   if (fireworksCanvas) {
     fireworksCanvas.addEventListener("pointerdown", (e) => {
-      explodeFirework(e.clientX, e.clientY, Math.random() > 0.55);
-      launchFirework();
+      // Launch a big glowing rocket rising right from bottom to where she tapped!
+      launchFirework(e.clientX, Math.min(e.clientY, window.innerHeight * 0.68), true);
     });
   }
 
   if (fwBurstBtn) {
     fwBurstBtn.addEventListener("click", () => {
-      launchFirework(window.innerWidth * 0.22, window.innerHeight * 0.24);
-      setTimeout(() => launchFirework(window.innerWidth * 0.5, window.innerHeight * 0.18), 140);
-      setTimeout(() => launchFirework(window.innerWidth * 0.78, window.innerHeight * 0.26), 280);
+      // Launch a giant center rocket + side salutes!
+      launchFirework(window.innerWidth * 0.5, window.innerHeight * 0.2, true);
+      setTimeout(() => launchFirework(window.innerWidth * 0.2, window.innerHeight * 0.28, false), 160);
+      setTimeout(() => launchFirework(window.innerWidth * 0.8, window.innerHeight * 0.27, false), 300);
     });
   }
 
