@@ -346,6 +346,37 @@ input:focus-visible {
   flex-shrink: 0;
 }
 
+.music-song-switch {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.music-song-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 999px;
+  border: 2.2px solid var(--ink);
+  background: #fff6fa;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 0.16s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.music-song-btn:active {
+  transform: translateY(1px);
+}
+
+.music-song-btn.is-active {
+  background: linear-gradient(135deg, #ff7aa2 0%, #ff5484 100%);
+  color: #fff;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
 .music-tabs {
   display: flex;
   gap: 6px;
@@ -1511,18 +1542,59 @@ input:focus-visible {
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.24));
 }
 
-/* Cute Mini Vinyl Darkhaast Song Card inside Hub */
+/* Cute Mini Vinyl Song Card with Song Switcher inside Hub */
 .hub-song-card {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
   max-width: 470px;
   margin: 0 auto 1.35rem;
-  padding: 10px 14px;
-  border-radius: 999px;
+  padding: 11px 14px 12px;
+  border-radius: 26px;
   background: linear-gradient(135deg, #fffaf4 0%, #ffe8f0 55%, #fff3d4 100%);
   box-shadow: 0 7px 0 var(--ink), 0 14px 28px rgba(10, 6, 18, 0.35);
   text-align: left;
+}
+
+.hub-song-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.hub-song-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.hub-song-pill {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 2.2px solid var(--ink);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 0.16s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hub-song-pill:active {
+  transform: translateY(1px);
+}
+
+.hub-song-pill.is-active {
+  background: linear-gradient(135deg, #ff7aa2 0%, #f04b7b 100%);
+  color: #fff;
+  box-shadow: 0 2.5px 0 var(--ink);
 }
 
 .hub-vinyl {

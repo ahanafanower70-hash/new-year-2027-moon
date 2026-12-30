@@ -48,18 +48,29 @@
     <div id="music-panel" class="music-panel cartoon-card" aria-hidden="true">
       <div class="music-panel__header">
         <div>
-          <p class="music-panel__title">🎵 Darkhaast</p>
-          <p class="music-panel__subtitle">Tu Meri Baahon Mein Duniya Bhula De</p>
+          <p id="music-panel-title" class="music-panel__title">♥ Darkhaast</p>
+          <p id="music-panel-subtitle" class="music-panel__subtitle">Tu Meri Baahon Mein Duniya Bhula De</p>
         </div>
         <button id="music-panel-close" class="music-panel__close" type="button"
           aria-label="Minimize music player">✕</button>
       </div>
 
+      <div class="music-song-switch" role="group" aria-label="Choose song">
+        <button class="music-song-btn is-active" type="button" data-song-id="darkhaast" aria-pressed="true">
+          ♥ Darkhaast
+        </button>
+        <button class="music-song-btn bn" type="button" data-song-id="sobtai-tumi" aria-pressed="false">
+          🎧 সবটাই তুমি
+        </button>
+      </div>
+
       <div class="music-tabs" role="tablist" aria-label="Choose version">
-        <button class="music-tab is-active" type="button" data-video-id="LMnJp_dSdnw" role="tab" aria-selected="true">
+        <button class="music-tab is-active" type="button" data-version="full" data-video-id="LMnJp_dSdnw" role="tab"
+          aria-selected="true">
           Full Song
         </button>
-        <button class="music-tab" type="button" data-video-id="j-CXd_qc4CY" role="tab" aria-selected="false">
+        <button class="music-tab" type="button" data-version="lyrics" data-video-id="j-CXd_qc4CY" role="tab"
+          aria-selected="false">
           Lyrics
         </button>
       </div>
@@ -484,25 +495,36 @@
           </svg>
         </div>
 
-        <!-- Cute Integrated Mini Vinyl Song Card -->
-        <div class="hub-song-card cartoon-card" aria-label="Darkhaast now playing card">
-          <div id="hub-vinyl" class="hub-vinyl" aria-hidden="true">
-            <span class="hub-vinyl__grooves"></span>
-            <span class="hub-vinyl__center">♥</span>
+        <!-- Cute Integrated Mini Vinyl Song Card with Song Switcher -->
+        <div class="hub-song-card cartoon-card" aria-label="Now playing song card">
+          <div class="hub-song-top">
+            <div id="hub-vinyl" class="hub-vinyl" aria-hidden="true">
+              <span class="hub-vinyl__grooves"></span>
+              <span class="hub-vinyl__center">♥</span>
+            </div>
+            <div class="hub-song-meta">
+              <span class="hub-song-kicker">♪ NOW PLAYING</span>
+              <p id="hub-song-title" class="hub-song-title">♥ Darkhaast</p>
+              <p id="hub-song-sub" class="hub-song-sub">Tu Meri Baahon Mein Duniya Bhula De</p>
+            </div>
+            <div class="hub-song-actions">
+              <button id="hub-song-mute" class="hub-song-btn hub-song-btn--mute" type="button"
+                aria-label="Mute or unmute song">
+                <span id="hub-mute-icon">🔊</span>
+              </button>
+              <button id="hub-song-open" class="hub-song-btn hub-song-btn--open" type="button"
+                aria-label="Open music player">
+                ♫
+              </button>
+            </div>
           </div>
-          <div class="hub-song-meta">
-            <span class="hub-song-kicker">♪ NOW PLAYING</span>
-            <p class="hub-song-title">Darkhaast</p>
-            <p class="hub-song-sub">Tu Meri Baahon Mein Duniya Bhula De</p>
-          </div>
-          <div class="hub-song-actions">
-            <button id="hub-song-mute" class="hub-song-btn hub-song-btn--mute" type="button"
-              aria-label="Mute or unmute song">
-              <span id="hub-mute-icon">🔊</span>
+
+          <div class="hub-song-switcher" role="group" aria-label="Switch song">
+            <button class="hub-song-pill is-active" type="button" data-song-id="darkhaast" aria-pressed="true">
+              ♥ Darkhaast
             </button>
-            <button id="hub-song-open" class="hub-song-btn hub-song-btn--open" type="button"
-              aria-label="Open Darkhaast player">
-              ♫
+            <button class="hub-song-pill bn" type="button" data-song-id="sobtai-tumi" aria-pressed="false">
+              🎧 সবটাই তুমি (EDM)
             </button>
           </div>
         </div>

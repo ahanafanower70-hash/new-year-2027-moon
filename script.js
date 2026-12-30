@@ -262,6 +262,11 @@
   const audioMuteBtn = document.getElementById("audio-mute-btn");
   const muteIcon = document.getElementById("mute-icon");
   const muteLabel = document.getElementById("mute-label");
+  const musicPanelTitle = document.getElementById("music-panel-title");
+  const musicPanelSubtitle = document.getElementById("music-panel-subtitle");
+  const hubSongTitle = document.getElementById("hub-song-title");
+  const hubSongSub = document.getElementById("hub-song-sub");
+  const songSwitchBtns = document.querySelectorAll("[data-song-id]");
   const hubVinyl = document.getElementById("hub-vinyl");
   const hubSongMute = document.getElementById("hub-song-mute");
   const hubMuteIcon = document.getElementById("hub-mute-icon");
@@ -2897,8 +2902,29 @@
     if (fwRunning) resizeFireworksCanvas();
   });
 
-  // ---------------- Auto-Start Darkhaast Immediately on Page Load + First Interaction Fallback ----------------
-  let currentVideoId = "LMnJp_dSdnw";
+  // ---------------- Songs Playlist (Default: ♥ Darkhaast | Option 2: সবটাই তুমি — Bangla EDM) ----------------
+  const SONGS = {
+    darkhaast: {
+      id: "darkhaast",
+      title: "♥ Darkhaast",
+      shortTitle: "Darkhaast ♥",
+      subtitle: "Tu Meri Baahon Mein Duniya Bhula De",
+      full: "LMnJp_dSdnw",
+      lyrics: "j-CXd_qc4CY",
+    },
+    "sobtai-tumi": {
+      id: "sobtai-tumi",
+      title: "🎧 সবটাই তুমি (EDM)",
+      shortTitle: "সবটাই তুমি (EDM) 🎧",
+      subtitle: "Shobtai Tumi • Arifur Rahman Jony & ZAYEM",
+      full: "2xjXa080rMk",
+      lyrics: "ItDZSzPOKzs",
+    },
+  };
+
+  let currentSongId = "darkhaast";
+  let currentVersion = "full";
+  let currentVideoId = SONGS[currentSongId][currentVersion];
   let ytPlayer = null;
   let ytReady = false;
   let isMuted = false;
@@ -2906,6 +2932,65 @@
   let wantAutoPlay = true;
   let firstGestureBound = true;
   let toastTimer = null;
+
+  function getCurrentSong() {
+    return SONGS[currentSongId] || SONGS.darkhaast;
+  }
+
+  function syncSongUI() {
+    const song = getCurrentSong();
+    if (musicPanelTitle) musicPanelTitle.textContent = song.title;
+    if (musicPanelSubtitle) musicPanelSubtitle.textContent = song.subtitle;
+    if (hubSongTitle) hubSongTitle.textContent = song.title;
+    if (hubSongSub) hubSongSub.textContent = song.subtitle;
+    if (musicExtLink) musicExtLink.href = `https://www.youtube.com/watch?v=${currentVideoId}`;
+
+    songSwitchBtns.forEach((btn) => {
+      const active = btn.dataset.songId === currentSongId;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+
+    musicTabs.forEach((tab) => {
+      const ver = tab.dataset.version === "lyrics" ? "lyrics" : "full";
+      tab.dataset.videoId = song[ver];
+      const active = ver === currentVersion;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+  }
+
+  function switchSong(songId, version = "full", notify = true) {
+    if (!SONGS[songId]) return;
+    currentSongId = songId;
+    currentVersion = version === "lyrics" ? "lyrics" : "full";
+    const song = getCurrentSong();
+    currentVideoId = song[currentVersion];
+    syncSongUI();
+
+    if (ytReady && ytPlayer) {
+      try {
+        ytPlayer.loadVideoById({ videoId: currentVideoId });
+        if (isMuted) ytPlayer.mute();
+        else {
+          ytPlayer.unMute();
+          ytPlayer.setVolume(80);
+          ytPlayer.playVideo();
+        }
+        updatePlayingUI(!isMuted);
+        musicStatus.textContent = isMuted ? "Muted 🔇" : `Playing ${song.shortTitle}`;
+      } catch {
+        // ignore
+      }
+    } else {
+      wantAutoPlay = true;
+      if (musicStatus) {
+        musicStatus.textContent = isMuted ? "Muted 🔇" : `Starting ${song.shortTitle}...`;
+      }
+    }
+
+    if (notify) showToast(`Playing ${song.shortTitle}`, 1800);
+  }
 
   function showToast(msg, duration = 3000) {
     audioToast.textContent = msg;
@@ -2963,7 +3048,7 @@
             if (e.data === window.YT.PlayerState.PLAYING) {
               wantAutoPlay = false;
               updatePlayingUI(true);
-              musicStatus.textContent = isMuted ? "Muted 🔇" : "Playing Darkhaast ♥";
+              musicStatus.textContent = isMuted ? "Muted 🔇" : `Playing ${getCurrentSong().shortTitle}`;
             } else if (e.data === window.YT.PlayerState.PAUSED) {
               updatePlayingUI(false);
               musicStatus.textContent = "Paused • Tap ▶ to play";
@@ -2998,7 +3083,7 @@
         ytPlayer.setVolume(80);
         ytPlayer.playVideo();
         updatePlayingUI(true);
-        musicStatus.textContent = "Playing Darkhaast ♥";
+        musicStatus.textContent = `Playing ${getCurrentSong().shortTitle}`;
       } catch {
         // ignore
       }
@@ -3030,7 +3115,7 @@
           ytPlayer.setVolume(80);
           ytPlayer.playVideo();
           updatePlayingUI(true);
-          musicStatus.textContent = "Playing Darkhaast ♥";
+          musicStatus.textContent = `Playing ${getCurrentSong().shortTitle}`;
         }
       } catch {
         // Ignore player error
@@ -3043,24 +3128,16 @@
     showToast(isMuted ? "Song muted 🔇" : "Song unmuted 🔊", 1800);
   });
 
+  songSwitchBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      switchSong(btn.dataset.songId, "full", true);
+    });
+  });
+
   musicTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
-      musicTabs.forEach((t) => {
-        t.classList.remove("is-active");
-        t.setAttribute("aria-selected", "false");
-      });
-      tab.classList.add("is-active");
-      tab.setAttribute("aria-selected", "true");
-
-      currentVideoId = tab.dataset.videoId;
-      musicExtLink.href = `https://www.youtube.com/watch?v=${currentVideoId}`;
-      if (ytReady && ytPlayer) {
-        ytPlayer.loadVideoById({ videoId: currentVideoId });
-        if (isMuted) ytPlayer.mute();
-        else ytPlayer.unMute();
-      } else {
-        wantAutoPlay = true;
-      }
+      const ver = tab.dataset.version === "lyrics" ? "lyrics" : "full";
+      switchSong(currentSongId, ver, false);
     });
   });
 
@@ -3269,6 +3346,7 @@
   window.addEventListener("resize", resizeCanvases);
   initDeckDots();
   paintDeckCard(0);
+  syncSongUI();
   initYouTubePlayer();
   updateMuteUI();
   resizeCanvases();
