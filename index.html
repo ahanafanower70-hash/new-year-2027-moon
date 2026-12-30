@@ -66,7 +66,7 @@
       </div>
 
       <div class="music-panel__footer">
-        <span id="music-status" class="music-panel__status">Starts when u click YES ♥</span>
+        <span id="music-status" class="music-panel__status">Starting Darkhaast... ♥</span>
         <a
           id="music-ext-link"
           class="music-panel__ext"
@@ -125,7 +125,8 @@
         </svg>
 
         <!-- Cute Kawaii Cat Couple peeking out of a cardboard box -->
-        <div class="cat-box-wrap" aria-hidden="true">
+        <div id="cat-box-wrap" class="cat-box-wrap" aria-hidden="true">
+          <div id="cat-reaction-bubble" class="cat-reaction-bubble" aria-hidden="true">🥺</div>
           <svg viewBox="0 0 260 170" class="cat-box-svg">
             <!-- Little floating mini hearts -->
             <path class="mini-float mini-float--1" d="M56 38 C56 38, 46 31, 46 25 C46 21.5, 48.8 19, 52 19 C53.8 19, 55.2 20, 56 21.5 C56.8 20, 58.2 19, 60 19 C63.2 19, 66 21.5, 66 25 C66 31, 56 38, 56 38 Z" fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2" />
@@ -216,61 +217,36 @@
           <p id="no-tease" class="no-tease" aria-live="polite"></p>
         </div>
 
-        <!-- Step 1B: Cute Cartoon Password Unlock ("2024") -->
+        <!-- Step 1B: Cute Cartoon Dial Pad Password ("2024", NO name input!) -->
         <div id="gate-password" class="gate-step hidden">
-          <h1 class="cartoon-heading">Welcome, <span>Moon</span> 🌙</h1>
-          <p class="gate-sub bn">শুধু তোমার জন্য সাজানো নতুন বছর ২০২৭-এর ছোট্ট উপহার</p>
+          <h1 class="cartoon-heading">Enter Secret Year <span>Moon</span> 🌙</h1>
+          <p class="gate-sub bn">ডায়াল প্যাডে আমাদের শুরুর বছরটা দাও</p>
 
-          <form id="login-form" class="login-form" novalidate autocomplete="off">
-            <div class="input-group">
-              <label for="input-name">Your Name</label>
-              <input
-                id="input-name"
-                name="name"
-                type="text"
-                placeholder="Moon"
-                autocomplete="off"
-                required
-              />
-            </div>
+          <!-- 4 Cute Heart/Dot Password Display Slots -->
+          <div id="pin-dots" class="pin-dots" aria-label="Entered digits">
+            <span class="pin-dot" data-slot="0"></span>
+            <span class="pin-dot" data-slot="1"></span>
+            <span class="pin-dot" data-slot="2"></span>
+            <span class="pin-dot" data-slot="3"></span>
+          </div>
 
-            <div class="input-group">
-              <label for="input-password">Secret Password</label>
-              <div class="password-wrap">
-                <input
-                  id="input-password"
-                  name="password"
-                  type="password"
-                  inputmode="numeric"
-                  placeholder="Enter secret year"
-                  autocomplete="off"
-                  required
-                />
-                <button
-                  type="button"
-                  id="toggle-password"
-                  class="toggle-pw"
-                  aria-label="Show password"
-                >
-                  <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                  <svg class="eye-closed hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"></path>
-                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"></path>
-                    <path d="M1 1l22 22"></path>
-                  </svg>
-                </button>
-              </div>
-            </div>
+          <p id="login-error" class="login-error" role="alert" aria-live="polite"></p>
 
-            <p id="login-error" class="login-error" role="alert" aria-live="polite"></p>
-
-            <button type="submit" class="chunky-btn chunky-btn--yes login-submit">
-              <span>Unlock Surprise 💖</span>
-            </button>
-          </form>
+          <!-- Cute Rounded Cartoon Dial Pad -->
+          <div class="dial-pad" role="group" aria-label="Password dial pad">
+            <button type="button" class="dial-key" data-digit="1">1</button>
+            <button type="button" class="dial-key" data-digit="2">2</button>
+            <button type="button" class="dial-key" data-digit="3">3</button>
+            <button type="button" class="dial-key" data-digit="4">4</button>
+            <button type="button" class="dial-key" data-digit="5">5</button>
+            <button type="button" class="dial-key" data-digit="6">6</button>
+            <button type="button" class="dial-key" data-digit="7">7</button>
+            <button type="button" class="dial-key" data-digit="8">8</button>
+            <button type="button" class="dial-key" data-digit="9">9</button>
+            <button type="button" class="dial-key dial-key--action" data-action="backspace" aria-label="Delete last digit">⌫</button>
+            <button type="button" class="dial-key" data-digit="0">0</button>
+            <button type="button" class="dial-key dial-key--submit" data-action="submit" aria-label="Unlock">♥</button>
+          </div>
 
           <p class="login-hint">password is starting year of our relation</p>
         </div>
@@ -655,36 +631,43 @@
     <div class="modal__dialog modal__dialog--promise cartoon-card cartoon-card--cream">
       <button class="modal__close" type="button" data-close-modal aria-label="Close promise">✕</button>
 
-      <div class="promise-emblem" aria-hidden="true">💗</div>
-      <p class="gallery-eyebrow">A Promise For 2027</p>
-      <h2 id="promise-title" class="promise-title bn">নতুন বছরের প্রতিশ্রুতি</h2>
+      <div id="promise-main-content">
+        <div class="promise-emblem" aria-hidden="true">💗</div>
+        <p class="gallery-eyebrow">A Promise For 2027</p>
+        <h2 id="promise-title" class="promise-title bn">নতুন বছরের প্রতিশ্রুতি</h2>
 
-      <div class="promise-list">
-        <div class="promise-item">
-          <span class="promise-dot">★</span>
-          <p class="bn">যত ঝড়, যত রাগারাগিই আসুক না কেন — আমি কখনো তোমার হাতটা ছেড়ে যাবো না।</p>
+        <div class="promise-list">
+          <div class="promise-item">
+            <span class="promise-dot">★</span>
+            <p class="bn">যত ঝড়, যত রাগারাগিই আসুক না কেন — আমি কখনো তোমার হাতটা ছেড়ে যাবো না।</p>
+          </div>
+          <div class="promise-item">
+            <span class="promise-dot">★</span>
+            <p class="bn">তোমার প্রতিটি মন খারাপের দিনে আমিই হবো তোমার সবচেয়ে কাছের মানুষ, তোমার শান্তির আশ্রয়।</p>
+          </div>
+          <div class="promise-item">
+            <span class="promise-dot">★</span>
+            <p class="bn">২০২৭ হোক আমাদের আরও বেশি হাসি, আরও বেশি দেখা আর সারা জীবন একসাথে থাকার প্রতিজ্ঞা।</p>
+          </div>
         </div>
-        <div class="promise-item">
-          <span class="promise-dot">★</span>
-          <p class="bn">তোমার প্রতিটি মন খারাপের দিনে আমিই হবো তোমার সবচেয়ে কাছের মানুষ, তোমার শান্তির আশ্রয়।</p>
-        </div>
-        <div class="promise-item">
-          <span class="promise-dot">★</span>
-          <p class="bn">২০২৭ হোক আমাদের আরও বেশি হাসি, আরও বেশি দেখা আর সারা জীবন একসাথে থাকার প্রতিজ্ঞা।</p>
-        </div>
+
+        <p class="promise-quote">"My heart is yours, and yours is mine — forever, Moon."</p>
+
+        <button id="seal-promise-btn" class="chunky-btn chunky-btn--yes promise-btn" type="button">
+          <span class="bn">কথা দিলাম, পাশে থাকবো ♥</span>
+        </button>
       </div>
 
-      <p class="promise-quote">"My heart is yours, and yours is mine — forever, Moon."</p>
-
-      <button id="seal-promise-btn" class="chunky-btn chunky-btn--yes promise-btn" type="button">
-        <span class="bn">কথা দিলাম, পাশে থাকবো ♥</span>
-      </button>
-
-      <!-- Big Animated "I love you jann" Reveal after clicking Promise Button -->
+      <!-- Full-Modal Animated "I LOVE YOU jan" Celebration Reveal -->
       <div id="love-explosion" class="love-explosion hidden" aria-live="polite">
-        <span class="love-explosion__hearts" aria-hidden="true">💖 ✨ 💕</span>
-        <p class="love-explosion__text">I love you jann</p>
+        <div class="love-explosion__sparkles" aria-hidden="true">
+          <span>💖</span><span>✨</span><span>💕</span><span>🌟</span><span>💗</span>
+        </div>
+        <p class="love-explosion__text">I LOVE YOU<br /><span>jan</span></p>
         <p class="love-explosion__sub bn">সারা জীবন শুধু তোমারই থাকবো, Moon ♥</p>
+        <button id="love-back-btn" class="chunky-btn chunky-btn--gold love-back-btn" type="button">
+          <span>Forever Yours 💕</span>
+        </button>
       </div>
     </div>
   </div>

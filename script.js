@@ -117,11 +117,11 @@
   const btnNo = document.getElementById("btn-no");
   const noTease = document.getElementById("no-tease");
 
-  const loginForm = document.getElementById("login-form");
-  const loginCard = document.querySelector(".login-card");
-  const nameInput = document.getElementById("input-name");
-  const passwordInput = document.getElementById("input-password");
-  const togglePasswordBtn = document.getElementById("toggle-password");
+  const catBoxWrap = document.getElementById("cat-box-wrap");
+  const catReactionBubble = document.getElementById("cat-reaction-bubble");
+  const pinDotsContainer = document.getElementById("pin-dots");
+  const pinDotEls = document.querySelectorAll(".pin-dot");
+  const dialKeys = document.querySelectorAll(".dial-key");
   const loginError = document.getElementById("login-error");
 
   const archeryArena = document.getElementById("archery-arena");
@@ -159,7 +159,9 @@
   const lightboxNext = document.getElementById("lightbox-next");
 
   const sealPromiseBtn = document.getElementById("seal-promise-btn");
+  const promiseMainContent = document.getElementById("promise-main-content");
   const loveExplosion = document.getElementById("love-explosion");
+  const loveBackBtn = document.getElementById("love-back-btn");
 
   const audioToggle = document.getElementById("audio-toggle");
   const audioMuteBtn = document.getElementById("audio-mute-btn");
@@ -261,59 +263,142 @@
   btnYes.addEventListener("click", () => {
     const r = btnYes.getBoundingClientRect();
     burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 42, 0.78);
-
-    // Auto-start Darkhaast immediately on the very first YES click!
-    startMusicOnFirstClick();
+    ensureMusicPlaying();
+    triggerCatReaction("happy", "😍");
 
     gatePrompt.classList.add("hidden");
     gatePassword.classList.remove("hidden");
-    setTimeout(() => nameInput.focus(), 120);
+    resetPin();
   });
 
-  // ---------------- Stage 1B: Password Unlock ("2024") ----------------
-  togglePasswordBtn.addEventListener("click", () => {
-    const isHidden = passwordInput.type === "password";
-    passwordInput.type = isHidden ? "text" : "password";
-    togglePasswordBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
-    togglePasswordBtn.querySelector(".eye-open").classList.toggle("hidden", isHidden);
-    togglePasswordBtn.querySelector(".eye-closed").classList.toggle("hidden", !isHidden);
-  });
+  // ---------------- Stage 1B: Cute Cartoon Dial Pad Password ("2024", NO Name!) ----------------
+  let pinValue = "";
+  let pinLocked = false;
+  let reactionTimer = null;
 
-  function showLoginError(message) {
-    loginError.textContent = message;
-    loginCard.classList.remove("shake");
-    void loginCard.offsetWidth;
-    loginCard.classList.add("shake");
+  function triggerCatReaction(mood, emoji) {
+    clearTimeout(reactionTimer);
+    catBoxWrap.classList.remove("is-sad", "is-happy");
+    void catBoxWrap.offsetWidth;
+    catBoxWrap.classList.add(mood === "happy" ? "is-happy" : "is-sad");
+    catReactionBubble.textContent = emoji;
+    catReactionBubble.classList.add("is-visible");
+
+    reactionTimer = setTimeout(() => {
+      catBoxWrap.classList.remove("is-sad", "is-happy");
+      catReactionBubble.classList.remove("is-visible");
+    }, 1500);
   }
 
-  loginForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const enteredName = nameInput.value.trim();
-    const enteredPassword = passwordInput.value.trim();
+  function renderPinDots() {
+    pinDotEls.forEach((dot, idx) => {
+      dot.classList.toggle("is-filled", idx < pinValue.length);
+    });
+  }
 
-    if (!enteredName) {
-      showLoginError("Write your cute name first, Moon! 🌙");
-      nameInput.focus();
+  function resetPin() {
+    pinValue = "";
+    pinLocked = false;
+    pinDotsContainer.classList.remove("is-error", "is-success");
+    renderPinDots();
+  }
+
+  function submitPin() {
+    if (pinLocked) return;
+    if (pinValue.length < 4) {
+      loginError.textContent = "Enter all 4 digits, jaan! 💕";
+      triggerCatReaction("sad", "🥺");
       return;
     }
 
-    if (enteredPassword !== EXACT_PASSWORD) {
-      showLoginError("Oops! Wrong year, jaan! Try the year our relation started 💕");
-      passwordInput.select();
+    if (pinValue !== EXACT_PASSWORD) {
+      pinLocked = true;
+      loginError.textContent = "Oops! Wrong year, jaan! Try the year our relation started 💕";
+      pinDotsContainer.classList.remove("is-error");
+      void pinDotsContainer.offsetWidth;
+      pinDotsContainer.classList.add("is-error");
+      triggerCatReaction("sad", "🥺");
+      playCuteBoop();
+
+      setTimeout(() => {
+        resetPin();
+      }, 650);
       return;
     }
 
+    pinLocked = true;
     loginError.textContent = "";
-    const rect = loginCard.getBoundingClientRect();
-    burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 46, 0.8);
-    resetArcheryGame();
-    showStage(stageGift);
+    pinDotsContainer.classList.add("is-success");
+    triggerCatReaction("happy", "💖");
+    playPopSound();
+
+    const r = pinDotsContainer.getBoundingClientRect();
+    burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 54, 0.85);
+
+    setTimeout(() => {
+      resetArcheryGame();
+      showStage(stageGift);
+      pinLocked = false;
+    }, 520);
+  }
+
+  function playCuteBoop() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!sfxCtx) sfxCtx = new AudioCtx();
+      if (sfxCtx.state === "suspended") sfxCtx.resume();
+      const now = sfxCtx.currentTime;
+      const osc = sfxCtx.createOscillator();
+      const gain = sfxCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(300, now);
+      osc.frequency.exponentialRampToValueAtTime(190, now + 0.16);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(gain);
+      gain.connect(sfxCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    } catch {
+      // ignore
+    }
+  }
+
+  function handleDigitInput(digit) {
+    if (pinLocked || pinValue.length >= 4) return;
+    if (loginError.textContent) loginError.textContent = "";
+    pinValue += digit;
+    renderPinDots();
+    if (pinValue.length === 4) {
+      setTimeout(submitPin, 160);
+    }
+  }
+
+  function handleBackspace() {
+    if (pinLocked || pinValue.length === 0) return;
+    pinValue = pinValue.slice(0, -1);
+    renderPinDots();
+  }
+
+  dialKeys.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      ensureMusicPlaying();
+      const digit = btn.dataset.digit;
+      const action = btn.dataset.action;
+      if (digit !== undefined) handleDigitInput(digit);
+      else if (action === "backspace") handleBackspace();
+      else if (action === "submit") submitPin();
+    });
   });
 
-  [nameInput, passwordInput].forEach((input) => {
-    input.addEventListener("input", () => {
-      if (loginError.textContent) loginError.textContent = "";
-    });
+  document.addEventListener("keydown", (e) => {
+    if (!stageLogin.classList.contains("stage--active") || gatePassword.classList.contains("hidden")) {
+      return;
+    }
+    if (/^[0-9]$/.test(e.key)) handleDigitInput(e.key);
+    else if (e.key === "Backspace") handleBackspace();
+    else if (e.key === "Enter") submitPin();
   });
 
   // ---------------- Stage 2: Interactive Cupid Bow & Arrow Heart Pop ----------------
@@ -529,6 +614,8 @@
 
     deckImg.src = item.src;
     deckImg.alt = item.sub;
+    deckImg.classList.toggle("is-small-photo", Boolean(item.small));
+    deckImg.parentElement.style.setProperty("--bg-photo", `url("${item.src}")`);
     activePolaroid.style.setProperty("--focus", item.focus);
     deckBadge.textContent = String(currentPhotoIndex + 1).padStart(2, "0");
     deckCaption.textContent = item.caption;
@@ -687,28 +774,46 @@
     }
   });
 
-  // ---------------- Modal 3: Big "I love you jann" Promise Reveal ----------------
+  // ---------------- Modal 3: Full-Modal Animated "I LOVE YOU jan" Reveal ----------------
+  function resetPromiseModal() {
+    promiseMainContent.classList.remove("hidden");
+    loveExplosion.classList.add("hidden");
+  }
+
   sealPromiseBtn.addEventListener("click", () => {
     const rect = sealPromiseBtn.getBoundingClientRect();
-    burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 110, 1.08);
+    burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 130, 1.15);
     setTimeout(() => {
-      burstConfetti(window.innerWidth * 0.5, window.innerHeight * 0.42, 70, 0.92);
+      burstConfetti(window.innerWidth * 0.5, window.innerHeight * 0.4, 85, 0.96);
     }, 240);
+    setTimeout(() => {
+      burstConfetti(window.innerWidth * 0.3, window.innerHeight * 0.48, 55, 0.85);
+      burstConfetti(window.innerWidth * 0.7, window.innerHeight * 0.48, 55, 0.85);
+    }, 480);
     playPopSound();
 
-    sealPromiseBtn.classList.add("is-sealed");
-    sealPromiseBtn.querySelector(".bn").textContent = "চিরদিন তোমারই আছি ♥";
+    promiseMainContent.classList.add("hidden");
     loveExplosion.classList.remove("hidden");
-    loveExplosion.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 
-  // ---------------- Auto-Start Darkhaast Player + Instant Mute/Unmute ----------------
+  loveBackBtn.addEventListener("click", () => {
+    closeModal(document.getElementById("modal-promise"));
+    setTimeout(resetPromiseModal, 360);
+  });
+
+  // Also reset when reopening promise card
+  document.querySelectorAll('[data-open-modal="modal-promise"]').forEach((btn) => {
+    btn.addEventListener("click", resetPromiseModal);
+  });
+
+  // ---------------- Auto-Start Darkhaast Immediately on Page Load + First Interaction Fallback ----------------
   let currentVideoId = "LMnJp_dSdnw";
   let ytPlayer = null;
   let ytReady = false;
   let isMuted = false;
   let isPlaying = false;
-  let wantAutoPlay = false;
+  let wantAutoPlay = true;
+  let firstGestureBound = true;
   let toastTimer = null;
 
   function showToast(msg, duration = 3000) {
@@ -734,7 +839,7 @@
 
   function initYouTubePlayer() {
     const playerVars = {
-      autoplay: 0,
+      autoplay: 1,
       rel: 0,
       playsinline: 1,
       modestbranding: 1,
@@ -755,15 +860,14 @@
           onReady: (e) => {
             ytReady = true;
             e.target.setVolume(80);
-            if (wantAutoPlay) {
-              wantAutoPlay = false;
-              if (isMuted) e.target.mute();
-              else e.target.unMute();
+            if (wantAutoPlay && !isMuted) {
+              e.target.unMute();
               e.target.playVideo();
             }
           },
           onStateChange: (e) => {
             if (e.data === window.YT.PlayerState.PLAYING) {
+              wantAutoPlay = false;
               updatePlayingUI(true);
               musicStatus.textContent = isMuted ? "Muted 🔇" : "Playing Darkhaast ♥";
             } else if (e.data === window.YT.PlayerState.PAUSED) {
@@ -792,29 +896,31 @@
     document.head.appendChild(tag);
   }
 
-  function startMusicOnFirstClick() {
-    isMuted = false;
-    updateMuteUI();
-
-    if (ytReady && ytPlayer) {
+  function ensureMusicPlaying() {
+    if (isMuted) return;
+    if (ytReady && ytPlayer && !isPlaying) {
       try {
         ytPlayer.unMute();
         ytPlayer.setVolume(80);
         ytPlayer.playVideo();
         updatePlayingUI(true);
         musicStatus.textContent = "Playing Darkhaast ♥";
-        showToast("♪ Playing Darkhaast — Tu Meri Baahon Mein", 3000);
-        return;
       } catch {
-        // Fall through to queued autoplay
+        // ignore
       }
+    } else if (!ytReady) {
+      wantAutoPlay = true;
     }
-
-    wantAutoPlay = true;
-    updatePlayingUI(true);
-    musicStatus.textContent = "Starting Darkhaast...";
-    showToast("♪ Starting Darkhaast...", 2600);
   }
+
+  // Fallback for browsers that require 1st tap before unmuted audio starts
+  function onFirstUserGesture() {
+    if (!firstGestureBound) return;
+    firstGestureBound = false;
+    ensureMusicPlaying();
+  }
+  document.addEventListener("pointerdown", onFirstUserGesture, { once: true, passive: true });
+  document.addEventListener("keydown", onFirstUserGesture, { once: true, passive: true });
 
   audioMuteBtn.addEventListener("click", () => {
     isMuted = !isMuted;
