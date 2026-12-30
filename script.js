@@ -1,6 +1,9 @@
 /* ============================================================
-   Happy New Year 2027, Moon — Interactive Controller
-   Pure Vanilla JS (No external frameworks)
+   Happy New Year 2027, Moon — Cute Cartoon Interactive App
+   1) Cute cat couple YES/NO -> Password ("2024")
+   2) Cupid Bow & Arrow Heart Pop -> New Year 2027 Wish
+   3) Penguin Duo Hub -> Letter, 10-Photo Gallery, Promise
+   4) Working Darkhaast YouTube embed (Full Song + Lyrics tab)
    ============================================================ */
 
 (() => {
@@ -8,7 +11,7 @@
 
   const EXACT_PASSWORD = "2024";
 
-  // 10 Memories mapped to assets/pic1.jpg ... assets/pic10.jpg
+  // 10 Real Memories (assets/pic1.jpg ... assets/pic10.jpg)
   const MEMORIES = [
     {
       src: "assets/pic1.jpg",
@@ -108,15 +111,31 @@
   const stageHub = document.getElementById("stage-hub");
   const replayGiftBtn = document.getElementById("replay-gift-btn");
 
+  const gatePrompt = document.getElementById("gate-prompt");
+  const gatePassword = document.getElementById("gate-password");
+  const btnYes = document.getElementById("btn-yes");
+  const btnNo = document.getElementById("btn-no");
+  const noTease = document.getElementById("no-tease");
+
   const loginForm = document.getElementById("login-form");
-  const loginCard = loginForm.closest(".login-card");
+  const loginCard = document.querySelector(".login-card");
   const nameInput = document.getElementById("input-name");
   const passwordInput = document.getElementById("input-password");
   const togglePasswordBtn = document.getElementById("toggle-password");
   const loginError = document.getElementById("login-error");
 
-  const giftBox = document.getElementById("gift-box");
-  const giftPrompt = document.getElementById("gift-prompt");
+  const archeryArena = document.getElementById("archery-arena");
+  const archerySvg = document.getElementById("archery-svg");
+  const bowString = document.getElementById("bow-string");
+  const arrowSprite = document.getElementById("arrow-sprite");
+  const aimGuide = document.getElementById("aim-guide");
+  const targetHeart = document.getElementById("target-heart");
+  const popBurst = document.getElementById("pop-burst");
+  const wishReveal = document.getElementById("wish-reveal");
+  const archeryControls = document.getElementById("archery-controls");
+  const arrowTitle = document.getElementById("arrow-title");
+  const shootBtn = document.getElementById("shoot-btn");
+  const enterHubBtn = document.getElementById("enter-hub-btn");
 
   const polaroidGrid = document.getElementById("polaroid-grid");
   const lightbox = document.getElementById("lightbox");
@@ -131,28 +150,108 @@
   const sealConfirmation = document.getElementById("seal-confirmation");
 
   const audioToggle = document.getElementById("audio-toggle");
-  const bgAudio = document.getElementById("bg-audio");
-  const audioToast = document.getElementById("audio-toast");
   const musicPanel = document.getElementById("music-panel");
   const musicPanelClose = document.getElementById("music-panel-close");
+  const musicIframe = document.getElementById("music-iframe");
   const musicStatus = document.getElementById("music-status");
+  const musicExtLink = document.getElementById("music-ext-link");
+  const musicTabs = document.querySelectorAll(".music-tab");
+  const audioToast = document.getElementById("audio-toast");
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---------------- Stage Navigation ----------------
+  // ---------------- Stage Helper ----------------
   function showStage(target) {
     [stageLogin, stageGift, stageHub].forEach((stage) => {
       const isActive = stage === target;
       stage.classList.toggle("stage--active", isActive);
       stage.setAttribute("aria-hidden", String(!isActive));
-      if (isActive) {
-        stage.scrollTop = 0;
-      }
+      if (isActive) stage.scrollTop = 0;
     });
     replayGiftBtn.classList.toggle("hidden", target !== stageHub);
   }
 
-  // ---------------- Stage 1: Login Logic ----------------
+  // Subtle cute pop SFX for the arrow pop using Web Audio
+  let sfxCtx = null;
+  function playPopSound() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!sfxCtx) sfxCtx = new AudioCtx();
+      if (sfxCtx.state === "suspended") sfxCtx.resume();
+      const now = sfxCtx.currentTime;
+
+      const osc = sfxCtx.createOscillator();
+      const gain = sfxCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(sfxCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
+
+      // Cute celebratory chime sparkle right after pop
+      [659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const c = sfxCtx.createOscillator();
+        const cg = sfxCtx.createGain();
+        c.type = "sine";
+        c.frequency.setValueAtTime(freq, now + 0.08 + i * 0.07);
+        cg.gain.setValueAtTime(0.001, now + 0.08 + i * 0.07);
+        cg.gain.exponentialRampToValueAtTime(0.08, now + 0.12 + i * 0.07);
+        cg.gain.exponentialRampToValueAtTime(0.001, now + 0.55 + i * 0.07);
+        c.connect(cg);
+        cg.connect(sfxCtx.destination);
+        c.start(now + 0.08 + i * 0.07);
+        c.stop(now + 0.58 + i * 0.07);
+      });
+    } catch {
+      // Silent ignore if audio unavailable
+    }
+  }
+
+  // ---------------- Stage 1A: Cute Cat Couple YES / NO ----------------
+  const NO_MESSAGES = [
+    "Are u sure, Moon? 🥺",
+    "Hey! Don't press NO! 🐱",
+    "Pleaseee? It's for u! 💕",
+    "Only YES unlocks the cute surprise! 😘",
+    "Okay I'm hiding NO now! 😝",
+  ];
+  let noClicks = 0;
+
+  function dodgeNoButton() {
+    noClicks += 1;
+    const msg = NO_MESSAGES[Math.min(noClicks - 1, NO_MESSAGES.length - 1)];
+    noTease.textContent = msg;
+
+    const dx = (Math.random() - 0.5) * 110;
+    const dy = (Math.random() - 0.5) * 34;
+    const shrink = Math.max(0.72, 1 - noClicks * 0.06);
+    btnNo.style.transform = `translate(${dx}px, ${dy}px) scale(${shrink})`;
+
+    const yesGrow = Math.min(1.22, 1 + noClicks * 0.05);
+    btnYes.style.transform = `scale(${yesGrow})`;
+  }
+
+  btnNo.addEventListener("click", dodgeNoButton);
+  btnNo.addEventListener("pointerenter", (e) => {
+    if (e.pointerType === "mouse" && noClicks > 0 && noClicks < 5) {
+      dodgeNoButton();
+    }
+  });
+
+  btnYes.addEventListener("click", () => {
+    const r = btnYes.getBoundingClientRect();
+    burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 42, 0.78);
+    gatePrompt.classList.add("hidden");
+    gatePassword.classList.remove("hidden");
+    setTimeout(() => nameInput.focus(), 120);
+  });
+
+  // ---------------- Stage 1B: Password Unlock ("2024") ----------------
   togglePasswordBtn.addEventListener("click", () => {
     const isHidden = passwordInput.type === "password";
     passwordInput.type = isHidden ? "text" : "password";
@@ -164,7 +263,6 @@
   function showLoginError(message) {
     loginError.textContent = message;
     loginCard.classList.remove("shake");
-    // Trigger reflow for repeat shake
     void loginCard.offsetWidth;
     loginCard.classList.add("shake");
   }
@@ -175,21 +273,21 @@
     const enteredPassword = passwordInput.value.trim();
 
     if (!enteredName) {
-      showLoginError("Please write your lovely name first, Moon.");
+      showLoginError("Write your cute name first, Moon! 🌙");
       nameInput.focus();
       return;
     }
 
     if (enteredPassword !== EXACT_PASSWORD) {
-      showLoginError("Oops! Wrong year, my love. Try the year our story began.");
+      showLoginError("Oops! Wrong year, jaan! Try the year our relation started 💕");
       passwordInput.select();
       return;
     }
 
     loginError.textContent = "";
     const rect = loginCard.getBoundingClientRect();
-    burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 34, 0.72);
-    resetGiftBox();
+    burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 46, 0.8);
+    resetArcheryGame();
     showStage(stageGift);
   });
 
@@ -199,49 +297,156 @@
     });
   });
 
-  // ---------------- Stage 2: Gift Box Reveal ----------------
-  let giftOpened = false;
-  let giftTransitionTimer = null;
+  // ---------------- Stage 2: Interactive Cupid Bow & Arrow Heart Pop ----------------
+  const BOW_ORIGIN = { x: 135, y: 240 };
+  const HEART_CENTER = { x: 455, y: 112 };
+  const BASE_ANGLE_DEG = (Math.atan2(HEART_CENTER.y - BOW_ORIGIN.y, HEART_CENTER.x - BOW_ORIGIN.x) * 180) / Math.PI;
+  const BASE_DIST = Math.hypot(HEART_CENTER.x - BOW_ORIGIN.x, HEART_CENTER.y - BOW_ORIGIN.y);
 
-  function resetGiftBox() {
-    clearTimeout(giftTransitionTimer);
-    giftOpened = false;
-    giftBox.classList.remove("is-opening", "is-open");
-    giftBox.disabled = false;
-    giftPrompt.style.opacity = "";
-    giftPrompt.innerHTML =
-      '<span class="sparkle-dot"></span> Tap the gift box to open your surprise <span class="sparkle-dot"></span>';
+  let isPulling = false;
+  let pullStartX = 0;
+  let pullStartY = 0;
+  let pullAmount = 0;
+  let arrowShot = false;
+  let arrowAnimId = null;
+
+  function setBowDraw(amount) {
+    pullAmount = Math.max(0, Math.min(58, amount));
+    const stringMidX = -8 - pullAmount * 0.92;
+    bowString.setAttribute("points", `-8,-68 ${stringMidX},0 -8,68`);
+
+    const rad = (BASE_ANGLE_DEG * Math.PI) / 180;
+    const ax = BOW_ORIGIN.x - Math.cos(rad) * pullAmount;
+    const ay = BOW_ORIGIN.y - Math.sin(rad) * pullAmount;
+    arrowSprite.setAttribute("transform", `translate(${ax}, ${ay}) rotate(${BASE_ANGLE_DEG})`);
+
+    aimGuide.setAttribute("opacity", pullAmount > 4 ? String(Math.min(0.85, pullAmount / 48)) : "0");
   }
 
-  giftBox.addEventListener("click", () => {
-    if (giftOpened) return;
-    giftOpened = true;
-    giftBox.disabled = true;
-    giftBox.classList.add("is-opening");
-    giftPrompt.textContent = "Opening your New Year 2027 surprise...";
+  function resetArcheryGame() {
+    cancelAnimationFrame(arrowAnimId);
+    isPulling = false;
+    arrowShot = false;
+    targetHeart.classList.remove("is-hit");
+    popBurst.classList.remove("is-bursting");
+    wishReveal.classList.add("hidden");
+    archeryControls.classList.remove("hidden");
+    arrowTitle.textContent = "Shoot the Heart! 💘";
+    arrowSprite.setAttribute("opacity", "1");
+    setBowDraw(0);
+    shootBtn.disabled = false;
+  }
 
-    const boxRect = giftBox.getBoundingClientRect();
-    const originX = boxRect.left + boxRect.width / 2;
-    const originY = boxRect.top + boxRect.height * 0.36;
+  function fireArrow(startPull = 38) {
+    if (arrowShot) return;
+    arrowShot = true;
+    isPulling = false;
+    shootBtn.disabled = true;
+    aimGuide.setAttribute("opacity", "0");
+
+    // Snap string back cleanly
+    bowString.setAttribute("points", "-8,-68 4,0 -8,68");
+    setTimeout(() => {
+      bowString.setAttribute("points", "-8,-68 -8,0 -8,68");
+    }, 90);
+
+    const rad = (BASE_ANGLE_DEG * Math.PI) / 180;
+    const startDist = -startPull;
+    const endDist = BASE_DIST - 26;
+    const duration = 360;
+    const startTime = performance.now();
+
+    function step(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      // Fast confident arrow easing
+      const eased = 1 - Math.pow(1 - t, 2.2);
+      const dist = startDist + (endDist - startDist) * eased;
+      const x = BOW_ORIGIN.x + Math.cos(rad) * dist;
+      const y = BOW_ORIGIN.y + Math.sin(rad) * dist;
+      arrowSprite.setAttribute("transform", `translate(${x}, ${y}) rotate(${BASE_ANGLE_DEG})`);
+
+      if (t < 1) {
+        arrowAnimId = requestAnimationFrame(step);
+      } else {
+        onHeartHit();
+      }
+    }
+
+    arrowAnimId = requestAnimationFrame(step);
+  }
+
+  function onHeartHit() {
+    playPopSound();
+    targetHeart.classList.add("is-hit");
+    popBurst.classList.add("is-bursting");
+    arrowSprite.setAttribute("opacity", "0");
+
+    // Fire big celebratory heart & confetti burst from exact screen coordinates of heart!
+    const svgRect = archerySvg.getBoundingClientRect();
+    const scaleX = svgRect.width / 600;
+    const scaleY = svgRect.height / 340;
+    const hitX = svgRect.left + HEART_CENTER.x * scaleX;
+    const hitY = svgRect.top + HEART_CENTER.y * scaleY;
+
+    burstConfetti(hitX, hitY, 130, 1.15);
+    setTimeout(() => {
+      burstConfetti(svgRect.left + svgRect.width * 0.5, svgRect.top + svgRect.height * 0.45, 70, 0.9);
+    }, 240);
 
     setTimeout(() => {
-      giftBox.classList.add("is-open");
-      burstConfetti(originX, originY, 120, 1.15);
+      arrowTitle.textContent = "Happy New Year 2027! 🎉";
+      archeryControls.classList.add("hidden");
+      wishReveal.classList.remove("hidden");
+    }, 460);
+  }
 
-      setTimeout(() => {
-        burstConfetti(originX - 90, originY - 30, 50, 0.9);
-        burstConfetti(originX + 90, originY - 30, 50, 0.9);
-      }, 260);
+  archeryArena.addEventListener("pointerdown", (e) => {
+    if (arrowShot) return;
+    isPulling = true;
+    pullStartX = e.clientX;
+    pullStartY = e.clientY;
+    archeryArena.setPointerCapture(e.pointerId);
+    setBowDraw(14);
+  });
 
-      giftTransitionTimer = setTimeout(() => {
-        showStage(stageHub);
-      }, 1450);
-    }, 290);
+  archeryArena.addEventListener("pointermove", (e) => {
+    if (!isPulling || arrowShot) return;
+    const dx = pullStartX - e.clientX;
+    const dy = e.clientY - pullStartY;
+    const dist = Math.max(0, dx * 0.72 + dy * 0.58 + 14);
+    setBowDraw(dist);
+  });
+
+  function releasePull() {
+    if (!isPulling || arrowShot) return;
+    isPulling = false;
+    if (pullAmount >= 18) {
+      fireArrow(pullAmount);
+    } else {
+      // Gentle quick click still shoots nicely if they tapped!
+      fireArrow(32);
+    }
+  }
+
+  archeryArena.addEventListener("pointerup", releasePull);
+  archeryArena.addEventListener("pointercancel", () => {
+    isPulling = false;
+    setBowDraw(0);
+  });
+
+  shootBtn.addEventListener("click", () => {
+    if (arrowShot) return;
+    setBowDraw(48);
+    setTimeout(() => fireArrow(48), 180);
+  });
+
+  enterHubBtn.addEventListener("click", () => {
+    showStage(stageHub);
   });
 
   replayGiftBtn.addEventListener("click", () => {
     closeAllModals();
-    resetGiftBox();
+    resetArcheryGame();
     showStage(stageGift);
   });
 
@@ -271,15 +476,11 @@
   }
 
   document.querySelectorAll("[data-open-modal]").forEach((trigger) => {
-    trigger.addEventListener("click", () => {
-      openModal(trigger.dataset.openModal);
-    });
+    trigger.addEventListener("click", () => openModal(trigger.dataset.openModal));
   });
 
   document.querySelectorAll("[data-close-modal]").forEach((closer) => {
-    closer.addEventListener("click", () => {
-      closeModal(closer.closest(".modal"));
-    });
+    closer.addEventListener("click", () => closeModal(closer.closest(".modal")));
   });
 
   // ---------------- Stage 4: 10-Photo Polaroid Gallery & Lightbox ----------------
@@ -358,7 +559,6 @@
     closer.addEventListener("click", closeLightbox);
   });
 
-  // Mobile swipe navigation inside lightbox
   let touchStartX = 0;
   lightbox.addEventListener(
     "touchstart",
@@ -381,7 +581,6 @@
     { passive: true }
   );
 
-  // Global keyboard shortcuts
   document.addEventListener("keydown", (e) => {
     if (lightbox.classList.contains("is-open")) {
       if (e.key === "Escape") closeLightbox();
@@ -389,7 +588,6 @@
       if (e.key === "ArrowRight") updateLightboxContent(currentPhotoIndex + 1);
       return;
     }
-
     if (e.key === "Escape" && activeModal) {
       closeModal(activeModal);
     }
@@ -398,25 +596,20 @@
   // ---------------- Modal 3: Seal Promise Button ----------------
   sealPromiseBtn.addEventListener("click", () => {
     const rect = sealPromiseBtn.getBoundingClientRect();
-    burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 72, 0.92);
+    burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 76, 0.94);
+    playPopSound();
     sealPromiseBtn.classList.add("is-sealed");
     sealPromiseBtn.querySelector(".bn").textContent = "চিরদিন তোমারই আছি ♥";
-    sealConfirmation.textContent = "আমাদের ভালোবাসার প্রতিশ্রুতি আজ আরও গভীর হলো, Moon।";
+    sealConfirmation.textContent = "আমাদের ভালোবাসার প্রতিশ্রুতি আজ আরও গভীর হলো, Moon! 💖";
     sealConfirmation.classList.add("is-visible");
   });
 
-  // ---------------- Floating Music Player (Local MP3 -> Official Darkhaast YouTube Embed) ----------------
-  const DARKHAAST_VIDEO_ID = "LMnJp_dSdnw";
-  let isPlaying = false;
-  let usingLocalAudio = false;
-  let ytApiLoaded = false;
-  let ytPlayer = null;
-  let ytReady = false;
-  let localAudioChecked = false;
-  let hasLocalAudio = false;
+  // ---------------- Working Floating Darkhaast Player (Direct YouTube Embed) ----------------
+  let currentVideoId = "LMnJp_dSdnw";
+  let iframeLoaded = false;
   let toastTimer = null;
 
-  function showToast(msg, duration = 3200) {
+  function showToast(msg, duration = 3000) {
     audioToast.textContent = msg;
     audioToast.classList.add("is-visible");
     clearTimeout(toastTimer);
@@ -425,153 +618,62 @@
     }, duration);
   }
 
-  function updateAudioUI(playing) {
-    isPlaying = playing;
-    audioToggle.classList.toggle("is-playing", playing);
-    audioToggle.setAttribute("aria-pressed", String(playing));
+  function loadYouTubeTrack(videoId, autoplay = true) {
+    currentVideoId = videoId;
+    const params = new URLSearchParams({
+      rel: "0",
+      playsinline: "1",
+      modestbranding: "1",
+      loop: "1",
+      playlist: videoId,
+      autoplay: autoplay ? "1" : "0",
+    });
+    musicIframe.src = `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+    musicExtLink.href = `https://www.youtube.com/watch?v=${videoId}`;
+    iframeLoaded = true;
+    musicStatus.textContent = autoplay ? "Press ▶ if paused" : "Ready to play ♥";
+    audioToggle.classList.add("is-playing");
+    audioToggle.setAttribute("aria-pressed", "true");
   }
 
-  function setMusicPanelOpen(open) {
-    musicPanel.classList.toggle("is-open", open);
-    musicPanel.setAttribute("aria-hidden", String(!open));
-  }
-
-  function ensureYouTubePlayer() {
-    if (ytPlayer) {
-      if (ytReady) ytPlayer.playVideo();
-      return;
-    }
-
-    const mountContainer = document.getElementById("yt-player");
-    if (!mountContainer) return;
-
-    const createPlayer = () => {
-      if (ytPlayer || !window.YT || !window.YT.Player) return;
-      ytPlayer = new window.YT.Player("yt-player", {
-        videoId: DARKHAAST_VIDEO_ID,
-        playerVars: {
-          autoplay: 1,
-          rel: 0,
-          modestbranding: 1,
-          playsinline: 1,
-          loop: 1,
-          playlist: DARKHAAST_VIDEO_ID,
-        },
-        events: {
-          onReady: (e) => {
-            ytReady = true;
-            e.target.setVolume(75);
-            e.target.playVideo();
-            musicStatus.textContent = "Playing Darkhaast ♥";
-          },
-          onStateChange: (e) => {
-            if (e.data === window.YT.PlayerState.PLAYING) {
-              updateAudioUI(true);
-              musicStatus.textContent = "Playing Darkhaast ♥";
-            } else if (e.data === window.YT.PlayerState.PAUSED) {
-              updateAudioUI(false);
-              musicStatus.textContent = "Paused • Tap play to resume";
-            } else if (e.data === window.YT.PlayerState.ENDED) {
-              e.target.playVideo();
-            }
-          },
-          onError: () => {
-            updateAudioUI(false);
-            musicStatus.textContent = "Tap YouTube ↗ to play song";
-            showToast("Embed blocked here — open Darkhaast via YouTube ↗", 4200);
-          },
-        },
+  musicTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      musicTabs.forEach((t) => {
+        t.classList.remove("is-active");
+        t.setAttribute("aria-selected", "false");
       });
-    };
+      tab.classList.add("is-active");
+      tab.setAttribute("aria-selected", "true");
+      loadYouTubeTrack(tab.dataset.videoId, true);
+    });
+  });
 
-    if (window.YT && window.YT.Player) {
-      createPlayer();
-      return;
-    }
-
-    const prevReady = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      if (typeof prevReady === "function") prevReady();
-      createPlayer();
-    };
-
-    if (!ytApiLoaded) {
-      ytApiLoaded = true;
-      const script = document.createElement("script");
-      script.src = "https://www.youtube.com/iframe_api";
-      script.async = true;
-      script.onerror = () => {
-        musicStatus.textContent = "Tap YouTube ↗ to play song";
-      };
-      document.head.appendChild(script);
-    }
-  }
-
-  async function tryLocalSong() {
-    if (localAudioChecked && !hasLocalAudio) return false;
-    try {
-      bgAudio.volume = 0.6;
-      await bgAudio.play();
-      localAudioChecked = true;
-      hasLocalAudio = true;
-      usingLocalAudio = true;
-      updateAudioUI(true);
-      showToast("Playing Darkhaast ♥", 2200);
-      return true;
-    } catch {
-      localAudioChecked = true;
-      hasLocalAudio = false;
-      usingLocalAudio = false;
-      return false;
-    }
-  }
-
-  audioToggle.addEventListener("click", async () => {
-    if (usingLocalAudio) {
-      if (isPlaying) {
-        bgAudio.pause();
-        updateAudioUI(false);
-      } else {
-        await tryLocalSong();
-      }
-      return;
-    }
-
-    // Try local assets/song.mp3 first only once; otherwise open official Darkhaast player
-    if (!localAudioChecked) {
-      const playedLocal = await tryLocalSong();
-      if (playedLocal) return;
-    }
-
+  audioToggle.addEventListener("click", () => {
     const willOpen = !musicPanel.classList.contains("is-open");
-    setMusicPanelOpen(willOpen);
+    musicPanel.classList.toggle("is-open", willOpen);
+    musicPanel.setAttribute("aria-hidden", String(!willOpen));
 
-    if (willOpen) {
-      ensureYouTubePlayer();
-      if (ytReady && ytPlayer) {
-        ytPlayer.playVideo();
-      } else {
-        musicStatus.textContent = "Loading Darkhaast...";
-      }
-    } else if (ytReady && ytPlayer && isPlaying) {
-      // Keep music softly playing while minimized so Moon can read the letter & browse photos!
-      showToast("Darkhaast is playing ♥", 2200);
+    if (willOpen && !iframeLoaded) {
+      // Load synchronously right inside click gesture so autoplay works cleanly
+      loadYouTubeTrack(currentVideoId, true);
+      showToast("Playing Darkhaast — Tu Meri Baahon Mein 🎵", 2800);
     }
   });
 
   musicPanelClose.addEventListener("click", () => {
-    setMusicPanelOpen(false);
-    if (isPlaying) {
-      showToast("Playing in background • Tap Darkhaast to open", 2600);
-    }
+    musicPanel.classList.remove("is-open");
+    musicPanel.setAttribute("aria-hidden", "true");
+    showToast("Tap Darkhaast anytime to open player 🎵", 2200);
   });
 
-  // ---------------- Ambient Twinkling Starfield & Particles ----------------
+  // ---------------- Starfield & Cute Floating Cartoon Hearts ----------------
   const starCanvas = document.getElementById("starfield");
   const starCtx = starCanvas.getContext("2d");
+  const confettiCanvas = document.getElementById("confetti-canvas");
+  const confettiCtx = confettiCanvas.getContext("2d");
+
   let stars = [];
   let floaters = [];
-  let shootingStar = null;
   let width = 0;
   let height = 0;
 
@@ -589,37 +691,30 @@
 
     starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
     initStars();
   }
 
   function initStars() {
-    const count = Math.min(130, Math.floor((width * height) / 9500));
+    const count = Math.min(115, Math.floor((width * height) / 10000));
     stars = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.random() * 1.45 + 0.35,
-      baseAlpha: Math.random() * 0.55 + 0.18,
+      r: Math.random() * 2 + 0.6,
+      baseAlpha: Math.random() * 0.55 + 0.25,
       phase: Math.random() * Math.PI * 2,
-      speed: Math.random() * 0.018 + 0.006,
-      tint:
-        Math.random() > 0.72
-          ? "245, 214, 152"
-          : Math.random() > 0.5
-          ? "232, 180, 170"
-          : "220, 224, 236",
+      speed: Math.random() * 0.02 + 0.008,
+      tint: Math.random() > 0.65 ? "255, 226, 138" : Math.random() > 0.4 ? "255, 184, 210" : "255, 250, 244",
     }));
 
-    const floaterCount = Math.min(26, Math.floor(width / 46));
+    const floaterCount = Math.min(20, Math.floor(width / 58));
     floaters = Array.from({ length: floaterCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.random() * 2.2 + 0.9,
-      vy: -(Math.random() * 0.28 + 0.1),
-      vx: (Math.random() - 0.5) * 0.18,
-      alpha: Math.random() * 0.32 + 0.08,
-      isHeart: Math.random() > 0.72,
-      color: Math.random() > 0.5 ? "229, 190, 120" : "218, 156, 146",
+      r: Math.random() * 3.2 + 2.2,
+      vy: -(Math.random() * 0.34 + 0.14),
+      vx: (Math.random() - 0.5) * 0.2,
+      alpha: Math.random() * 0.35 + 0.12,
+      color: Math.random() > 0.45 ? "255, 143, 179" : "255, 216, 120",
     }));
   }
 
@@ -640,8 +735,8 @@
 
     for (const s of stars) {
       if (!prefersReducedMotion) s.phase += s.speed;
-      const alpha = s.baseAlpha + Math.sin(s.phase) * 0.28;
-      starCtx.fillStyle = `rgba(${s.tint}, ${Math.max(0.05, alpha)})`;
+      const alpha = s.baseAlpha + Math.sin(s.phase) * 0.26;
+      starCtx.fillStyle = `rgba(${s.tint}, ${Math.max(0.08, alpha)})`;
       starCtx.beginPath();
       starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       starCtx.fill();
@@ -651,68 +746,21 @@
       if (!prefersReducedMotion) {
         f.y += f.vy;
         f.x += f.vx;
-        if (f.y < -12) {
-          f.y = height + 12;
+        if (f.y < -14) {
+          f.y = height + 14;
           f.x = Math.random() * width;
         }
-        if (f.x < -12) f.x = width + 12;
-        if (f.x > width + 12) f.x = -12;
+        if (f.x < -14) f.x = width + 14;
+        if (f.x > width + 14) f.x = -14;
       }
-
-      if (f.isHeart) {
-        drawMiniHeart(starCtx, f.x, f.y, f.r * 2.2, `rgba(${f.color}, ${f.alpha * 0.9})`);
-      } else {
-        starCtx.fillStyle = `rgba(${f.color}, ${f.alpha})`;
-        starCtx.beginPath();
-        starCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        starCtx.fill();
-      }
-    }
-
-    // Occasional delicate shooting star
-    if (!prefersReducedMotion) {
-      if (!shootingStar && Math.random() < 0.0022) {
-        shootingStar = {
-          x: Math.random() * width * 0.75,
-          y: Math.random() * height * 0.35,
-          vx: 8 + Math.random() * 4,
-          vy: 3.8 + Math.random() * 2,
-          life: 1,
-        };
-      }
-      if (shootingStar) {
-        const grad = starCtx.createLinearGradient(
-          shootingStar.x,
-          shootingStar.y,
-          shootingStar.x - shootingStar.vx * 11,
-          shootingStar.y - shootingStar.vy * 11
-        );
-        grad.addColorStop(0, `rgba(247, 224, 176, ${shootingStar.life * 0.85})`);
-        grad.addColorStop(1, "rgba(247, 224, 176, 0)");
-        starCtx.strokeStyle = grad;
-        starCtx.lineWidth = 1.6;
-        starCtx.beginPath();
-        starCtx.moveTo(shootingStar.x, shootingStar.y);
-        starCtx.lineTo(
-          shootingStar.x - shootingStar.vx * 11,
-          shootingStar.y - shootingStar.vy * 11
-        );
-        starCtx.stroke();
-
-        shootingStar.x += shootingStar.vx;
-        shootingStar.y += shootingStar.vy;
-        shootingStar.life -= 0.025;
-        if (shootingStar.life <= 0) shootingStar = null;
-      }
+      drawMiniHeart(starCtx, f.x, f.y, f.r, `rgba(${f.color}, ${f.alpha})`);
     }
 
     requestAnimationFrame(renderStarfield);
   }
 
-  // ---------------- Golden Confetti / Sparkle Burst ----------------
-  const confettiCanvas = document.getElementById("confetti-canvas");
-  const confettiCtx = confettiCanvas.getContext("2d");
-  const CONFETTI_COLORS = ["#f8e5bd", "#e5be78", "#d49a51", "#eab4aa", "#d89c92", "#dce0ea"];
+  // ---------------- Celebratory Heart & Confetti Burst ----------------
+  const CONFETTI_COLORS = ["#ff6f96", "#ff9eb5", "#ffd166", "#ffe28a", "#c8f2e4", "#ffffff"];
   let particles = [];
   let confettiRunning = false;
 
@@ -721,23 +769,23 @@
 
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = (Math.random() * 7.8 + 2.6) * power;
-      const shapeRoll = Math.random();
-      const shape = shapeRoll > 0.78 ? "heart" : shapeRoll > 0.52 ? "star" : "rect";
+      const speed = (Math.random() * 8.2 + 2.8) * power;
+      const roll = Math.random();
+      const shape = roll > 0.55 ? "heart" : roll > 0.3 ? "star" : "rect";
 
       particles.push({
         x,
         y,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - (Math.random() * 4.5 + 1.8) * power,
-        size: Math.random() * 6 + 3.5,
+        vy: Math.sin(angle) * speed - (Math.random() * 4.8 + 1.8) * power,
+        size: Math.random() * 6.5 + 4,
         color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
         rotation: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 0.24,
-        gravity: 0.14 + Math.random() * 0.07,
+        gravity: 0.14 + Math.random() * 0.08,
         drag: 0.985,
         alpha: 1,
-        decay: Math.random() * 0.01 + 0.008,
+        decay: Math.random() * 0.011 + 0.008,
         shape,
       });
     }
@@ -754,7 +802,7 @@
       const outer = (i * Math.PI) / 2;
       const inner = outer + Math.PI / 4;
       ctx.lineTo(Math.cos(outer) * size, Math.sin(outer) * size);
-      ctx.lineTo(Math.cos(inner) * (size * 0.35), Math.sin(inner) * (size * 0.35));
+      ctx.lineTo(Math.cos(inner) * (size * 0.38), Math.sin(inner) * (size * 0.38));
     }
     ctx.closePath();
     ctx.fill();
@@ -762,7 +810,6 @@
 
   function stepConfetti() {
     confettiCtx.clearRect(0, 0, width, height);
-
     particles = particles.filter((p) => p.alpha > 0.02);
 
     for (const p of particles) {
@@ -781,7 +828,7 @@
       confettiCtx.fillStyle = p.color;
 
       if (p.shape === "heart") {
-        drawMiniHeart(confettiCtx, 0, 0, p.size * 0.9, p.color);
+        drawMiniHeart(confettiCtx, 0, 0, p.size * 0.95, p.color);
       } else if (p.shape === "star") {
         drawStar(confettiCtx, p.size * 0.95);
       } else {
@@ -804,5 +851,6 @@
   renderGallery();
   resizeCanvases();
   renderStarfield();
+  setBowDraw(0);
   showStage(stageLogin);
 })();
