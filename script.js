@@ -111,6 +111,11 @@
   const stageHub = document.getElementById("stage-hub");
   const replayGiftBtn = document.getElementById("replay-gift-btn");
 
+  const lampRig = document.getElementById("lamp-rig");
+  const lampFixture = document.getElementById("lamp-fixture");
+  const lampCordBtn = document.getElementById("lamp-cord-btn");
+  const lampCordLine = document.getElementById("lamp-cord-line");
+
   const gatePrompt = document.getElementById("gate-prompt");
   const gatePassword = document.getElementById("gate-password");
   const btnYes = document.getElementById("btn-yes");
@@ -175,6 +180,10 @@
   const audioMuteBtn = document.getElementById("audio-mute-btn");
   const muteIcon = document.getElementById("mute-icon");
   const muteLabel = document.getElementById("mute-label");
+  const hubVinyl = document.getElementById("hub-vinyl");
+  const hubSongMute = document.getElementById("hub-song-mute");
+  const hubMuteIcon = document.getElementById("hub-mute-icon");
+  const hubSongOpen = document.getElementById("hub-song-open");
   const musicPanel = document.getElementById("music-panel");
   const musicPanelClose = document.getElementById("music-panel-close");
   const musicStatus = document.getElementById("music-status");
@@ -235,6 +244,114 @@
       // Silent ignore if audio unavailable
     }
   }
+
+  // ---------------- Stage 1: Hanging Lamp Pull Cord ("Dori") ----------------
+  let isLampOn = false;
+  let cordPulling = false;
+  let cordStartY = 0;
+  let cordStretch = 0;
+  let suppressCordClick = false;
+  const BASE_CORD_HEIGHT = window.innerWidth <= 520 ? 54 : 64;
+
+  function playLampClick(turningOn) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!sfxCtx) sfxCtx = new AudioCtx();
+      if (sfxCtx.state === "suspended") sfxCtx.resume();
+      const now = sfxCtx.currentTime;
+      const osc = sfxCtx.createOscillator();
+      const gain = sfxCtx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(turningOn ? 880 : 520, now);
+      osc.frequency.exponentialRampToValueAtTime(turningOn ? 1420 : 280, now + 0.045);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      osc.connect(gain);
+      gain.connect(sfxCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    } catch {
+      // silent ignore
+    }
+  }
+
+  function setLampState(on) {
+    isLampOn = on;
+    stageLogin.classList.toggle("stage-login--lamp-off", !on);
+    lampCordBtn.setAttribute("aria-pressed", String(on));
+    playLampClick(on);
+
+    if (on) {
+      ensureMusicPlaying();
+      const r = lampFixture.getBoundingClientRect();
+      burstConfetti(r.left + r.width / 2, r.bottom - 12, 34, 0.72);
+    }
+  }
+
+  function toggleLamp() {
+    lampCordLine.style.height = `${BASE_CORD_HEIGHT + 22}px`;
+    setTimeout(() => {
+      lampCordLine.style.height = "";
+    }, 170);
+    setLampState(!isLampOn);
+  }
+
+  lampCordBtn.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    cordPulling = true;
+    cordStartY = e.clientY;
+    cordStretch = 0;
+    suppressCordClick = false;
+    lampCordLine.style.transition = "none";
+    try {
+      lampCordBtn.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if browser blocks pointer capture
+    }
+  });
+
+  lampCordBtn.addEventListener("pointermove", (e) => {
+    if (!cordPulling) return;
+    e.stopPropagation();
+    cordStretch = Math.max(0, Math.min(54, e.clientY - cordStartY));
+    lampCordLine.style.height = `${BASE_CORD_HEIGHT + cordStretch}px`;
+  });
+
+  function finishCordPull(e) {
+    if (!cordPulling) return;
+    if (e) e.stopPropagation();
+    cordPulling = false;
+    lampCordLine.style.transition = "";
+    lampCordLine.style.height = "";
+    if (cordStretch > 10) {
+      suppressCordClick = true;
+      setLampState(!isLampOn);
+    }
+    cordStretch = 0;
+  }
+
+  lampCordBtn.addEventListener("pointerup", finishCordPull);
+  lampCordBtn.addEventListener("pointercancel", finishCordPull);
+  lampCordBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (suppressCordClick) {
+      suppressCordClick = false;
+      return;
+    }
+    toggleLamp();
+  });
+
+  lampFixture.addEventListener("click", (e) => {
+    if (e.target.closest("#lamp-cord-btn")) return;
+    toggleLamp();
+  });
+  lampFixture.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleLamp();
+    }
+  });
 
   // ---------------- Stage 1A: Cute Cat Couple YES / NO ----------------
   const NO_MESSAGES = [
@@ -517,7 +634,11 @@
     isPulling = true;
     pullStartX = e.clientX;
     pullStartY = e.clientY;
-    archeryArena.setPointerCapture(e.pointerId);
+    try {
+      archeryArena.setPointerCapture(e.pointerId);
+    } catch {
+      // fallback safely on mobile browsers without pointer capture
+    }
     setBowDraw(14);
   });
 
@@ -903,11 +1024,14 @@
     audioMuteBtn.setAttribute("aria-pressed", String(isMuted));
     muteIcon.textContent = isMuted ? "🔇" : "🔊";
     muteLabel.textContent = isMuted ? "Unmute" : "Mute";
+    if (hubMuteIcon) hubMuteIcon.textContent = isMuted ? "🔇" : "🔊";
+    if (hubVinyl) hubVinyl.classList.toggle("is-spinning", isPlaying && !isMuted);
   }
 
   function updatePlayingUI(playing) {
     isPlaying = playing;
     audioToggle.classList.toggle("is-playing", playing && !isMuted);
+    if (hubVinyl) hubVinyl.classList.toggle("is-spinning", playing && !isMuted);
   }
 
   function initYouTubePlayer() {
@@ -1055,6 +1179,14 @@
     musicPanel.setAttribute("aria-hidden", "true");
     audioToggle.setAttribute("aria-expanded", "false");
   });
+
+  if (hubSongMute) {
+    hubSongMute.addEventListener("click", () => audioMuteBtn.click());
+  }
+
+  if (hubSongOpen) {
+    hubSongOpen.addEventListener("click", () => audioToggle.click());
+  }
 
   // ---------------- Starfield & Cute Floating Cartoon Hearts ----------------
   const starCanvas = document.getElementById("starfield");
