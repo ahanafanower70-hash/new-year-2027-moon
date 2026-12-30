@@ -241,7 +241,7 @@
             <p class="gate-sub">Do u wanna open it? 🥺💕</p>
             <div class="yes-no-row">
               <button id="btn-yes" class="chunky-btn chunky-btn--yes" type="button">YES</button>
-              <button id="btn-no" class="chunky-btn chunky-btn--no" type="button">NO</button>
+              <button id="btn-no" class="chunky-btn chunky-btn--no" type="button" tabindex="-1">NO</button>
             </div>
             <p id="no-tease" class="no-tease" aria-live="polite"></p>
           </div>
@@ -366,9 +366,9 @@
         <div id="archery-controls" class="archery-controls">
           <p class="pull-label">PULL &amp; RELEASE</p>
           <p class="pull-hint bn">তীরটা পেছনে টেনে ছেড়ে দাও — অথবা নিচের বাটনে ক্লিক করো! 🏹</p>
-            <button id="shoot-btn" class="chunky-btn chunky-btn--gold shoot-main-btn" type="button">
-              <span>Shoot Arrow! 🏹</span>
-            </button>
+          <button id="shoot-btn" class="chunky-btn chunky-btn--gold shoot-main-btn" type="button">
+            <span>Shoot Arrow! 🏹</span>
+          </button>
         </div>
 
         <!-- Revealed Wish Panel (outside SVG box so button is ALWAYS full-size & unclipped on mobile!) -->
@@ -945,6 +945,21 @@
 
             <p class="promise-paper-quote">"My heart is yours, and yours is mine — forever, Moon."</p>
 
+            <!-- Typographic Blooming Rose Bouquet ("love" petals, "ever" stems, "grow" leaves, "always" ribbon) -->
+            <section class="bouquet-showcase" aria-label="তোমার জন্য ফুল">
+              <div class="bouquet-badge bn">🌹 তোমার জন্য ফুল 🌹</div>
+              <div class="bouquet-canvas-wrap">
+                <canvas id="bouquet-canvas" class="bouquet-canvas" width="380" height="360"
+                  aria-label="Glowing blooming rose bouquet made of love words"></canvas>
+              </div>
+              <p class="bouquet-legend bn">
+                প্রতিটি পাপড়িতে <span>love</span>, ডালে <span>ever</span>, পাতায় <span>grow</span>, ফিতায় <span>always</span> ♥
+              </p>
+              <button id="bouquet-replay-btn" class="bouquet-replay-btn bn" type="button">
+                আবার ফোটাও 🌸
+              </button>
+            </section>
+
             <button id="seal-promise-btn" class="chunky-btn chunky-btn--yes promise-btn" type="button">
               <span class="bn">কথা দিলাম, পাশে থাকবো ♥</span>
             </button>
@@ -1024,12 +1039,20 @@
           <div class="msg-header__actions">
             <button id="chat-sync-btn" class="msg-tool-btn" type="button" title="Refresh messages"
               aria-label="Refresh messages">↻</button>
-            <button id="chat-clear-btn" class="msg-tool-btn" type="button" title="Clear local view"
-              aria-label="Clear local view">🗑</button>
+            <button id="chat-clear-btn" class="msg-tool-btn" type="button" title="Delete chat"
+              aria-label="Delete chat">🗑</button>
             <button id="chat-relock-btn" class="msg-tool-btn" type="button" title="Lock chat"
               aria-label="Lock chat">🔒</button>
           </div>
         </header>
+
+        <div id="chat-confirm-bar" class="msg-confirm-bar hidden" role="alertdialog" aria-label="Confirm delete chat">
+          <span class="msg-confirm-text bn">সব মেসেজ দুজনের ফোন থেকে ডিলিট করবে?</span>
+          <div class="msg-confirm-actions">
+            <button id="chat-confirm-yes" class="msg-confirm-btn msg-confirm-btn--yes bn" type="button">হ্যাঁ, ডিলিট</button>
+            <button id="chat-confirm-no" class="msg-confirm-btn msg-confirm-btn--no bn" type="button">না</button>
+          </div>
+        </div>
 
         <div id="chat-messages" class="msg-body" aria-live="polite"></div>
 

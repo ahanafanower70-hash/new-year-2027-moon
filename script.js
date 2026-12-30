@@ -245,7 +245,12 @@
   const chatForm = document.getElementById("chat-form");
   const chatInput = document.getElementById("chat-input");
   const chatClearBtn = document.getElementById("chat-clear-btn");
+  const chatConfirmBar = document.getElementById("chat-confirm-bar");
+  const chatConfirmYes = document.getElementById("chat-confirm-yes");
+  const chatConfirmNo = document.getElementById("chat-confirm-no");
   const chatRelockBtn = document.getElementById("chat-relock-btn");
+  const bouquetCanvas = document.getElementById("bouquet-canvas");
+  const bouquetReplayBtn = document.getElementById("bouquet-replay-btn");
 
   const modalFireworks = document.getElementById("modal-fireworks");
   const fireworksCanvas = document.getElementById("fireworks-canvas");
@@ -467,36 +472,104 @@
     });
   }
 
-  // ---------------- Stage 1A: Cute Cat Couple YES / NO ----------------
+  // ---------------- Stage 1A: Cute Cat Couple YES / Runaway Unclickable NO ----------------
   const NO_MESSAGES = [
+    "ধরতে পারবে না! 😝",
+    "NO পালিয়ে গেছে! শুধু YES! 💕",
     "Are u sure, Moon? 🥺",
-    "Hey! Don't press NO! 🐱",
-    "Pleaseee? It's for u! 💕",
-    "Only YES unlocks the cute surprise! 😘",
-    "Okay I'm hiding NO now! 😝",
+    "NO বাটনে ক্লিক করা যাবে না! 🐱",
+    "শুধু YES চাপো জান! 😘",
+    "Hehe, nice try! 💖",
   ];
+  const NO_BUBBLES = ["😜", "🥺", "🙈", "💕", "😘", "🤭"];
   let noClicks = 0;
+  let noOffsetX = 0;
+  let noOffsetY = 0;
 
-  function dodgeNoButton() {
+  function dodgeNoButton(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     noClicks += 1;
-    const msg = NO_MESSAGES[Math.min(noClicks - 1, NO_MESSAGES.length - 1)];
+    const msg = NO_MESSAGES[(noClicks - 1) % NO_MESSAGES.length];
     noTease.textContent = msg;
+    triggerCatReaction(noClicks % 2 === 0 ? "happy" : "sad", NO_BUBBLES[(noClicks - 1) % NO_BUBBLES.length]);
+    playCuteBoop();
 
-    const maxX = Math.min(64, Math.max(24, (window.innerWidth - 260) * 0.45));
-    const dx = (Math.random() - 0.5) * maxX * 2;
-    const dy = (Math.random() - 0.5) * 26;
-    const shrink = Math.max(0.75, 1 - noClicks * 0.05);
-    btnNo.style.transform = `translate(${dx}px, ${dy}px) scale(${shrink})`;
+    // Keep NO safely inside the login card so it never leaves the screen on mobile!
+    const card = document.getElementById("login-card");
+    const cardRect = card ? card.getBoundingClientRect() : { left: 16, right: window.innerWidth - 16, top: 80, bottom: window.innerHeight - 20 };
+    const btnRect = btnNo.getBoundingClientRect();
+    const baseLeft = btnRect.left - noOffsetX;
+    const baseRight = btnRect.right - noOffsetX;
+    const baseTop = btnRect.top - noOffsetY;
+    const baseBottom = btnRect.bottom - noOffsetY;
+    const yesRect = btnYes.getBoundingClientRect();
 
-    const yesGrow = Math.min(1.18, 1 + noClicks * 0.04);
-    btnYes.style.transform = `scale(${yesGrow})`;
+    const minDx = Math.ceil(cardRect.left + 14 - baseLeft);
+    const maxDx = Math.floor(cardRect.right - 14 - baseRight);
+    // Keep NO inside the lower button/tease band so it never covers "Moon!" or the cats!
+    const minDy = Math.ceil(Math.max(cardRect.top + 170, baseTop - 16) - baseTop);
+    const maxDy = Math.floor(Math.min(cardRect.bottom - 14, baseBottom + 44) - baseBottom);
+
+    let bestX = noOffsetX;
+    let bestY = noOffsetY;
+    for (let attempt = 0; attempt < 18; attempt += 1) {
+      const tx = minDx + Math.random() * Math.max(20, maxDx - minDx);
+      const ty = minDy + Math.random() * Math.max(20, maxDy - minDy);
+      const distMove = Math.hypot(tx - noOffsetX, ty - noOffsetY);
+      const candLeft = baseLeft + tx;
+      const candRight = baseRight + tx;
+      const candTop = baseTop + ty;
+      const candBottom = baseBottom + ty;
+      const hitsYes = !(
+        candRight < yesRect.left - 8 ||
+        candLeft > yesRect.right + 8 ||
+        candBottom < yesRect.top - 8 ||
+        candTop > yesRect.bottom + 8
+      );
+      if (!hitsYes && distMove > 52) {
+        bestX = tx;
+        bestY = ty;
+        break;
+      }
+      if (!hitsYes) {
+        bestX = tx;
+        bestY = ty;
+      }
+    }
+
+    noOffsetX = bestX;
+    noOffsetY = bestY;
+    const rot = (Math.random() - 0.5) * 18;
+    const shrink = Math.max(0.8, 1 - Math.min(noClicks, 5) * 0.035);
+    btnNo.classList.remove("is-running");
+    void btnNo.offsetWidth;
+    btnNo.classList.add("is-running");
+    btnNo.style.transform = `translate(${noOffsetX.toFixed(1)}px, ${noOffsetY.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${shrink.toFixed(2)})`;
+
+    const yesGrow = Math.min(1.22, 1 + noClicks * 0.045);
+    btnYes.style.transform = `scale(${yesGrow.toFixed(2)})`;
   }
 
-  btnNo.addEventListener("click", dodgeNoButton);
+  // Run away before click, tap, hover, or keyboard focus — NO can NEVER be clicked!
   btnNo.addEventListener("pointerenter", (e) => {
-    if (e.pointerType === "mouse" && noClicks > 0 && noClicks < 5) {
-      dodgeNoButton();
-    }
+    if (e.pointerType === "mouse") dodgeNoButton(e);
+  });
+  btnNo.addEventListener(
+    "touchstart",
+    (e) => {
+      dodgeNoButton(e);
+    },
+    { passive: false }
+  );
+  btnNo.addEventListener("pointerdown", dodgeNoButton);
+  btnNo.addEventListener("mousedown", dodgeNoButton);
+  btnNo.addEventListener("click", dodgeNoButton);
+  btnNo.addEventListener("focus", (e) => {
+    btnNo.blur();
+    dodgeNoButton(e);
   });
 
   btnYes.addEventListener("click", () => {
@@ -847,6 +920,7 @@
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     if (modal.id === "modal-fireworks") stopFireworksShow();
+    if (modal.id === "modal-promise") stopBouquetAnim();
     if (activeModal === modal) activeModal = null;
   }
 
@@ -1125,11 +1199,285 @@
     btn.addEventListener("click", resetEnvelopeState);
   });
 
-  // ---------------- Modal 3: Wax-Sealed ("সিলগালা") Vintage Parchment Promise -> "I LOVE YOU jan" ----------------
+  // ---------------- Modal 3: Wax-Sealed ("সিলগালা") Vintage Parchment Promise + Typographic Rose Bouquet ----------------
   let promiseSealBroken = false;
+  let bouquetRafId = null;
+  let bouquetStartTime = 0;
+  let bouquetPoints = null;
+  let bouquetSparkles = [];
+
+  function buildBouquetGeometry() {
+    const pts = { stem: [], leaf: [], ribbon: [], petals: [] };
+
+    function pushTextAlongCurve(target, fn, word, steps, size, color, layer, startT = 0, endT = 1) {
+      let charIdx = 0;
+      for (let i = 0; i < steps; i += 1) {
+        const u = i / Math.max(1, steps - 1);
+        const t = startT + (endT - startT) * u;
+        const p = fn(t);
+        const nextT = Math.min(endT, t + 0.004);
+        const p2 = fn(nextT);
+        const angle = Math.atan2(p2.y - p.y, p2.x - p.x);
+        const ch = word[charIdx % word.length];
+        charIdx += 1;
+        target.push({ x: p.x, y: p.y, angle, ch, size, color, layer });
+      }
+    }
+
+    // Curved stems made of "ever"
+    const stemCurves = [
+      (t) => ({ x: 190 - 66 * Math.sin(t * 1.4), y: 318 - t * 184 }),
+      (t) => ({ x: 190 - 26 * Math.sin(t * 1.6), y: 320 - t * 204 }),
+      (t) => ({ x: 190 + 3 * Math.sin(t * 2.0), y: 322 - t * 218 }),
+      (t) => ({ x: 190 + 28 * Math.sin(t * 1.6), y: 320 - t * 200 }),
+      (t) => ({ x: 190 + 68 * Math.sin(t * 1.38), y: 318 - t * 178 }),
+    ];
+    stemCurves.forEach((curve, idx) => {
+      pushTextAlongCurve(pts.stem, curve, "ever", 22, 10.2, idx % 2 === 0 ? "#6de09f" : "#44bd7c", 0.0 + idx * 0.02);
+    });
+
+    // Leaves made of "grow"
+    function addLeaf(ox, oy, dir, scale) {
+      pushTextAlongCurve(
+        pts.leaf,
+        (t) => {
+          const ang = t * Math.PI * 2;
+          const r = scale * Math.sin(ang * 0.5) * (0.64 + 0.36 * Math.sin(t * Math.PI));
+          const lx = Math.cos(ang * 0.5) * r * 1.9 * dir;
+          const ly = -Math.sin(ang) * r * 0.92;
+          return { x: ox + lx * 0.85, y: oy + ly - t * 4 };
+        },
+        "grow",
+        22,
+        9.8,
+        "#7ef0ae",
+        0.08
+      );
+    }
+    addLeaf(154, 224, -1, 26);
+    addLeaf(226, 224, 1, 26);
+    addLeaf(174, 190, -1, 20);
+    addLeaf(208, 192, 1, 20);
+
+    // Ribbon bow made of "always"
+    pushTextAlongCurve(
+      pts.ribbon,
+      (t) => {
+        const a = t * Math.PI * 2;
+        return { x: 162 - 24 * Math.abs(Math.sin(a * 0.5)), y: 272 + 14 * Math.sin(a) };
+      },
+      "always",
+      18,
+      9.0,
+      "#ffd166",
+      0.12
+    );
+    pushTextAlongCurve(
+      pts.ribbon,
+      (t) => {
+        const a = t * Math.PI * 2;
+        return { x: 218 + 24 * Math.abs(Math.sin(a * 0.5)), y: 272 + 14 * Math.sin(a) };
+      },
+      "always",
+      18,
+      9.0,
+      "#ffd166",
+      0.12
+    );
+    pushTextAlongCurve(
+      pts.ribbon,
+      (t) => ({ x: 170 + t * 40, y: 272 + Math.sin(t * Math.PI) * 5 }),
+      "always",
+      10,
+      9.2,
+      "#ff9eb5",
+      0.14
+    );
+    pushTextAlongCurve(
+      pts.ribbon,
+      (t) => ({ x: 184 - t * 28, y: 278 + t * 50 + Math.sin(t * 4) * 3 }),
+      "always",
+      12,
+      8.8,
+      "#ffd166",
+      0.15
+    );
+    pushTextAlongCurve(
+      pts.ribbon,
+      (t) => ({ x: 196 + t * 28, y: 278 + t * 50 - Math.sin(t * 4) * 3 }),
+      "always",
+      12,
+      8.8,
+      "#ffd166",
+      0.15
+    );
+
+    // Lush 5-rose bouquet crafted strictly from tiny glowing "love" typography!
+    function addRose(cx, cy, maxR, baseDelay, palette) {
+      const rings = [
+        { k: 5, r: maxR * 1.0, count: 44, size: 10.0, color: palette[0], d: baseDelay + 0.16 },
+        { k: 4, r: maxR * 0.72, count: 34, size: 9.2, color: palette[1], d: baseDelay + 0.09 },
+        { k: 3, r: maxR * 0.44, count: 24, size: 8.4, color: palette[2], d: baseDelay + 0.03 },
+        { k: 2, r: maxR * 0.21, count: 14, size: 7.4, color: palette[3], d: baseDelay },
+      ];
+      rings.forEach((ring, ri) => {
+        const word = "love";
+        for (let i = 0; i < ring.count; i += 1) {
+          const theta = (i / ring.count) * Math.PI * 2 + ri * 0.45;
+          const petalWave = 0.68 + 0.34 * Math.abs(Math.sin((ring.k * theta) / 2));
+          const rad = ring.r * petalWave;
+          const x = cx + Math.cos(theta) * rad;
+          const y = cy + Math.sin(theta) * rad * 0.92;
+          pts.petals.push({
+            cx,
+            cy,
+            x,
+            y,
+            angle: theta + Math.PI / 2,
+            ch: word[i % word.length],
+            size: ring.size,
+            color: ring.color,
+            delay: ring.d + (i / ring.count) * 0.12,
+          });
+        }
+      });
+    }
+
+    addRose(190, 92, 52, 0.06, ["#ff3d7b", "#ff77a1", "#ffb3cb", "#ffe9ef"]);
+    addRose(120, 134, 42, 0.14, ["#ff6692", "#ff96b5", "#ffc8da", "#fff0f5"]);
+    addRose(260, 134, 42, 0.18, ["#f05282", "#ff8eb0", "#ffd099", "#fff2d8"]);
+    addRose(158, 152, 34, 0.22, ["#e8437f", "#ff85aa", "#ffd6a5", "#fff3e0"]);
+    addRose(222, 152, 34, 0.24, ["#ff5c8a", "#ff9ab8", "#ffcbdd", "#fff5f8"]);
+
+    return pts;
+  }
+
+  function stopBouquetAnim() {
+    if (bouquetRafId) {
+      cancelAnimationFrame(bouquetRafId);
+      bouquetRafId = null;
+    }
+  }
+
+  function startBouquetBloom() {
+    if (!bouquetCanvas) return;
+    stopBouquetAnim();
+    if (!bouquetPoints) bouquetPoints = buildBouquetGeometry();
+
+    const ctx = bouquetCanvas.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = 380;
+    const H = 360;
+    bouquetCanvas.width = W * dpr;
+    bouquetCanvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    bouquetSparkles = Array.from({ length: 18 }, () => ({
+      x: 52 + Math.random() * 276,
+      y: 34 + Math.random() * 260,
+      vy: -(0.18 + Math.random() * 0.28),
+      phase: Math.random() * Math.PI * 2,
+      size: 6 + Math.random() * 6,
+      glyph: Math.random() > 0.48 ? "♥" : "✦",
+      color: Math.random() > 0.4 ? "#ffd166" : "#ff9eb5",
+    }));
+
+    bouquetStartTime = performance.now();
+
+    function drawFrame(now) {
+      const elapsed = (now - bouquetStartTime) / 1000;
+      const progress = prefersReducedMotion ? 1.5 : Math.min(1.5, 0.22 + elapsed / 1.35);
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Soft warm radial aura behind bouquet
+      const aura = ctx.createRadialGradient(190, 130, 14, 190, 150, 185);
+      aura.addColorStop(0, "rgba(255, 111, 150, 0.24)");
+      aura.addColorStop(0.55, "rgba(255, 209, 102, 0.08)");
+      aura.addColorStop(1, "rgba(20, 8, 20, 0)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      // Helper for letter groups ("ever", "grow", "always")
+      const drawCurveLetters = (list, span) => {
+        list.forEach((p, idx) => {
+          const revealAt = p.layer + (idx / Math.max(1, list.length)) * span;
+          const alpha = Math.max(0, Math.min(1, (progress - revealAt) * 5.2));
+          if (alpha <= 0.01) return;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.font = `700 ${p.size}px "Playfair Display", Georgia, serif`;
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 7;
+          ctx.fillText(p.ch, 0, 0);
+          ctx.restore();
+        });
+      };
+
+      drawCurveLetters(bouquetPoints.stem, 0.28);
+      drawCurveLetters(bouquetPoints.leaf, 0.26);
+      drawCurveLetters(bouquetPoints.ribbon, 0.24);
+
+      // Blooming "love" petals expanding outward from each rose center
+      bouquetPoints.petals.forEach((p) => {
+        const local = Math.max(0, Math.min(1, (progress - p.delay) * 2.8));
+        if (local <= 0.01) return;
+        const ease = 1 - Math.pow(1 - local, 3);
+        const breathe = prefersReducedMotion ? 1 : 1 + Math.sin(elapsed * 2.1 + p.x * 0.03) * 0.025;
+        const px = p.cx + (p.x - p.cx) * ease * breathe;
+        const py = p.cy + (p.y - p.cy) * ease * breathe;
+        ctx.save();
+        ctx.globalAlpha = ease;
+        ctx.translate(px, py);
+        ctx.rotate(p.angle + (1 - ease) * 0.65);
+        ctx.font = `700 ${p.size * (0.6 + 0.4 * ease)}px "Playfair Display", Georgia, serif`;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 9;
+        ctx.fillText(p.ch, 0, 0);
+        ctx.restore();
+      });
+
+      // Gentle rising floating hearts & golden sparkles
+      bouquetSparkles.forEach((s) => {
+        if (!prefersReducedMotion) {
+          s.y += s.vy;
+          if (s.y < 18) {
+            s.y = 320;
+            s.x = 64 + Math.random() * 252;
+          }
+        }
+        const a = Math.max(0, (0.35 + 0.55 * Math.sin(elapsed * 2.8 + s.phase)) * Math.min(1, progress));
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.font = `${s.size}px sans-serif`;
+        ctx.fillStyle = s.color;
+        ctx.shadowColor = s.color;
+        ctx.shadowBlur = 6;
+        ctx.fillText(s.glyph, s.x, s.y);
+        ctx.restore();
+      });
+
+      const modalOpen = document.getElementById("modal-promise").classList.contains("is-open");
+      if (!prefersReducedMotion && modalOpen && !promiseMainContent.classList.contains("hidden")) {
+        bouquetRafId = requestAnimationFrame(drawFrame);
+      } else {
+        bouquetRafId = null;
+      }
+    }
+
+    bouquetRafId = requestAnimationFrame(drawFrame);
+  }
 
   function resetPromiseModal() {
     promiseSealBroken = false;
+    stopBouquetAnim();
     waxScrollCard.classList.remove("is-breaking");
     promiseSealStage.classList.remove("hidden");
     promiseMainContent.classList.add("hidden");
@@ -1149,7 +1497,15 @@
       promiseMainContent.classList.remove("hidden");
       const dialog = document.querySelector(".modal__dialog--promise-scroll");
       if (dialog) dialog.scrollTop = 0;
+      startBouquetBloom();
     }, 460);
+  }
+
+  if (bouquetReplayBtn) {
+    bouquetReplayBtn.addEventListener("click", () => {
+      playStarChime();
+      startBouquetBloom();
+    });
   }
 
   waxScrollCard.addEventListener("click", breakPromiseSeal);
@@ -1163,6 +1519,7 @@
   promiseResealBtn.addEventListener("click", resetPromiseModal);
 
   sealPromiseBtn.addEventListener("click", () => {
+    stopBouquetAnim();
     const rect = sealPromiseBtn.getBoundingClientRect();
     burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 130, 1.15);
     setTimeout(() => {
@@ -1179,6 +1536,7 @@
   });
 
   loveBackBtn.addEventListener("click", () => {
+    stopBouquetAnim();
     closeModal(document.getElementById("modal-promise"));
     setTimeout(resetPromiseModal, 360);
   });
@@ -1373,8 +1731,37 @@
   let chatPendingPublishes = [];
   let chatHistory = [];
   let chatSeenIds = new Set();
+  const CHAT_META_KEY = "moon_2027_messenger_meta_v1";
+  let chatClearedAt = 0;
+  let chatDeletedIds = new Set();
+  try {
+    const metaRaw = localStorage.getItem(CHAT_META_KEY);
+    if (metaRaw) {
+      const meta = JSON.parse(metaRaw);
+      if (typeof meta.clearedAt === "number") chatClearedAt = meta.clearedAt;
+      if (Array.isArray(meta.deletedIds)) {
+        meta.deletedIds.slice(-120).forEach((id) => chatDeletedIds.add(String(id)));
+      }
+    }
+  } catch {
+    // ignore
+  }
   const chatTextEnc = new TextEncoder();
   const chatTextDec = new TextDecoder();
+
+  function saveChatMeta() {
+    try {
+      localStorage.setItem(
+        CHAT_META_KEY,
+        JSON.stringify({
+          clearedAt: chatClearedAt,
+          deletedIds: Array.from(chatDeletedIds).slice(-120),
+        })
+      );
+    } catch {
+      // ignore
+    }
+  }
 
   function formatMsgTime(ts) {
     try {
@@ -1385,8 +1772,15 @@
   }
 
   function pruneExpiredMessages(list) {
-    const cutoff = Date.now() - CHAT_TTL_MS;
-    return list.filter((m) => m && typeof m.ts === "number" && m.ts > cutoff && typeof m.text === "string");
+    const cutoff = Math.max(Date.now() - CHAT_TTL_MS, chatClearedAt);
+    return list.filter(
+      (m) =>
+        m &&
+        typeof m.ts === "number" &&
+        m.ts > cutoff &&
+        typeof m.text === "string" &&
+        !chatDeletedIds.has(m.id)
+    );
   }
 
   function loadLocalChat() {
@@ -1613,7 +2007,20 @@
 
       const meta = document.createElement("span");
       meta.className = "msg-bubble__meta";
-      meta.textContent = formatMsgTime(msg.ts);
+      const timeSpan = document.createElement("span");
+      timeSpan.textContent = formatMsgTime(msg.ts);
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "msg-del-btn";
+      delBtn.title = "Delete message";
+      delBtn.setAttribute("aria-label", "Delete message");
+      delBtn.textContent = "×";
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteSingleChatMessage(msg.id);
+      });
+      meta.appendChild(timeSpan);
+      meta.appendChild(delBtn);
 
       bubble.appendChild(nameEl);
       bubble.appendChild(textNode);
@@ -1627,7 +2034,8 @@
 
   function normalizeIncomingMsg(msg) {
     if (!msg || !msg.id || typeof msg.text !== "string" || typeof msg.ts !== "number") return null;
-    if (msg.ts <= Date.now() - CHAT_TTL_MS) return null;
+    const cutoff = Math.max(Date.now() - CHAT_TTL_MS, chatClearedAt);
+    if (msg.ts <= cutoff || chatDeletedIds.has(String(msg.id))) return null;
     return {
       id: String(msg.id).slice(0, 64),
       sender: msg.sender === "him" ? "him" : "moon",
@@ -1636,10 +2044,123 @@
     };
   }
 
+  async function publishStateSnapshot() {
+    await initChatCrypto();
+    if (!chatTopic) return false;
+    const stateTopic = `${chatTopic}/state`;
+    const snapshot = chatHistory.slice(-CHAT_MAX_RETAINED);
+    const statePayload = await encryptPayload({
+      v: 2,
+      msgs: snapshot,
+      clearedAt: chatClearedAt,
+      deletedIds: Array.from(chatDeletedIds).slice(-60),
+    });
+    const sent = publishToConnectedBrokers(stateTopic, statePayload, true);
+    if (!sent) {
+      chatPendingPublishes = chatPendingPublishes.filter((p) => p.topic !== stateTopic);
+      chatPendingPublishes.push({ topic: stateTopic, payload: statePayload, retain: true });
+    }
+    return sent;
+  }
+
+  async function deleteSingleChatMessage(msgId) {
+    if (!msgId) return;
+    chatDeletedIds.add(msgId);
+    chatSeenIds.delete(msgId);
+    chatHistory = chatHistory.filter((m) => m.id !== msgId);
+    saveChatMeta();
+    saveLocalChat();
+    renderChatMessages();
+    showToast("মেসেজটি ডিলিট হয়েছে", 1500);
+
+    try {
+      await initChatCrypto();
+      if (!chatTopic) return;
+      const liveTopic = `${chatTopic}/live`;
+      const delPayload = await encryptPayload({ v: 2, type: "delete", id: msgId, ts: Date.now() });
+      const liveSent = publishToConnectedBrokers(liveTopic, delPayload, false);
+      if (!liveSent) chatPendingPublishes.push({ topic: liveTopic, payload: delPayload, retain: false });
+      await publishStateSnapshot();
+    } catch {
+      // local delete already applied
+    }
+  }
+
+  async function clearAllChatEverywhere() {
+    const clearedAt = Date.now();
+    chatClearedAt = Math.max(chatClearedAt, clearedAt);
+    chatHistory = [];
+    chatSeenIds.clear();
+    chatDeletedIds.clear();
+    saveChatMeta();
+    saveLocalChat();
+    renderChatMessages();
+    if (chatConfirmBar) chatConfirmBar.classList.add("hidden");
+    showToast("সব চ্যাট দুজনের ফোন থেকেই ডিলিট হয়েছে 🗑", 2200);
+
+    try {
+      await initChatCrypto();
+      if (!chatTopic) return;
+      const liveTopic = `${chatTopic}/live`;
+      const clearPayload = await encryptPayload({ v: 2, type: "clear", clearedAt: chatClearedAt });
+      const liveSent = publishToConnectedBrokers(liveTopic, clearPayload, false);
+      if (!liveSent) chatPendingPublishes.push({ topic: liveTopic, payload: clearPayload, retain: false });
+      await publishStateSnapshot();
+    } catch {
+      // local clear already applied
+    }
+  }
+
   async function ingestEncryptedEnvelope(rawStr, playSound = false) {
     try {
       const data = await decryptPayload(rawStr);
       if (!data) return false;
+
+      // Sync remote "clear all" command across both phones
+      if (data.type === "clear" && typeof data.clearedAt === "number") {
+        if (data.clearedAt > chatClearedAt) {
+          chatClearedAt = data.clearedAt;
+          chatHistory = pruneExpiredMessages(chatHistory);
+          chatSeenIds = new Set(chatHistory.map((m) => m.id));
+          saveChatMeta();
+          saveLocalChat();
+          renderChatMessages();
+        }
+        return true;
+      }
+
+      // Sync remote single-message delete across both phones
+      if (data.type === "delete" && data.id) {
+        const delId = String(data.id);
+        chatDeletedIds.add(delId);
+        chatSeenIds.delete(delId);
+        const before = chatHistory.length;
+        chatHistory = chatHistory.filter((m) => m.id !== delId);
+        saveChatMeta();
+        if (chatHistory.length !== before) {
+          saveLocalChat();
+          renderChatMessages();
+        }
+        return true;
+      }
+
+      // Apply retained metadata (clearedAt & deletedIds) if present
+      let changed = false;
+      if (typeof data.clearedAt === "number" && data.clearedAt > chatClearedAt) {
+        chatClearedAt = data.clearedAt;
+        const before = chatHistory.length;
+        chatHistory = pruneExpiredMessages(chatHistory);
+        if (chatHistory.length !== before) changed = true;
+        saveChatMeta();
+      }
+      if (Array.isArray(data.deletedIds)) {
+        data.deletedIds.forEach((id) => chatDeletedIds.add(String(id)));
+        const before = chatHistory.length;
+        chatHistory = pruneExpiredMessages(chatHistory);
+        if (chatHistory.length !== before) changed = true;
+        saveChatMeta();
+      }
+
       const items = Array.isArray(data)
         ? data
         : Array.isArray(data.msgs)
@@ -1659,12 +2180,13 @@
         if (playSound && clean.sender !== activeSender) shouldChime = true;
       });
 
-      if (added) {
+      if (added || changed) {
+        chatSeenIds = new Set(chatHistory.map((m) => m.id));
         saveLocalChat();
         renderChatMessages();
         if (shouldChime) playStarChime();
       }
-      return added;
+      return added || changed;
     } catch {
       return false;
     }
@@ -1880,20 +2402,11 @@
       const liveTopic = `${chatTopic}/live`;
       const stateTopic = `${chatTopic}/state`;
       const livePayload = await encryptPayload(msgObj);
-      const snapshot = chatHistory.slice(-CHAT_MAX_RETAINED);
-      const statePayload = await encryptPayload({ v: 2, msgs: snapshot });
-
       const liveSent = publishToConnectedBrokers(liveTopic, livePayload, false);
-      const stateSent = publishToConnectedBrokers(stateTopic, statePayload, true);
-
       if (!liveSent) {
         chatPendingPublishes.push({ topic: liveTopic, payload: livePayload, retain: false });
       }
-      if (!stateSent) {
-        // Keep only the newest pending retained snapshot
-        chatPendingPublishes = chatPendingPublishes.filter((p) => p.topic !== stateTopic);
-        chatPendingPublishes.push({ topic: stateTopic, payload: statePayload, retain: true });
-      }
+      const stateSent = await publishStateSnapshot();
 
       if (liveSent || stateSent) {
         setConnStatus(true, "⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • লাইভ কানেক্টেড");
@@ -2030,12 +2543,21 @@
   });
 
   chatClearBtn.addEventListener("click", () => {
-    chatHistory = [];
-    chatSeenIds.clear();
-    saveLocalChat();
-    renderChatMessages();
-    showToast("এই ফোনের চ্যাট ভিউ পরিষ্কার হয়েছে", 2000);
+    if (!chatConfirmBar) {
+      clearAllChatEverywhere();
+      return;
+    }
+    chatConfirmBar.classList.toggle("hidden");
   });
+
+  if (chatConfirmYes) {
+    chatConfirmYes.addEventListener("click", clearAllChatEverywhere);
+  }
+  if (chatConfirmNo) {
+    chatConfirmNo.addEventListener("click", () => {
+      if (chatConfirmBar) chatConfirmBar.classList.add("hidden");
+    });
+  }
 
   chatRelockBtn.addEventListener("click", showChatLock);
 

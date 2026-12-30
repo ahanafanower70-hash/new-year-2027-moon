@@ -612,34 +612,45 @@ input:focus-visible {
 .lamp-rig {
   position: relative;
   z-index: 6;
-  width: 240px;
+  width: 280px;
   display: flex;
   flex-direction: column;
   align-items: center;
   flex-shrink: 0;
-  margin: 0 auto 14px;
+  margin: 0 auto 18px;
   pointer-events: none;
 }
 
 .lamp-wire {
-  width: 4px;
-  height: clamp(28px, 6.5vh, 56px);
+  width: 5px;
+  height: clamp(28px, 6vh, 52px);
   background: linear-gradient(90deg, #1b121e, #4a374f, #1b121e);
   border-radius: 0 0 2px 2px;
 }
 
 .lamp-head-wrap {
   position: relative;
-  width: 170px;
+  width: 238px;
   display: flex;
   flex-direction: column;
   align-items: center;
   pointer-events: none;
+  transform-origin: top center;
+  animation: lampIdleSwing 4.2s ease-in-out infinite;
+}
+
+.stage-login--lamp-off .lamp-head-wrap {
+  animation: none;
+}
+
+@keyframes lampIdleSwing {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.6deg); }
 }
 
 .lamp-fixture {
   position: relative;
-  width: 152px;
+  width: 216px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -653,92 +664,92 @@ input:focus-visible {
 }
 
 .lamp-fixture:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 .lamp-cap {
   display: block;
-  width: 30px;
-  height: 16px;
-  background: #ffd166;
-  border: 3px solid var(--ink);
-  border-radius: 10px 10px 4px 4px;
-  margin-bottom: -4px;
+  width: 42px;
+  height: 22px;
+  background: linear-gradient(180deg, #ffe89a 0%, #f7b83c 100%);
+  border: 3.5px solid var(--ink);
+  border-radius: 14px 14px 6px 6px;
+  margin-bottom: -5px;
   z-index: 2;
 }
 
 .lamp-shade {
   display: block;
   position: relative;
-  width: 146px;
-  height: 58px;
-  background: linear-gradient(180deg, #ff99b8 0%, #ff6f96 72%, #e04d79 100%);
-  border: 3.5px solid var(--ink);
-  border-radius: 74px 74px 18px 18px;
-  box-shadow: 0 6px 0 var(--ink);
+  width: 210px;
+  height: 84px;
+  background: linear-gradient(180deg, #ffa5c2 0%, #ff6f96 70%, #de4876 100%);
+  border: 4px solid var(--ink);
+  border-radius: 110px 110px 24px 24px;
+  box-shadow: 0 7px 0 var(--ink);
   overflow: hidden;
   z-index: 2;
   transition: filter 0.45s ease;
 }
 
 .stage-login--lamp-off .lamp-shade {
-  background: linear-gradient(180deg, #5d4a66 0%, #3d2e47 100%);
+  background: linear-gradient(180deg, #624e6c 0%, #3d2e47 100%);
 }
 
 .lamp-shade__shine {
   position: absolute;
-  top: 10px;
-  left: 20px;
-  width: 38px;
-  height: 12px;
+  top: 14px;
+  left: 28px;
+  width: 56px;
+  height: 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.46);
   transform: rotate(-18deg);
 }
 
 .lamp-shade__face {
   position: absolute;
   left: 50%;
-  bottom: 11px;
+  bottom: 16px;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 16px;
 }
 
 .lamp-eye {
-  width: 7px;
-  height: 7px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--ink);
 }
 
 .stage-login--lamp-off .lamp-eye {
-  height: 3px;
+  height: 4px;
   border-radius: 99px;
   background: #cbb6d4;
 }
 
 .lamp-smile {
-  width: 14px;
-  height: 7px;
-  border-bottom: 2.8px solid var(--ink);
-  border-radius: 0 0 12px 12px;
+  width: 20px;
+  height: 10px;
+  border-bottom: 3.4px solid var(--ink);
+  border-radius: 0 0 16px 16px;
 }
 
 .stage-login--lamp-off .lamp-smile {
   border-bottom-color: #cbb6d4;
-  height: 3px;
+  height: 4px;
 }
 
 .lamp-bulb {
-  width: 38px;
-  height: 22px;
-  margin-top: -6px;
-  border-radius: 0 0 22px 22px;
-  border: 3px solid var(--ink);
-  background: #fff3b0;
-  box-shadow: 0 0 28px 10px rgba(255, 224, 125, 0.72), 0 0 70px 26px rgba(255, 198, 112, 0.4);
+  width: 54px;
+  height: 30px;
+  margin-top: -8px;
+  border-radius: 0 0 30px 30px;
+  border: 3.5px solid var(--ink);
+  background: #fff4b8;
+  box-shadow: 0 0 38px 16px rgba(255, 224, 125, 0.78), 0 0 98px 36px rgba(255, 198, 112, 0.48);
   z-index: 1;
   transition: background 0.35s ease, box-shadow 0.45s ease;
 }
@@ -750,17 +761,17 @@ input:focus-visible {
 
 .lamp-beam {
   position: absolute;
-  top: 62px;
+  top: 88px;
   left: 50%;
-  width: min(560px, 125vw);
-  height: 760px;
+  width: min(740px, 145vw);
+  height: 820px;
   transform: translateX(-50%);
-  clip-path: polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%);
+  clip-path: polygon(36% 0%, 64% 0%, 100% 100%, 0% 100%);
   background: linear-gradient(
     180deg,
-    rgba(255, 229, 148, 0.38) 0%,
-    rgba(255, 210, 150, 0.16) 44%,
-    rgba(255, 190, 210, 0) 92%
+    rgba(255, 232, 154, 0.44) 0%,
+    rgba(255, 210, 150, 0.19) 46%,
+    rgba(255, 190, 210, 0) 94%
   );
   pointer-events: none;
   z-index: 0;
@@ -775,10 +786,10 @@ input:focus-visible {
 /* Interactive Pull Cord ("Dori") with generous thumb-friendly mobile hitbox */
 .lamp-cord-btn {
   position: absolute;
-  top: 62px;
-  right: 0;
-  width: 64px;
-  padding: 0 12px 24px;
+  top: 88px;
+  right: -6px;
+  width: 68px;
+  padding: 0 12px 26px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -795,8 +806,8 @@ input:focus-visible {
 }
 
 .lamp-cord-line {
-  width: 3.5px;
-  height: 64px;
+  width: 4px;
+  height: 76px;
   background: repeating-linear-gradient(
     180deg,
     #ffe28a 0 6px,
@@ -808,26 +819,26 @@ input:focus-visible {
 }
 
 .lamp-cord-bead {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   margin-top: -2px;
   border-radius: 50%;
   background: #ff99b8;
-  border: 2.2px solid var(--ink);
+  border: 2.4px solid var(--ink);
 }
 
 .lamp-cord-knob {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   margin-top: -2px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 0.92rem;
+  font-size: 1.05rem;
   color: var(--ink);
   background: linear-gradient(180deg, #ffe89e 0%, #f5b33d 100%);
-  border: 2.6px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink), 0 0 14px rgba(255, 218, 120, 0.72);
+  border: 2.8px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink), 0 0 18px rgba(255, 218, 120, 0.78);
   animation: cordSway 2.4s ease-in-out infinite;
 }
 
@@ -993,8 +1004,32 @@ input:focus-visible {
   font-size: 1.15rem;
 }
 
+#btn-yes {
+  animation: yesCutePulse 2.1s ease-in-out infinite;
+}
+
+@keyframes yesCutePulse {
+  0%, 100% { box-shadow: 0 5px 0 var(--ink), 0 0 0 0 rgba(255, 111, 150, 0.45); }
+  50% { box-shadow: 0 5px 0 var(--ink), 0 0 0 9px rgba(255, 111, 150, 0); }
+}
+
 #btn-no {
+  position: relative;
+  z-index: 8;
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+#btn-no.is-running {
+  animation: noWiggle 0.28s ease;
+}
+
+@keyframes noWiggle {
+  0% { filter: brightness(1); }
+  50% { filter: brightness(1.08); }
+  100% { filter: brightness(1); }
 }
 
 .no-tease {
@@ -3371,7 +3406,88 @@ input:focus-visible {
   font-style: italic;
   font-size: 0.98rem;
   color: #7c3833;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.15rem;
+}
+
+/* Typographic Rose Bouquet Showcase ("তোমার জন্য ফুল" — O_gTtv81KD0 inspired) */
+.bouquet-showcase {
+  margin: 0 auto 1.25rem;
+  padding: 0.95rem 0.75rem 1rem;
+  max-width: 420px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 35%, #2a1026 0%, #150814 68%, #0c040d 100%);
+  border: 2.5px solid #c9924d;
+  box-shadow: 0 10px 26px rgba(42, 12, 34, 0.28), inset 0 0 28px rgba(255, 111, 150, 0.14);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.bouquet-badge {
+  display: inline-block;
+  padding: 4px 15px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 111, 150, 0.28), rgba(255, 209, 102, 0.22));
+  border: 1.6px solid rgba(255, 214, 138, 0.68);
+  color: #ffe8c2;
+  font-size: 0.98rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  animation: bouquetFloat 2.6s ease-in-out infinite;
+}
+
+@keyframes bouquetFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.03); }
+}
+
+.bouquet-canvas-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.bouquet-canvas {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+}
+
+.bouquet-legend {
+  font-size: 0.78rem;
+  color: rgba(255, 224, 236, 0.85);
+  margin: 0.35rem 0 0.65rem;
+  line-height: 1.6;
+}
+
+.bouquet-legend span {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  color: #ffd166;
+}
+
+.bouquet-replay-btn {
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 133, 167, 0.22);
+  border: 1.8px solid rgba(255, 198, 216, 0.72);
+  color: #fff2f6;
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+}
+
+.bouquet-replay-btn:hover {
+  background: rgba(255, 133, 167, 0.38);
+  transform: scale(1.05);
+}
+
+.bouquet-replay-btn:active {
+  transform: scale(0.95);
 }
 
 .promise-btn {
@@ -3777,6 +3893,52 @@ input:focus-visible {
   background: rgba(255, 133, 167, 0.35);
 }
 
+.msg-confirm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: linear-gradient(135deg, #4b1d35 0%, #3a1a3e 100%);
+  border-bottom: 1px solid rgba(255, 158, 181, 0.35);
+  animation: bubblePop 0.18s ease both;
+}
+
+.msg-confirm-text {
+  font-size: 0.78rem;
+  color: #ffe4ec;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.msg-confirm-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.msg-confirm-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: transform 0.15s ease;
+}
+
+.msg-confirm-btn:active {
+  transform: scale(0.94);
+}
+
+.msg-confirm-btn--yes {
+  background: #ff5c8a;
+  color: #fff;
+}
+
+.msg-confirm-btn--no {
+  background: rgba(255, 255, 255, 0.15);
+  color: #f3e8ff;
+}
+
 .msg-body {
   flex: 1;
   overflow-y: auto;
@@ -3843,8 +4005,29 @@ input:focus-visible {
   justify-content: flex-end;
   gap: 6px;
   font-size: 0.64rem;
-  opacity: 0.72;
+  opacity: 0.78;
   margin-top: 3px;
+}
+
+.msg-del-btn {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.68rem;
+  line-height: 1;
+  color: inherit;
+  background: rgba(0, 0, 0, 0.22);
+  opacity: 0.72;
+  transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+
+.msg-del-btn:hover,
+.msg-del-btn:active {
+  opacity: 1;
+  background: rgba(255, 70, 110, 0.78);
+  transform: scale(1.12);
 }
 
 .msg-sender-bar {
@@ -3934,13 +4117,13 @@ input:focus-visible {
 
 @media (max-width: 520px) {
   .lamp-cord-btn {
-    top: 54px;
-    right: -2px;
+    top: 72px;
+    right: -4px;
     width: 68px;
   }
 
   .lamp-prompt {
-    top: calc(100% + 86px);
+    top: calc(100% + 92px);
     font-size: 0.8rem;
     padding: 7px 14px;
   }
@@ -3978,27 +4161,54 @@ input:focus-visible {
   }
 
   .lamp-wire {
-    height: 28px;
+    height: 30px;
+  }
+
+  .lamp-head-wrap {
+    width: 204px;
+  }
+
+  .lamp-fixture {
+    width: 184px;
+  }
+
+  .lamp-cap {
+    width: 36px;
+    height: 18px;
   }
 
   .lamp-shade {
-    width: 128px;
-    height: 50px;
+    width: 176px;
+    height: 70px;
+  }
+
+  .lamp-bulb {
+    width: 44px;
+    height: 24px;
+  }
+
+  .lamp-beam {
+    top: 72px;
   }
 
   .lamp-cord-btn {
-    top: 58px;
-    right: 12px;
+    top: 72px;
+    right: -6px;
   }
 
   .lamp-cord-line {
-    height: 54px;
+    height: 62px;
+  }
+
+  .lamp-cord-knob {
+    width: 30px;
+    height: 30px;
   }
 
   .lamp-prompt {
-    top: calc(100% + 56px);
+    top: calc(100% + 84px);
     font-size: 0.78rem;
-    padding: 5px 12px;
+    padding: 6px 13px;
   }
 
   .sticker-moon {
