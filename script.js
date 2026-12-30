@@ -137,7 +137,19 @@
   const shootBtn = document.getElementById("shoot-btn");
   const enterHubBtn = document.getElementById("enter-hub-btn");
 
-  const polaroidGrid = document.getElementById("polaroid-grid");
+  const activePolaroid = document.getElementById("active-polaroid");
+  const deckImg = document.getElementById("deck-img");
+  const deckBadge = document.getElementById("deck-badge");
+  const deckCaption = document.getElementById("deck-caption");
+  const deckSub = document.getElementById("deck-sub");
+  const deckCounter = document.getElementById("deck-counter");
+  const deckProgressFill = document.getElementById("deck-progress-fill");
+  const deckDots = document.getElementById("deck-dots");
+  const deckPrev = document.getElementById("deck-prev");
+  const deckNext = document.getElementById("deck-next");
+  const deckZoomBtn = document.getElementById("deck-zoom-btn");
+  const memoryDeck = document.getElementById("memory-deck");
+
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
   const lightboxCounter = document.getElementById("lightbox-counter");
@@ -147,12 +159,14 @@
   const lightboxNext = document.getElementById("lightbox-next");
 
   const sealPromiseBtn = document.getElementById("seal-promise-btn");
-  const sealConfirmation = document.getElementById("seal-confirmation");
+  const loveExplosion = document.getElementById("love-explosion");
 
   const audioToggle = document.getElementById("audio-toggle");
+  const audioMuteBtn = document.getElementById("audio-mute-btn");
+  const muteIcon = document.getElementById("mute-icon");
+  const muteLabel = document.getElementById("mute-label");
   const musicPanel = document.getElementById("music-panel");
   const musicPanelClose = document.getElementById("music-panel-close");
-  const musicIframe = document.getElementById("music-iframe");
   const musicStatus = document.getElementById("music-status");
   const musicExtLink = document.getElementById("music-ext-link");
   const musicTabs = document.querySelectorAll(".music-tab");
@@ -227,12 +241,13 @@
     const msg = NO_MESSAGES[Math.min(noClicks - 1, NO_MESSAGES.length - 1)];
     noTease.textContent = msg;
 
-    const dx = (Math.random() - 0.5) * 110;
-    const dy = (Math.random() - 0.5) * 34;
-    const shrink = Math.max(0.72, 1 - noClicks * 0.06);
+    const maxX = Math.min(64, Math.max(24, (window.innerWidth - 260) * 0.45));
+    const dx = (Math.random() - 0.5) * maxX * 2;
+    const dy = (Math.random() - 0.5) * 26;
+    const shrink = Math.max(0.75, 1 - noClicks * 0.05);
     btnNo.style.transform = `translate(${dx}px, ${dy}px) scale(${shrink})`;
 
-    const yesGrow = Math.min(1.22, 1 + noClicks * 0.05);
+    const yesGrow = Math.min(1.18, 1 + noClicks * 0.04);
     btnYes.style.transform = `scale(${yesGrow})`;
   }
 
@@ -246,6 +261,10 @@
   btnYes.addEventListener("click", () => {
     const r = btnYes.getBoundingClientRect();
     burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 42, 0.78);
+
+    // Auto-start Darkhaast immediately on the very first YES click!
+    startMusicOnFirstClick();
+
     gatePrompt.classList.add("hidden");
     gatePassword.classList.remove("hidden");
     setTimeout(() => nameInput.focus(), 120);
@@ -483,46 +502,114 @@
     closer.addEventListener("click", () => closeModal(closer.closest(".modal")));
   });
 
-  // ---------------- Stage 4: 10-Photo Polaroid Gallery & Lightbox ----------------
+  // ---------------- Stage 4: One-By-One Animated Polaroid Memory Deck & Lightbox ----------------
   let currentPhotoIndex = 0;
+  let deckAnimating = false;
+  let deckDotEls = [];
 
-  function renderGallery() {
-    const fragment = document.createDocumentFragment();
-    MEMORIES.forEach((memory, index) => {
-      const figure = document.createElement("figure");
-      figure.className = "polaroid";
-      figure.style.setProperty("--tilt", memory.tilt);
-      figure.style.setProperty("--tape-tilt", memory.tapeTilt);
-      figure.style.setProperty("--focus", memory.focus);
-      figure.setAttribute("role", "button");
-      figure.setAttribute("tabindex", "0");
-      figure.setAttribute("aria-label", `Memory ${index + 1}: ${memory.sub}`);
-
-      figure.innerHTML = `
-        <div class="polaroid__media">
-          <img src="${memory.src}" alt="${memory.sub}" loading="lazy" decoding="async" />
-          <span class="polaroid__index">${String(index + 1).padStart(2, "0")}</span>
-        </div>
-        <figcaption class="polaroid__caption">
-          <span>${memory.caption}</span>
-          <span class="polaroid__sub">${memory.sub}</span>
-        </figcaption>
-      `;
-
-      figure.addEventListener("click", () => openLightbox(index));
-      figure.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openLightbox(index);
-        }
+  function initDeckDots() {
+    deckDots.innerHTML = "";
+    deckDotEls = MEMORIES.map((_, idx) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "deck-dot";
+      dot.setAttribute("aria-label", `Go to memory ${idx + 1}`);
+      dot.addEventListener("click", () => {
+        if (idx === currentPhotoIndex || deckAnimating) return;
+        goToDeckPhoto(idx, idx > currentPhotoIndex ? "next" : "prev");
       });
-
-      fragment.appendChild(figure);
+      deckDots.appendChild(dot);
+      return dot;
     });
-
-    polaroidGrid.appendChild(fragment);
   }
 
+  function paintDeckCard(index) {
+    currentPhotoIndex = (index + MEMORIES.length) % MEMORIES.length;
+    const item = MEMORIES[currentPhotoIndex];
+
+    deckImg.src = item.src;
+    deckImg.alt = item.sub;
+    activePolaroid.style.setProperty("--focus", item.focus);
+    deckBadge.textContent = String(currentPhotoIndex + 1).padStart(2, "0");
+    deckCaption.textContent = item.caption;
+    deckSub.textContent = item.sub;
+    deckCounter.textContent = `${currentPhotoIndex + 1} / ${MEMORIES.length}`;
+    deckProgressFill.style.width = `${((currentPhotoIndex + 1) / MEMORIES.length) * 100}%`;
+
+    deckDotEls.forEach((dot, i) => {
+      dot.classList.toggle("is-active", i === currentPhotoIndex);
+    });
+
+    deckNext.textContent =
+      currentPhotoIndex === MEMORIES.length - 1 ? "Replay 1st Memory ↺" : "Next Memory →";
+  }
+
+  function goToDeckPhoto(targetIndex, direction = "next") {
+    if (deckAnimating) return;
+    deckAnimating = true;
+
+    const exitClass = direction === "next" ? "is-exit-next" : "is-exit-prev";
+    const enterClass = direction === "next" ? "is-enter-next" : "is-enter-prev";
+
+    activePolaroid.classList.remove("is-exit-next", "is-exit-prev", "is-enter-next", "is-enter-prev");
+    void activePolaroid.offsetWidth;
+    activePolaroid.classList.add(exitClass);
+
+    setTimeout(() => {
+      paintDeckCard(targetIndex);
+      activePolaroid.classList.remove(exitClass);
+      void activePolaroid.offsetWidth;
+      activePolaroid.classList.add(enterClass);
+
+      setTimeout(() => {
+        activePolaroid.classList.remove(enterClass);
+        deckAnimating = false;
+      }, 420);
+    }, 310);
+  }
+
+  activePolaroid.addEventListener("click", (e) => {
+    if (e.target.closest("#deck-zoom-btn")) return;
+    goToDeckPhoto(currentPhotoIndex + 1, "next");
+  });
+
+  activePolaroid.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      goToDeckPhoto(currentPhotoIndex + 1, "next");
+    }
+  });
+
+  deckZoomBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    openLightbox(currentPhotoIndex);
+  });
+
+  deckNext.addEventListener("click", () => goToDeckPhoto(currentPhotoIndex + 1, "next"));
+  deckPrev.addEventListener("click", () => goToDeckPhoto(currentPhotoIndex - 1, "prev"));
+
+  // Mobile swipe left/right on memory deck
+  let deckTouchX = 0;
+  memoryDeck.addEventListener(
+    "touchstart",
+    (e) => {
+      deckTouchX = e.changedTouches[0].screenX;
+    },
+    { passive: true }
+  );
+  memoryDeck.addEventListener(
+    "touchend",
+    (e) => {
+      const diff = e.changedTouches[0].screenX - deckTouchX;
+      if (Math.abs(diff) > 42) {
+        if (diff < 0) goToDeckPhoto(currentPhotoIndex + 1, "next");
+        else goToDeckPhoto(currentPhotoIndex - 1, "prev");
+      }
+    },
+    { passive: true }
+  );
+
+  // Lightbox Zoom
   function updateLightboxContent(index) {
     currentPhotoIndex = (index + MEMORIES.length) % MEMORIES.length;
     const item = MEMORIES[currentPhotoIndex];
@@ -532,6 +619,7 @@
     lightboxCounter.textContent = `${currentPhotoIndex + 1} / ${MEMORIES.length}`;
     lightboxText.textContent = item.caption;
     lightboxSub.textContent = item.sub;
+    paintDeckCard(currentPhotoIndex);
   }
 
   function openLightbox(index) {
@@ -588,25 +676,39 @@
       if (e.key === "ArrowRight") updateLightboxContent(currentPhotoIndex + 1);
       return;
     }
+
+    if (activeModal && activeModal.id === "modal-gallery") {
+      if (e.key === "ArrowLeft") goToDeckPhoto(currentPhotoIndex - 1, "prev");
+      if (e.key === "ArrowRight") goToDeckPhoto(currentPhotoIndex + 1, "next");
+    }
+
     if (e.key === "Escape" && activeModal) {
       closeModal(activeModal);
     }
   });
 
-  // ---------------- Modal 3: Seal Promise Button ----------------
+  // ---------------- Modal 3: Big "I love you jann" Promise Reveal ----------------
   sealPromiseBtn.addEventListener("click", () => {
     const rect = sealPromiseBtn.getBoundingClientRect();
-    burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 76, 0.94);
+    burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 110, 1.08);
+    setTimeout(() => {
+      burstConfetti(window.innerWidth * 0.5, window.innerHeight * 0.42, 70, 0.92);
+    }, 240);
     playPopSound();
+
     sealPromiseBtn.classList.add("is-sealed");
     sealPromiseBtn.querySelector(".bn").textContent = "চিরদিন তোমারই আছি ♥";
-    sealConfirmation.textContent = "আমাদের ভালোবাসার প্রতিশ্রুতি আজ আরও গভীর হলো, Moon! 💖";
-    sealConfirmation.classList.add("is-visible");
+    loveExplosion.classList.remove("hidden");
+    loveExplosion.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 
-  // ---------------- Working Floating Darkhaast Player (Direct YouTube Embed) ----------------
+  // ---------------- Auto-Start Darkhaast Player + Instant Mute/Unmute ----------------
   let currentVideoId = "LMnJp_dSdnw";
-  let iframeLoaded = false;
+  let ytPlayer = null;
+  let ytReady = false;
+  let isMuted = false;
+  let isPlaying = false;
+  let wantAutoPlay = false;
   let toastTimer = null;
 
   function showToast(msg, duration = 3000) {
@@ -618,23 +720,128 @@
     }, duration);
   }
 
-  function loadYouTubeTrack(videoId, autoplay = true) {
-    currentVideoId = videoId;
-    const params = new URLSearchParams({
-      rel: "0",
-      playsinline: "1",
-      modestbranding: "1",
-      loop: "1",
-      playlist: videoId,
-      autoplay: autoplay ? "1" : "0",
-    });
-    musicIframe.src = `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
-    musicExtLink.href = `https://www.youtube.com/watch?v=${videoId}`;
-    iframeLoaded = true;
-    musicStatus.textContent = autoplay ? "Press ▶ if paused" : "Ready to play ♥";
-    audioToggle.classList.add("is-playing");
-    audioToggle.setAttribute("aria-pressed", "true");
+  function updateMuteUI() {
+    audioMuteBtn.classList.toggle("is-muted", isMuted);
+    audioMuteBtn.setAttribute("aria-pressed", String(isMuted));
+    muteIcon.textContent = isMuted ? "🔇" : "🔊";
+    muteLabel.textContent = isMuted ? "Unmute" : "Mute";
   }
+
+  function updatePlayingUI(playing) {
+    isPlaying = playing;
+    audioToggle.classList.toggle("is-playing", playing && !isMuted);
+  }
+
+  function initYouTubePlayer() {
+    const playerVars = {
+      autoplay: 0,
+      rel: 0,
+      playsinline: 1,
+      modestbranding: 1,
+      loop: 1,
+      playlist: currentVideoId,
+      controls: 1,
+    };
+    if (window.location.protocol.startsWith("http")) {
+      playerVars.origin = window.location.origin;
+    }
+
+    const create = () => {
+      if (ytPlayer || !window.YT || !window.YT.Player) return;
+      ytPlayer = new window.YT.Player("yt-player-host", {
+        videoId: currentVideoId,
+        playerVars,
+        events: {
+          onReady: (e) => {
+            ytReady = true;
+            e.target.setVolume(80);
+            if (wantAutoPlay) {
+              wantAutoPlay = false;
+              if (isMuted) e.target.mute();
+              else e.target.unMute();
+              e.target.playVideo();
+            }
+          },
+          onStateChange: (e) => {
+            if (e.data === window.YT.PlayerState.PLAYING) {
+              updatePlayingUI(true);
+              musicStatus.textContent = isMuted ? "Muted 🔇" : "Playing Darkhaast ♥";
+            } else if (e.data === window.YT.PlayerState.PAUSED) {
+              updatePlayingUI(false);
+              musicStatus.textContent = "Paused • Tap ▶ to play";
+            } else if (e.data === window.YT.PlayerState.ENDED) {
+              e.target.playVideo();
+            }
+          },
+          onError: () => {
+            musicStatus.textContent = "Tap Open ↗ to play song";
+          },
+        },
+      });
+    };
+
+    if (window.YT && window.YT.Player) {
+      create();
+      return;
+    }
+
+    window.onYouTubeIframeAPIReady = create;
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    tag.async = true;
+    document.head.appendChild(tag);
+  }
+
+  function startMusicOnFirstClick() {
+    isMuted = false;
+    updateMuteUI();
+
+    if (ytReady && ytPlayer) {
+      try {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(80);
+        ytPlayer.playVideo();
+        updatePlayingUI(true);
+        musicStatus.textContent = "Playing Darkhaast ♥";
+        showToast("♪ Playing Darkhaast — Tu Meri Baahon Mein", 3000);
+        return;
+      } catch {
+        // Fall through to queued autoplay
+      }
+    }
+
+    wantAutoPlay = true;
+    updatePlayingUI(true);
+    musicStatus.textContent = "Starting Darkhaast...";
+    showToast("♪ Starting Darkhaast...", 2600);
+  }
+
+  audioMuteBtn.addEventListener("click", () => {
+    isMuted = !isMuted;
+    updateMuteUI();
+
+    if (ytReady && ytPlayer) {
+      try {
+        if (isMuted) {
+          ytPlayer.mute();
+          musicStatus.textContent = "Muted 🔇";
+        } else {
+          ytPlayer.unMute();
+          ytPlayer.setVolume(80);
+          ytPlayer.playVideo();
+          updatePlayingUI(true);
+          musicStatus.textContent = "Playing Darkhaast ♥";
+        }
+      } catch {
+        // Ignore player error
+      }
+    } else if (!isMuted) {
+      wantAutoPlay = true;
+    }
+
+    updatePlayingUI(isPlaying);
+    showToast(isMuted ? "Song muted 🔇" : "Song unmuted 🔊", 1800);
+  });
 
   musicTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
@@ -644,7 +851,16 @@
       });
       tab.classList.add("is-active");
       tab.setAttribute("aria-selected", "true");
-      loadYouTubeTrack(tab.dataset.videoId, true);
+
+      currentVideoId = tab.dataset.videoId;
+      musicExtLink.href = `https://www.youtube.com/watch?v=${currentVideoId}`;
+      if (ytReady && ytPlayer) {
+        ytPlayer.loadVideoById({ videoId: currentVideoId });
+        if (isMuted) ytPlayer.mute();
+        else ytPlayer.unMute();
+      } else {
+        wantAutoPlay = true;
+      }
     });
   });
 
@@ -652,18 +868,13 @@
     const willOpen = !musicPanel.classList.contains("is-open");
     musicPanel.classList.toggle("is-open", willOpen);
     musicPanel.setAttribute("aria-hidden", String(!willOpen));
-
-    if (willOpen && !iframeLoaded) {
-      // Load synchronously right inside click gesture so autoplay works cleanly
-      loadYouTubeTrack(currentVideoId, true);
-      showToast("Playing Darkhaast — Tu Meri Baahon Mein 🎵", 2800);
-    }
+    audioToggle.setAttribute("aria-expanded", String(willOpen));
   });
 
   musicPanelClose.addEventListener("click", () => {
     musicPanel.classList.remove("is-open");
     musicPanel.setAttribute("aria-hidden", "true");
-    showToast("Tap Darkhaast anytime to open player 🎵", 2200);
+    audioToggle.setAttribute("aria-expanded", "false");
   });
 
   // ---------------- Starfield & Cute Floating Cartoon Hearts ----------------
@@ -848,7 +1059,10 @@
 
   // ---------------- Boot ----------------
   window.addEventListener("resize", resizeCanvases);
-  renderGallery();
+  initDeckDots();
+  paintDeckCard(0);
+  initYouTubePlayer();
+  updateMuteUI();
   resizeCanvases();
   renderStarfield();
   setBowDraw(0);

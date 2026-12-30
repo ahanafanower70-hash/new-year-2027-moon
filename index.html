@@ -41,7 +41,7 @@
     <source src="assets/song.mp3" type="audio/mpeg" />
   </audio>
 
-  <!-- Floating Cute Cartoon Music Widget: Darkhaast ("Tu Meri Baahon Mein Duniya Bhula De") -->
+  <!-- Floating Cute Cartoon Music Controls: Auto-starts Darkhaast on first YES click + Instant Mute/Unmute -->
   <div id="music-widget" class="music-widget" aria-label="Darkhaast song player">
     <div id="music-panel" class="music-panel cartoon-card" aria-hidden="true">
       <div class="music-panel__header">
@@ -49,7 +49,7 @@
           <p class="music-panel__title">🎵 Darkhaast</p>
           <p class="music-panel__subtitle">Tu Meri Baahon Mein Duniya Bhula De</p>
         </div>
-        <button id="music-panel-close" class="music-panel__close" type="button" aria-label="Close music player">✕</button>
+        <button id="music-panel-close" class="music-panel__close" type="button" aria-label="Minimize music player">✕</button>
       </div>
 
       <div class="music-tabs" role="tablist" aria-label="Choose version">
@@ -62,18 +62,11 @@
       </div>
 
       <div class="music-panel__frame-wrap">
-        <iframe
-          id="music-iframe"
-          title="Darkhaast - Arijit Singh & Sunidhi Chauhan"
-          src="about:blank"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen
-        ></iframe>
+        <div id="yt-player-host"></div>
       </div>
 
       <div class="music-panel__footer">
-        <span id="music-status" class="music-panel__status">Tap ▶ inside player if paused</span>
+        <span id="music-status" class="music-panel__status">Starts when u click YES ♥</span>
         <a
           id="music-ext-link"
           class="music-panel__ext"
@@ -84,21 +77,35 @@
       </div>
     </div>
 
-    <button
-      id="audio-toggle"
-      class="audio-btn cartoon-btn-pill"
-      type="button"
-      aria-label="Open Darkhaast music player"
-      aria-pressed="false"
-    >
-      <span class="audio-btn__icon" aria-hidden="true">
-        <span class="note-icon">♪</span>
-        <span class="equalizer">
-          <span></span><span></span><span></span>
+    <div class="music-btn-row">
+      <button
+        id="audio-mute-btn"
+        class="audio-btn audio-btn--mute"
+        type="button"
+        aria-label="Mute or unmute Darkhaast"
+        aria-pressed="false"
+        title="Mute / Unmute song"
+      >
+        <span id="mute-icon" class="audio-icon" aria-hidden="true">🔊</span>
+        <span id="mute-label" class="audio-btn__label">Mute</span>
+      </button>
+
+      <button
+        id="audio-toggle"
+        class="audio-btn audio-btn--expand"
+        type="button"
+        aria-label="Open Darkhaast player"
+        aria-expanded="false"
+        title="Show / Hide Darkhaast player"
+      >
+        <span class="audio-btn__icon" aria-hidden="true">
+          <span class="note-icon">♪</span>
+          <span class="equalizer">
+            <span></span><span></span><span></span>
+          </span>
         </span>
-      </span>
-      <span class="audio-btn__label">Darkhaast</span>
-    </button>
+      </button>
+    </div>
   </div>
   <div id="audio-toast" class="audio-toast" role="status" aria-live="polite"></div>
 
@@ -566,10 +573,10 @@
     </div>
   </div>
 
-  <!-- ================= STAGE 4 MODAL 2: 10-PHOTO MEMORY GALLERY ================= -->
+  <!-- ================= STAGE 4 MODAL 2: ONE-BY-ONE ANIMATED MEMORY DECK ================= -->
   <div id="modal-gallery" class="modal" role="dialog" aria-modal="true" aria-labelledby="gallery-title" aria-hidden="true">
     <div class="modal__backdrop" data-close-modal></div>
-    <div class="modal__dialog modal__dialog--gallery cartoon-card cartoon-card--cream">
+    <div class="modal__dialog modal__dialog--deck cartoon-card cartoon-card--cream">
       <div class="modal__header">
         <div>
           <p class="gallery-eyebrow">Our Story Since 2024 💕</p>
@@ -578,8 +585,46 @@
         <button class="modal__close" type="button" data-close-modal aria-label="Close gallery">✕</button>
       </div>
 
-      <p class="gallery-hint bn">যেকোনো ছবিতে ক্লিক করে বড় করে দেখো</p>
-      <div id="polaroid-grid" class="polaroid-grid"></div>
+      <div class="deck-progress">
+        <div class="deck-progress__track">
+          <div id="deck-progress-fill" class="deck-progress__fill"></div>
+        </div>
+        <span id="deck-counter" class="deck-counter">1 / 10</span>
+      </div>
+
+      <p class="gallery-hint bn">ছবিতে ক্লিক করো বা সোয়াইপ করো — একে একে আমাদের স্মৃতি দেখো ✨</p>
+
+      <!-- Stacked One-By-One Polaroid Deck -->
+      <div id="memory-deck" class="memory-deck" aria-live="polite">
+        <div class="deck-ghost deck-ghost--2" aria-hidden="true"></div>
+        <div class="deck-ghost deck-ghost--1" aria-hidden="true"></div>
+
+        <figure id="active-polaroid" class="deck-card" role="button" tabindex="0" aria-label="Tap to see next memory">
+          <div class="deck-card__tape" aria-hidden="true"></div>
+          <div class="deck-card__media">
+            <img id="deck-img" src="assets/pic1.jpg" alt="Memory 1" decoding="async" />
+            <span id="deck-badge" class="polaroid__index">01</span>
+            <button id="deck-zoom-btn" class="deck-zoom-btn" type="button" aria-label="Zoom this photo" title="Zoom photo">
+              🔍
+            </button>
+          </div>
+          <figcaption class="deck-card__caption">
+            <p id="deck-caption" class="bn"></p>
+            <span id="deck-sub" class="polaroid__sub"></span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="deck-dots" id="deck-dots" aria-label="Memory steps"></div>
+
+      <div class="deck-controls">
+        <button id="deck-prev" class="chunky-btn chunky-btn--no deck-btn" type="button" aria-label="Previous memory">
+          ← Prev
+        </button>
+        <button id="deck-next" class="chunky-btn chunky-btn--yes deck-btn" type="button" aria-label="Next memory">
+          Next Memory →
+        </button>
+      </div>
     </div>
   </div>
 
@@ -634,7 +679,13 @@
       <button id="seal-promise-btn" class="chunky-btn chunky-btn--yes promise-btn" type="button">
         <span class="bn">কথা দিলাম, পাশে থাকবো ♥</span>
       </button>
-      <p id="seal-confirmation" class="seal-confirmation bn" aria-live="polite"></p>
+
+      <!-- Big Animated "I love you jann" Reveal after clicking Promise Button -->
+      <div id="love-explosion" class="love-explosion hidden" aria-live="polite">
+        <span class="love-explosion__hearts" aria-hidden="true">💖 ✨ 💕</span>
+        <p class="love-explosion__text">I love you jann</p>
+        <p class="love-explosion__sub bn">সারা জীবন শুধু তোমারই থাকবো, Moon ♥</p>
+      </div>
     </div>
   </div>
 
