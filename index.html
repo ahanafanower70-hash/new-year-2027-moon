@@ -41,7 +41,7 @@
     <source src="assets/song.mp3" type="audio/mpeg" />
   </audio>
 
-  <!-- Floating Cute Cartoon Music Controls: Auto-starts Darkhaast on first YES click + Instant Mute/Unmute -->
+  <!-- Floating Cute Cartoon Music Controls: Darkhaast + Instant Mute/Unmute -->
   <div id="music-widget" class="music-widget" aria-label="Darkhaast song player">
     <div id="music-panel" class="music-panel cartoon-card" aria-hidden="true">
       <div class="music-panel__header">
@@ -118,14 +118,12 @@
   <main class="app">
     <!-- ================= STAGE 1: INTERACTIVE HANGING LAMP -> CUTE LOGIN & DIAL PAD ================= -->
     <section id="stage-login" class="stage stage--active stage-login--lamp-off" aria-label="Cute surprise login for Moon">
-      <!-- Cozy Dark Room Vignette that lifts when the lamp turns on -->
       <div class="lamp-darkness" aria-hidden="true"></div>
 
       <!-- Hanging Cartoon Pendant Lamp with Interactive Pull Cord (Dori) -->
       <div id="lamp-rig" class="lamp-rig" aria-label="Interactive lamp">
         <div class="lamp-wire" aria-hidden="true"></div>
 
-        <!-- Lamp Dome + Glowing Bulb + Locked Pull Cord ("Dori") -->
         <div id="lamp-fixture" class="lamp-fixture" role="button" tabindex="0" aria-label="Toggle lamp">
           <div class="lamp-cap"></div>
           <div class="lamp-shade">
@@ -137,7 +135,6 @@
             </span>
           </div>
           <div class="lamp-bulb"></div>
-          <!-- Warm Golden Light Cone Beam -->
           <div class="lamp-beam" aria-hidden="true"></div>
 
           <!-- Pull Cord ("Dori") anchored directly to lamp shade rim -->
@@ -161,149 +158,123 @@
       </div>
 
       <div class="login-shell">
-      <div id="login-card" class="login-card cartoon-card cartoon-card--cream">
-        <!-- Giant soft heart watermark inside card like the reference video -->
-        <svg class="card-heart-bg" viewBox="0 0 200 180" aria-hidden="true">
-          <path d="M100 164 C100 164, 18 112, 18 56 C18 28, 40 12, 64 12 C81 12, 93 22, 100 35 C107 22, 119 12, 136 12 C160 12, 182 28, 182 56 C182 112, 100 164, 100 164 Z" fill="#f7c8d6" opacity="0.45" />
-        </svg>
-
-        <!-- Cute Kawaii Cat Couple peeking out of a cardboard box -->
-        <div id="cat-box-wrap" class="cat-box-wrap" aria-hidden="true">
-          <div id="cat-reaction-bubble" class="cat-reaction-bubble" aria-hidden="true">🥺</div>
-          <svg viewBox="0 0 260 170" class="cat-box-svg">
-            <!-- Little floating mini hearts -->
-            <path class="mini-float mini-float--1" d="M56 38 C56 38, 46 31, 46 25 C46 21.5, 48.8 19, 52 19 C53.8 19, 55.2 20, 56 21.5 C56.8 20, 58.2 19, 60 19 C63.2 19, 66 21.5, 66 25 C66 31, 56 38, 56 38 Z" fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2" />
-            <path class="mini-float mini-float--2" d="M206 34 C206 34, 198 28, 198 23 C198 20, 200.4 18, 203 18 C204.5 18, 205.5 19, 206 20 C206.5 19, 207.5 18, 209 18 C211.6 18, 214 20, 214 23 C214 28, 206 34, 206 34 Z" fill="#ffca69" stroke="#2d1e2e" stroke-width="2" />
-
-            <!-- Shadow -->
-            <ellipse cx="130" cy="158" rx="88" ry="8" fill="rgba(45,30,46,0.16)" />
-
-            <!-- Back box flaps -->
-            <path d="M54 96 L32 76 L94 76 L108 96 Z" fill="#d9b27a" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
-            <path d="M206 96 L228 76 L166 76 L152 96 Z" fill="#d9b27a" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
-
-            <!-- Left Cat (Soft Sage/Grey) -->
-            <g class="kawaii-cat kawaii-cat--left">
-              <!-- Ears -->
-              <path d="M68 68 L62 40 L89 56 Z" fill="#b7c6bc" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
-              <path d="M70 62 L67 48 L82 57 Z" fill="#f3b2be" />
-              <path d="M106 56 L124 40 L122 68 Z" fill="#b7c6bc" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
-              <path d="M111 57 L120 48 L119 62 Z" fill="#f3b2be" />
-              <!-- Head -->
-              <ellipse cx="95" cy="78" rx="33" ry="28" fill="#c7d5cb" stroke="#2d1e2e" stroke-width="3.5" />
-              <!-- Eyes -->
-              <g class="penguin-eyes">
-                <circle cx="83" cy="77" r="4" fill="#2d1e2e" />
-                <circle cx="84.2" cy="75.8" r="1.4" fill="#fff" />
-                <circle cx="107" cy="77" r="4" fill="#2d1e2e" />
-                <circle cx="108.2" cy="75.8" r="1.4" fill="#fff" />
-              </g>
-              <!-- Cheeks -->
-              <ellipse cx="75" cy="84" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.72" />
-              <ellipse cx="115" cy="84" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.72" />
-              <!-- Smile -->
-              <path d="M90 83 Q95 88 100 83" fill="none" stroke="#2d1e2e" stroke-width="2.6" stroke-linecap="round" />
-              <!-- Little paws gripping box edge -->
-              <ellipse cx="81" cy="99" rx="8" ry="6" fill="#c7d5cb" stroke="#2d1e2e" stroke-width="3" />
-              <ellipse cx="111" cy="99" rx="8" ry="6" fill="#c7d5cb" stroke="#2d1e2e" stroke-width="3" />
-            </g>
-
-            <!-- Right Cat (Cream/Peach - Moon) -->
-            <g class="kawaii-cat kawaii-cat--right">
-              <!-- Ears -->
-              <path d="M138 68 L136 42 L158 57 Z" fill="#fff5ea" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
-              <path d="M142 62 L141 49 L153 58 Z" fill="#f7b4c2" />
-              <path d="M174 57 L196 42 L192 68 Z" fill="#fff5ea" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
-              <path d="M178 58 L190 49 L188 62 Z" fill="#f7b4c2" />
-              <!-- Cute hair bow on Moon cat -->
-              <g transform="translate(185, 50) rotate(18)">
-                <path d="M0 0 C-7 -6, -12 0, -8 5 C-6 7, -2 3, 0 0 Z" fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2.2" />
-                <path d="M0 0 C7 -6, 12 0, 8 5 C6 7, 2 3, 0 0 Z" fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2.2" />
-                <circle cx="0" cy="0.5" r="2.6" fill="#ffe28a" stroke="#2d1e2e" stroke-width="1.8" />
-              </g>
-              <!-- Head -->
-              <ellipse cx="165" cy="79" rx="33" ry="28" fill="#fff9f2" stroke="#2d1e2e" stroke-width="3.5" />
-              <!-- Eyes -->
-              <g class="penguin-eyes penguin-eyes--delay">
-                <circle cx="153" cy="78" r="4" fill="#2d1e2e" />
-                <circle cx="154.2" cy="76.8" r="1.4" fill="#fff" />
-                <circle cx="177" cy="78" r="4" fill="#2d1e2e" />
-                <circle cx="178.2" cy="76.8" r="1.4" fill="#fff" />
-              </g>
-              <!-- Cheeks -->
-              <ellipse cx="145" cy="85" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.78" />
-              <ellipse cx="185" cy="85" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.78" />
-              <!-- Happy open mouth -->
-              <path d="M161 84 Q165 92 169 84 Z" fill="#ff8fa8" stroke="#2d1e2e" stroke-width="2.2" stroke-linejoin="round" />
-              <!-- Paws gripping box edge -->
-              <ellipse cx="150" cy="99" rx="8" ry="6" fill="#fff9f2" stroke="#2d1e2e" stroke-width="3" />
-              <ellipse cx="180" cy="99" rx="8" ry="6" fill="#fff9f2" stroke="#2d1e2e" stroke-width="3" />
-            </g>
-
-            <!-- Front Cardboard Box -->
-            <rect x="54" y="96" width="152" height="58" rx="8" fill="#e9c48c" stroke="#2d1e2e" stroke-width="3.5" />
-            <!-- Box side flap fold -->
-            <path d="M54 96 L42 114 L196 114 L206 96 Z" fill="#f3d4a3" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
-            <!-- Little cute heart sticker on box -->
-            <path d="M130 142 C130 142, 118 134, 118 126.5 C118 122.5, 121.2 120, 124.8 120 C127 120, 128.8 121.2, 130 123 C131.2 121.2, 133 120, 135.2 120 C138.8 120, 142 122.5, 142 126.5 C142 134, 130 142, 130 142 Z" fill="#ff6f96" stroke="#2d1e2e" stroke-width="2.5" />
+        <div id="login-card" class="login-card cartoon-card cartoon-card--cream">
+          <svg class="card-heart-bg" viewBox="0 0 200 180" aria-hidden="true">
+            <path d="M100 164 C100 164, 18 112, 18 56 C18 28, 40 12, 64 12 C81 12, 93 22, 100 35 C107 22, 119 12, 136 12 C160 12, 182 28, 182 56 C182 112, 100 164, 100 164 Z" fill="#f7c8d6" opacity="0.45" />
           </svg>
-        </div>
 
-        <!-- Step 1A: Cute YES / NO Prompt (exactly like rKxiYeaOvLI!) -->
-        <div id="gate-prompt" class="gate-step">
-          <h1 class="cartoon-heading">I made something<br />special for u, <span>Moon</span>!</h1>
-          <p class="gate-sub">Do u wanna open it? 🥺💕</p>
-          <div class="yes-no-row">
-            <button id="btn-yes" class="chunky-btn chunky-btn--yes" type="button">YES</button>
-            <button id="btn-no" class="chunky-btn chunky-btn--no" type="button">NO</button>
+          <!-- Cute Kawaii Cat Couple peeking out of a cardboard box -->
+          <div id="cat-box-wrap" class="cat-box-wrap" aria-hidden="true">
+            <div id="cat-reaction-bubble" class="cat-reaction-bubble" aria-hidden="true">🥺</div>
+            <svg viewBox="0 0 260 170" class="cat-box-svg">
+              <path class="mini-float mini-float--1" d="M56 38 C56 38, 46 31, 46 25 C46 21.5, 48.8 19, 52 19 C53.8 19, 55.2 20, 56 21.5 C56.8 20, 58.2 19, 60 19 C63.2 19, 66 21.5, 66 25 C66 31, 56 38, 56 38 Z" fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2" />
+              <path class="mini-float mini-float--2" d="M206 34 C206 34, 198 28, 198 23 C198 20, 200.4 18, 203 18 C204.5 18, 205.5 19, 206 20 C206.5 19, 207.5 18, 209 18 C211.6 18, 214 20, 214 23 C214 28, 206 34, 206 34 Z" fill="#ffca69" stroke="#2d1e2e" stroke-width="2" />
+
+              <ellipse cx="130" cy="158" rx="88" ry="8" fill="rgba(45,30,46,0.16)" />
+              <path d="M54 96 L32 76 L94 76 L108 96 Z" fill="#d9b27a" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M206 96 L228 76 L166 76 L152 96 Z" fill="#d9b27a" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
+
+              <g class="kawaii-cat kawaii-cat--left">
+                <path d="M68 68 L62 40 L89 56 Z" fill="#b7c6bc" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M70 62 L67 48 L82 57 Z" fill="#f3b2be" />
+                <path d="M106 56 L124 40 L122 68 Z" fill="#b7c6bc" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M111 57 L120 48 L119 62 Z" fill="#f3b2be" />
+                <ellipse cx="95" cy="78" rx="33" ry="28" fill="#c7d5cb" stroke="#2d1e2e" stroke-width="3.5" />
+                <g class="penguin-eyes">
+                  <circle cx="83" cy="77" r="4" fill="#2d1e2e" />
+                  <circle cx="84.2" cy="75.8" r="1.4" fill="#fff" />
+                  <circle cx="107" cy="77" r="4" fill="#2d1e2e" />
+                  <circle cx="108.2" cy="75.8" r="1.4" fill="#fff" />
+                </g>
+                <ellipse cx="75" cy="84" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.72" />
+                <ellipse cx="115" cy="84" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.72" />
+                <path d="M90 83 Q95 88 100 83" fill="none" stroke="#2d1e2e" stroke-width="2.6" stroke-linecap="round" />
+                <ellipse cx="81" cy="99" rx="8" ry="6" fill="#c7d5cb" stroke="#2d1e2e" stroke-width="3" />
+                <ellipse cx="111" cy="99" rx="8" ry="6" fill="#c7d5cb" stroke="#2d1e2e" stroke-width="3" />
+              </g>
+
+              <g class="kawaii-cat kawaii-cat--right">
+                <path d="M138 68 L136 42 L158 57 Z" fill="#fff5ea" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M142 62 L141 49 L153 58 Z" fill="#f7b4c2" />
+                <path d="M174 57 L196 42 L192 68 Z" fill="#fff5ea" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M178 58 L190 49 L188 62 Z" fill="#f7b4c2" />
+                <g transform="translate(185, 50) rotate(18)">
+                  <path d="M0 0 C-7 -6, -12 0, -8 5 C-6 7, -2 3, 0 0 Z" fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2.2" />
+                  <path d="M0 0 C7 -6, 12 0, 8 5 C6 7, 2 3, 0 0 Z" fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2.2" />
+                  <circle cx="0" cy="0.5" r="2.6" fill="#ffe28a" stroke="#2d1e2e" stroke-width="1.8" />
+                </g>
+                <ellipse cx="165" cy="79" rx="33" ry="28" fill="#fff9f2" stroke="#2d1e2e" stroke-width="3.5" />
+                <g class="penguin-eyes penguin-eyes--delay">
+                  <circle cx="153" cy="78" r="4" fill="#2d1e2e" />
+                  <circle cx="154.2" cy="76.8" r="1.4" fill="#fff" />
+                  <circle cx="177" cy="78" r="4" fill="#2d1e2e" />
+                  <circle cx="178.2" cy="76.8" r="1.4" fill="#fff" />
+                </g>
+                <ellipse cx="145" cy="85" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.78" />
+                <ellipse cx="185" cy="85" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.78" />
+                <path d="M161 84 Q165 92 169 84 Z" fill="#ff8fa8" stroke="#2d1e2e" stroke-width="2.2" stroke-linejoin="round" />
+                <ellipse cx="150" cy="99" rx="8" ry="6" fill="#fff9f2" stroke="#2d1e2e" stroke-width="3" />
+                <ellipse cx="180" cy="99" rx="8" ry="6" fill="#fff9f2" stroke="#2d1e2e" stroke-width="3" />
+              </g>
+
+              <rect x="54" y="96" width="152" height="58" rx="8" fill="#e9c48c" stroke="#2d1e2e" stroke-width="3.5" />
+              <path d="M54 96 L42 114 L196 114 L206 96 Z" fill="#f3d4a3" stroke="#2d1e2e" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M130 142 C130 142, 118 134, 118 126.5 C118 122.5, 121.2 120, 124.8 120 C127 120, 128.8 121.2, 130 123 C131.2 121.2, 133 120, 135.2 120 C138.8 120, 142 122.5, 142 126.5 C142 134, 130 142, 130 142 Z" fill="#ff6f96" stroke="#2d1e2e" stroke-width="2.5" />
+            </svg>
           </div>
-          <p id="no-tease" class="no-tease" aria-live="polite"></p>
-        </div>
 
-        <!-- Step 1B: Cute Cartoon Dial Pad Password ("2024", NO name input!) -->
-        <div id="gate-password" class="gate-step hidden">
-          <h1 class="cartoon-heading">Enter Secret Year <span>Moon</span> 🌙</h1>
-          <p class="gate-sub bn">ডায়াল প্যাডে আমাদের শুরুর বছরটা দাও</p>
-
-          <!-- 4 Cute Heart/Dot Password Display Slots -->
-          <div id="pin-dots" class="pin-dots" aria-label="Entered digits">
-            <span class="pin-dot" data-slot="0"></span>
-            <span class="pin-dot" data-slot="1"></span>
-            <span class="pin-dot" data-slot="2"></span>
-            <span class="pin-dot" data-slot="3"></span>
+          <!-- Step 1A: Cute YES / NO Prompt -->
+          <div id="gate-prompt" class="gate-step">
+            <h1 class="cartoon-heading">I made something<br />special for u, <span>Moon</span>!</h1>
+            <p class="gate-sub">Do u wanna open it? 🥺💕</p>
+            <div class="yes-no-row">
+              <button id="btn-yes" class="chunky-btn chunky-btn--yes" type="button">YES</button>
+              <button id="btn-no" class="chunky-btn chunky-btn--no" type="button">NO</button>
+            </div>
+            <p id="no-tease" class="no-tease" aria-live="polite"></p>
           </div>
 
-          <p id="login-error" class="login-error" role="alert" aria-live="polite"></p>
+          <!-- Step 1B: Cute Cartoon Dial Pad Password ("2024", NO name input) -->
+          <div id="gate-password" class="gate-step hidden">
+            <h1 class="cartoon-heading">Enter Secret Year <span>Moon</span> 🌙</h1>
+            <p class="gate-sub bn">ডায়াল প্যাডে আমাদের শুরুর বছরটা দাও</p>
 
-          <!-- Cute Rounded Cartoon Dial Pad -->
-          <div class="dial-pad" role="group" aria-label="Password dial pad">
-            <button type="button" class="dial-key" data-digit="1">1</button>
-            <button type="button" class="dial-key" data-digit="2">2</button>
-            <button type="button" class="dial-key" data-digit="3">3</button>
-            <button type="button" class="dial-key" data-digit="4">4</button>
-            <button type="button" class="dial-key" data-digit="5">5</button>
-            <button type="button" class="dial-key" data-digit="6">6</button>
-            <button type="button" class="dial-key" data-digit="7">7</button>
-            <button type="button" class="dial-key" data-digit="8">8</button>
-            <button type="button" class="dial-key" data-digit="9">9</button>
-            <button type="button" class="dial-key dial-key--action" data-action="backspace" aria-label="Delete last digit">⌫</button>
-            <button type="button" class="dial-key" data-digit="0">0</button>
-            <button type="button" class="dial-key dial-key--submit" data-action="submit" aria-label="Unlock">♥</button>
+            <div id="pin-dots" class="pin-dots" aria-label="Entered digits">
+              <span class="pin-dot" data-slot="0"></span>
+              <span class="pin-dot" data-slot="1"></span>
+              <span class="pin-dot" data-slot="2"></span>
+              <span class="pin-dot" data-slot="3"></span>
+            </div>
+
+            <p id="login-error" class="login-error" role="alert" aria-live="polite"></p>
+
+            <div class="dial-pad" role="group" aria-label="Password dial pad">
+              <button type="button" class="dial-key" data-digit="1">1</button>
+              <button type="button" class="dial-key" data-digit="2">2</button>
+              <button type="button" class="dial-key" data-digit="3">3</button>
+              <button type="button" class="dial-key" data-digit="4">4</button>
+              <button type="button" class="dial-key" data-digit="5">5</button>
+              <button type="button" class="dial-key" data-digit="6">6</button>
+              <button type="button" class="dial-key" data-digit="7">7</button>
+              <button type="button" class="dial-key" data-digit="8">8</button>
+              <button type="button" class="dial-key" data-digit="9">9</button>
+              <button type="button" class="dial-key dial-key--action" data-action="backspace" aria-label="Delete last digit">⌫</button>
+              <button type="button" class="dial-key" data-digit="0">0</button>
+              <button type="button" class="dial-key dial-key--submit" data-action="submit" aria-label="Unlock">♥</button>
+            </div>
+
+            <p class="login-hint">password is starting year of our relation</p>
           </div>
-
-          <p class="login-hint">password is starting year of our relation</p>
         </div>
-      </div>
       </div>
     </section>
 
-    <!-- ================= STAGE 2: CUPID BOW & ARROW HEART POP (WmBoS_fcOPU inspired) ================= -->
+    <!-- ================= STAGE 2: CUPID BOW & ARROW HEART POP ================= -->
     <section id="stage-gift" class="stage" aria-label="Shoot the heart to reveal Happy New Year 2027">
       <div class="arrow-stage cartoon-card cartoon-card--blush">
         <p class="arrow-eyebrow">a little something, for you</p>
         <h2 id="arrow-title" class="arrow-title">Shoot the Heart! 💘</h2>
 
-        <!-- Interactive SVG Bow & Arrow + Plump Glowing Heart Scene -->
         <div id="archery-arena" class="archery-arena">
           <svg id="archery-svg" viewBox="0 0 600 340" class="archery-svg" role="img" aria-label="Interactive bow and arrow to pop the heart">
             <defs>
@@ -320,25 +291,14 @@
               </radialGradient>
             </defs>
 
-            <!-- Soft Dotted Aim Guide (visible while pulling) -->
             <path id="aim-guide" d="M135 240 Q290 120 455 110" fill="none" stroke="#a63c5f" stroke-width="3" stroke-dasharray="8 9" stroke-linecap="round" opacity="0" />
 
-            <!-- Plump Floating Target Heart -->
             <g id="target-heart" class="target-heart" transform="translate(455, 112)">
               <circle cx="0" cy="0" r="88" fill="url(#heartGlow)" />
               <g class="target-heart__bob">
-                <path
-                  id="heart-shape"
-                  d="M0 44 C0 44, -52 10, -52 -20 C-52 -40, -35 -52, -19 -52 C-9 -52, -3 -46, 0 -38 C3 -46, 9 -52, 19 -52 C35 -52, 52 -40, 52 -20 C52 10, 0 44, 0 44 Z"
-                  fill="url(#plumpHeart)"
-                  stroke="#5e1735"
-                  stroke-width="3.5"
-                  stroke-linejoin="round"
-                />
-                <!-- Cute glossy shine -->
+                <path id="heart-shape" d="M0 44 C0 44, -52 10, -52 -20 C-52 -40, -35 -52, -19 -52 C-9 -52, -3 -46, 0 -38 C3 -46, 9 -52, 19 -52 C35 -52, 52 -40, 52 -20 C52 10, 0 44, 0 44 Z" fill="url(#plumpHeart)" stroke="#5e1735" stroke-width="3.5" stroke-linejoin="round" />
                 <ellipse cx="-22" cy="-24" rx="11" ry="6.5" transform="rotate(-28 -22 -24)" fill="#fff" opacity="0.58" />
                 <circle cx="-14" cy="-12" r="3" fill="#fff" opacity="0.55" />
-                <!-- Tiny cute sleepy/happy eyes on heart -->
                 <circle cx="-14" cy="-6" r="3.4" fill="#4f122b" />
                 <circle cx="14" cy="-6" r="3.4" fill="#4f122b" />
                 <path d="M-6 4 Q0 10 6 4" fill="none" stroke="#4f122b" stroke-width="2.6" stroke-linecap="round" />
@@ -346,7 +306,6 @@
               </g>
             </g>
 
-            <!-- Pop Spark Rings (triggered on hit) -->
             <g id="pop-burst" transform="translate(455, 112)" opacity="0">
               <circle id="pop-ring" cx="0" cy="0" r="18" fill="none" stroke="#ff4f8b" stroke-width="6" />
               <g id="pop-rays" stroke="#ffba42" stroke-width="4.5" stroke-linecap="round">
@@ -361,44 +320,22 @@
               </g>
             </g>
 
-            <!-- Interactive Cupid Bow Group (bottom-left aiming up-right at heart) -->
             <g id="bow-group" transform="translate(135, 240) rotate(-22)">
-              <!-- Bow String -->
               <polyline id="bow-string" points="-8,-68 -8,0 -8,68" fill="none" stroke="#4f3229" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-              <!-- Wooden Bow Frame -->
-              <path
-                id="bow-wood"
-                d="M-8,-68 C26,-48 34,-20 34,0 C34,20 26,48 -8,68"
-                fill="none"
-                stroke="#6b3b24"
-                stroke-width="10"
-                stroke-linecap="round"
-              />
-              <path
-                d="M-8,-68 C26,-48 34,-20 34,0 C34,20 26,48 -8,68"
-                fill="none"
-                stroke="#a96942"
-                stroke-width="4.5"
-                stroke-linecap="round"
-              />
-              <!-- Gold ribbon grip in center -->
+              <path id="bow-wood" d="M-8,-68 C26,-48 34,-20 34,0 C34,20 26,48 -8,68" fill="none" stroke="#6b3b24" stroke-width="10" stroke-linecap="round" />
+              <path d="M-8,-68 C26,-48 34,-20 34,0 C34,20 26,48 -8,68" fill="none" stroke="#a96942" stroke-width="4.5" stroke-linecap="round" />
               <rect x="26" y="-11" width="14" height="22" rx="6" fill="#ffca69" stroke="#2d1e2e" stroke-width="2.6" />
             </g>
 
-            <!-- Arrow (drawn back dynamically, then flies straight into heart!) -->
             <g id="arrow-sprite" transform="translate(135, 240) rotate(-22)">
-              <!-- Fletching feathers -->
               <path d="M-42 0 L-56 -9 L-48 0 L-56 9 Z" fill="#ff6b9a" stroke="#2d1e2e" stroke-width="2" stroke-linejoin="round" />
               <path d="M-32 0 L-44 -7 L-38 0 L-44 7 Z" fill="#ffca69" stroke="#2d1e2e" stroke-width="1.8" stroke-linejoin="round" />
-              <!-- Shaft -->
               <line x1="-42" y1="0" x2="54" y2="0" stroke="#5e3622" stroke-width="4.5" stroke-linecap="round" />
-              <!-- Cute Heart Arrowhead -->
               <path d="M68 0 L46 -11 L52 0 L46 11 Z" fill="#ff4f8b" stroke="#2d1e2e" stroke-width="2.4" stroke-linejoin="round" />
               <circle cx="56" cy="0" r="2.2" fill="#fff" />
             </g>
           </svg>
 
-          <!-- Revealed Wish Overlay inside the same card after popping! -->
           <div id="wish-reveal" class="wish-reveal hidden" aria-live="polite">
             <span class="wish-badge">🎉 2027 Unlocked!</span>
             <h3 class="wish-headline">Happy New Year <span>2027</span>, Moon!</h3>
@@ -421,10 +358,19 @@
       </div>
     </section>
 
-    <!-- ================= STAGE 3: CUTE CARTOON PENGUIN SURPRISE HUB ================= -->
+    <!-- ================= STAGE 3: EXTRA-CUTE CARTOON PENGUIN SURPRISE HUB ================= -->
     <section id="stage-hub" class="stage" aria-label="Surprise hub for Moon">
+      <!-- Interactive Catchable Falling Stars Layer -->
+      <div id="falling-stars-layer" class="falling-stars-layer" aria-label="Tap falling stars to catch them"></div>
+
+      <!-- Caught Stars Counter Badge -->
+      <div id="star-score-pill" class="star-score-pill" aria-live="polite" title="Tap the falling stars to catch them!">
+        <span class="star-score-pill__icon" aria-hidden="true">⭐</span>
+        <span id="star-score-count">0</span>
+        <span class="star-score-pill__label bn">তারা ধরেছো</span>
+      </div>
+
       <div class="hub-container">
-        <!-- Cute Fairy-Light Garland / Bunting across top -->
         <div class="hub-garland" aria-hidden="true">
           <span class="garland-bulb garland-bulb--pink"></span>
           <span class="garland-bulb garland-bulb--gold"></span>
@@ -439,9 +385,10 @@
           <span class="hub-pill">✨ Forever Yours • 2024 — 2027 ✨</span>
           <h2 class="hub-title">Happy New Year, <span>Moon</span>!</h2>
           <p class="hub-subtitle bn">এই রাতের প্রতিটি তারা আর আমার প্রতিটি নিঃশ্বাসে শুধু তুমিই আছো</p>
+          <p class="star-catch-tip bn">✨ আকাশ থেকে পড়া তারাগুলো ছুঁয়ে ধরে দেখো! ✨</p>
         </header>
 
-        <!-- Adorable Cartoon Penguin Duo sitting on a cozy cloud cushion -->
+        <!-- Adorable Cartoon Penguin Duo on cozy cloud cushion -->
         <div class="penguin-duo" aria-label="Cute cartoon penguin couple animation">
           <div class="duo-cloud-base" aria-hidden="true"></div>
           <div class="floating-duo-hearts" aria-hidden="true">
@@ -451,17 +398,13 @@
           <svg viewBox="0 0 280 160" class="duo-svg" role="img" aria-label="Two cute cartoon penguins in love">
             <ellipse cx="140" cy="147" rx="96" ry="9" fill="rgba(0,0,0,0.28)" />
 
-            <!-- Left Penguin (Him - Gold Scarf) -->
             <g class="duo-penguin duo-penguin--left">
               <ellipse cx="86" cy="140" rx="12" ry="6" fill="#ffbe5c" stroke="#2d1e2e" stroke-width="3" />
               <ellipse cx="114" cy="140" rx="12" ry="6" fill="#ffbe5c" stroke="#2d1e2e" stroke-width="3" />
               <path d="M100 32 C70 32, 58 64, 58 101 C58 132, 74 140, 100 140 C126 140, 142 132, 142 101 C142 64, 130 32, 100 32 Z" fill="#3a3d52" stroke="#2d1e2e" stroke-width="3.5" />
               <path d="M100 56 C78 56, 70 80, 70 105 C70 128, 82 134, 100 134 C118 134, 130 128, 130 105 C130 80, 122 56, 100 56 Z" fill="#fffaf3" stroke="#2d1e2e" stroke-width="2.6" />
-              <!-- Left Flipper -->
               <path class="duo-wave-left" d="M60 76 C45 87, 45 108, 56 113 C62 115, 65 102, 66 90 Z" fill="#3a3d52" stroke="#2d1e2e" stroke-width="3" />
-              <!-- Hugging Flipper -->
               <path d="M137 83 C150 90, 155 102, 147 108 C141 112, 136 102, 133 93 Z" fill="#3a3d52" stroke="#2d1e2e" stroke-width="3" />
-              <!-- Eyes -->
               <g class="penguin-eyes">
                 <circle cx="88" cy="72" r="5" fill="#2d1e2e" />
                 <circle cx="89.6" cy="70.2" r="1.8" fill="#fff" />
@@ -470,30 +413,23 @@
               </g>
               <ellipse cx="78" cy="82" rx="6.2" ry="3.6" fill="#ff9eb5" opacity="0.72" />
               <ellipse cx="122" cy="82" rx="6.2" ry="3.6" fill="#ff9eb5" opacity="0.72" />
-              <!-- Beak -->
               <path d="M93 78 Q100 74 107 78 L100 87 Z" fill="#ffbe5c" stroke="#2d1e2e" stroke-width="2.6" stroke-linejoin="round" />
-              <!-- Cute Gold Scarf -->
               <path d="M70 93 Q100 104 130 93 Q128 102 100 110 Q72 102 70 93 Z" fill="#ffd978" stroke="#2d1e2e" stroke-width="2.8" />
               <path d="M84 103 L78 121 L88 123 L93 105 Z" fill="#ffbe5c" stroke="#2d1e2e" stroke-width="2.6" stroke-linejoin="round" />
             </g>
 
-            <!-- Right Penguin (Moon - Pink Bow) -->
             <g class="duo-penguin duo-penguin--right">
               <ellipse cx="166" cy="140" rx="11.5" ry="5.8" fill="#ffbe5c" stroke="#2d1e2e" stroke-width="3" />
               <ellipse cx="194" cy="140" rx="11.5" ry="5.8" fill="#ffbe5c" stroke="#2d1e2e" stroke-width="3" />
               <path d="M180 40 C153 40, 141 68, 141 103 C141 132, 156 140, 180 140 C204 140, 219 132, 219 103 C219 68, 207 40, 180 40 Z" fill="#46445f" stroke="#2d1e2e" stroke-width="3.5" />
               <path d="M180 62 C160 62, 153 84, 153 106 C153 128, 164 134, 180 134 C196 134, 207 128, 207 106 C207 84, 200 62, 180 62 Z" fill="#fffaf3" stroke="#2d1e2e" stroke-width="2.6" />
-              <!-- Hugging Flipper -->
               <path d="M144 86 C133 93, 130 105, 138 110 C144 114, 148 103, 149 95 Z" fill="#46445f" stroke="#2d1e2e" stroke-width="3" />
-              <!-- Outer waving flipper -->
               <path class="duo-wave-right" d="M216 80 C231 90, 232 110, 220 115 C214 117, 212 104, 211 93 Z" fill="#46445f" stroke="#2d1e2e" stroke-width="3" />
-              <!-- Pink Bow -->
               <g transform="translate(196, 48) rotate(22)">
                 <path d="M0 0 C-9 -7, -15 0, -10 6 C-7 9, -2 4, 0 0 Z" fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2.4" />
                 <path d="M0 0 C9 -7, 15 0, 10 6 C7 9, 2 4, 0 0 Z" fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2.4" />
                 <circle cx="0" cy="1" r="3.2" fill="#ffe28a" stroke="#2d1e2e" stroke-width="2" />
               </g>
-              <!-- Eyes -->
               <g class="penguin-eyes penguin-eyes--delay">
                 <circle cx="169" cy="76" r="4.8" fill="#2d1e2e" />
                 <circle cx="170.5" cy="74.2" r="1.7" fill="#fff" />
@@ -502,18 +438,15 @@
               </g>
               <ellipse cx="160" cy="85" rx="6" ry="3.4" fill="#ff9eb5" opacity="0.78" />
               <ellipse cx="200" cy="85" rx="6" ry="3.4" fill="#ff9eb5" opacity="0.78" />
-              <!-- Beak -->
               <path d="M174 82 Q180 78 186 82 L180 90 Z" fill="#ffbe5c" stroke="#2d1e2e" stroke-width="2.6" stroke-linejoin="round" />
-              <!-- Pink Ribbon -->
               <path d="M153 97 Q180 107 207 97 Q205 105 180 112 Q155 105 153 97 Z" fill="#ff94b3" stroke="#2d1e2e" stroke-width="2.8" />
             </g>
 
-            <!-- Center Cute Heart -->
             <path class="duo-center-heart" d="M140 48 C140 48, 127 38, 127 30 C127 25, 131 22, 135 22 C137.5 22, 139 23.6, 140 25.5 C141 23.6, 142.5 22, 145 22 C149 22, 153 25, 153 30 C153 38, 140 48, 140 48 Z" fill="#ff6f96" stroke="#2d1e2e" stroke-width="2.8" />
           </svg>
         </div>
 
-        <!-- Cute Integrated Mini Vinyl Song Card (Synced with Darkhaast Player) -->
+        <!-- Cute Integrated Mini Vinyl Song Card -->
         <div class="hub-song-card cartoon-card" aria-label="Darkhaast now playing card">
           <div id="hub-vinyl" class="hub-vinyl" aria-hidden="true">
             <span class="hub-vinyl__grooves"></span>
@@ -534,7 +467,7 @@
           </div>
         </div>
 
-        <!-- Three Extra-Cute Kawaii Illustrated Cartoon Surprise Cards -->
+        <!-- Four Extra-Cute Kawaii Illustrated Cartoon Surprise Cards (2x2 on laptop, 1 col on mobile) -->
         <div class="hub-grid">
           <button class="surprise-card surprise-card--pink cartoon-card" type="button" data-open-modal="modal-letter">
             <span class="surprise-card__badge">01</span>
@@ -577,8 +510,8 @@
                 <path d="M77 10 L79 15 L84 17 L79 19 L77 24 L75 19 L70 17 L75 15 Z" fill="#ffd166" stroke="#2d1e2e" stroke-width="2" stroke-linejoin="round" />
               </svg>
             </span>
-            <h3 class="surprise-card__title bn">আমাদের ১০টি স্মৃতি</h3>
-            <p class="surprise-card__desc bn">একসাথে কাটানো সবচেয়ে সুন্দর দশটি মুহূর্ত</p>
+            <h3 class="surprise-card__title bn">আমাদের ১৫টি স্মৃতি</h3>
+            <p class="surprise-card__desc bn">একসাথে কাটানো সবচেয়ে সুন্দর পনেরোটি মুহূর্ত</p>
             <span class="surprise-card__cta">View Gallery →</span>
           </button>
 
@@ -604,6 +537,27 @@
             <p class="surprise-card__desc bn">২০২৭ আর বাকি সারা জীবনের জন্য আমার কথা</p>
             <span class="surprise-card__cta">Read Promise →</span>
           </button>
+
+          <button class="surprise-card surprise-card--lavender cartoon-card" type="button" data-open-modal="modal-chat">
+            <span class="surprise-card__badge">04</span>
+            <span class="surprise-card__sticker" aria-hidden="true">
+              <svg viewBox="0 0 96 84" class="sticker-svg">
+                <ellipse cx="48" cy="76" rx="31" ry="5" fill="rgba(45,30,46,0.14)" />
+                <path d="M74 14 L76 19 L81 21 L76 23 L74 28 L72 23 L67 21 L72 19 Z" fill="#ffd166" stroke="#2d1e2e" stroke-width="2" stroke-linejoin="round" />
+                <path d="M16 24 C16 17, 22 12, 30 12 L58 12 C66 12, 72 17, 72 24 L72 40 C72 47, 66 52, 58 52 L34 52 L22 61 L24 52 C19 50, 16 45, 16 40 Z" fill="#ebe3ff" stroke="#2d1e2e" stroke-width="3.4" stroke-linejoin="round" />
+                <circle cx="33" cy="31" r="2.6" fill="#2d1e2e" />
+                <circle cx="53" cy="31" r="2.6" fill="#2d1e2e" />
+                <path d="M39 36 Q43 40 47 36" fill="none" stroke="#2d1e2e" stroke-width="2.4" stroke-linecap="round" />
+                <ellipse cx="27" cy="35" rx="3.4" ry="2" fill="#ff9eb5" opacity="0.78" />
+                <ellipse cx="59" cy="35" rx="3.4" ry="2" fill="#ff9eb5" opacity="0.78" />
+                <path d="M40 41 C40 33, 46 28, 53 28 L71 28 C78 28, 84 33, 84 41 L84 53 C84 60, 78 65, 71 65 L69 65 L73 73 L61 65 L53 65 C46 65, 40 60, 40 53 Z" fill="#ff85a7" stroke="#2d1e2e" stroke-width="3.2" stroke-linejoin="round" />
+                <path class="sticker-mini-heart" d="M62 55 C62 55, 53 49, 53 43.5 C53 40.5, 55.5 38.5, 58 38.5 C59.8 38.5, 61.1 39.6, 62 41 C62.9 39.6, 64.2 38.5, 66 38.5 C68.5 38.5, 71 40.5, 71 43.5 C71 49, 62 55, 62 55 Z" fill="#fff5f8" stroke="#2d1e2e" stroke-width="2" />
+              </svg>
+            </span>
+            <h3 class="surprise-card__title bn">আমাদের ছোট্ট চ্যাট</h3>
+            <p class="surprise-card__desc bn">শুধু আমাদের দুজনের মিষ্টি কথা বলার জায়গা</p>
+            <span class="surprise-card__cta">Open Chat →</span>
+          </button>
         </div>
 
         <footer class="hub-footer">
@@ -613,28 +567,24 @@
     </section>
   </main>
 
-  <!-- ================= STAGE 4 MODAL 1: ANIMATED ENVELOPE -> BANGLA LOVE LETTER (rFOOvaKmVn8 inspired) ================= -->
+  <!-- ================= STAGE 4 MODAL 1: ANIMATED ENVELOPE -> BANGLA LOVE LETTER ================= -->
   <div id="modal-letter" class="modal" role="dialog" aria-modal="true" aria-labelledby="letter-title" aria-hidden="true">
     <div class="modal__backdrop" data-close-modal></div>
     <div class="modal__dialog modal__dialog--letter">
       <button class="modal__close modal__close--paper" type="button" data-close-modal aria-label="Close letter">✕</button>
 
-      <!-- Step 1 & 2: Closed Velvet-Red Envelope -> Flap Opens -> Letter Slides Up with Hearts -->
       <div id="envelope-stage" class="envelope-stage">
         <p class="envelope-eyebrow">A Love Letter For Moon</p>
 
         <div id="valentine-envelope" class="valentine-envelope" role="button" tabindex="0" aria-label="Open love envelope">
-          <!-- Floating Hearts popping out when envelope opens -->
           <div class="env-hearts" aria-hidden="true">
             <span class="env-heart env-heart--1">❤</span>
             <span class="env-heart env-heart--2">💗</span>
             <span class="env-heart env-heart--3">💕</span>
           </div>
 
-          <!-- Back inside wall of envelope -->
           <div class="env-back" aria-hidden="true"></div>
 
-          <!-- Peeking Cream Letter Card that slides out -->
           <div id="env-letter-peek" class="env-letter-peek">
             <p class="env-peek__title">My Love,</p>
             <p class="env-peek__sub bn">আমার জান, আমার প্রিয়তমা</p>
@@ -646,16 +596,9 @@
             <p class="env-peek__cta bn">পড়তে চিঠিতে ক্লিক করো 💌</p>
           </div>
 
-          <!-- Front envelope side & bottom triangular flaps (pocket) -->
           <div class="env-pocket" aria-hidden="true"></div>
-
-          <!-- Top 3D folding crimson flap -->
           <div class="env-flap" aria-hidden="true"></div>
-
-          <!-- Embossed Gold Wax Seal (breaks/fades when opened) -->
-          <div class="env-wax-seal" aria-hidden="true">
-            <span>♥</span>
-          </div>
+          <div class="env-wax-seal" aria-hidden="true"><span>♥</span></div>
         </div>
 
         <p id="envelope-hint" class="envelope-hint">(tap the envelope to open it!)</p>
@@ -664,73 +607,72 @@
         </button>
       </div>
 
-      <!-- Step 3: Full Expanded Vintage Parchment Bangla Love Letter -->
       <div id="letter-full-wrap" class="letter-full-wrap hidden">
         <button id="env-replay-btn" class="env-replay-btn" type="button">
           ↩ Replay Envelope
         </button>
 
         <article class="letter-paper">
-        <div class="letter-paper__fold letter-paper__fold--top" aria-hidden="true"></div>
-        <div class="letter-paper__fold letter-paper__fold--bottom" aria-hidden="true"></div>
+          <div class="letter-paper__fold letter-paper__fold--top" aria-hidden="true"></div>
+          <div class="letter-paper__fold letter-paper__fold--bottom" aria-hidden="true"></div>
 
-        <div class="letter-paper__inner">
-          <header class="letter-header">
-            <div class="letter-seal" aria-hidden="true"><span>♥</span></div>
-            <p class="letter-date">New Year 2027 • For Moon</p>
-            <h2 id="letter-title" class="letter-title">আমার জান, আমার প্রিয়তমা</h2>
-            <div class="letter-ornament" aria-hidden="true">
-              <span></span><i>✦</i><span></span>
+          <div class="letter-paper__inner">
+            <header class="letter-header">
+              <div class="letter-seal" aria-hidden="true"><span>♥</span></div>
+              <p class="letter-date">New Year 2027 • For Moon</p>
+              <h2 id="letter-title" class="letter-title">আমার জান, আমার প্রিয়তমা</h2>
+              <div class="letter-ornament" aria-hidden="true">
+                <span></span><i>✦</i><span></span>
+              </div>
+            </header>
+
+            <div class="letter-body">
+              <p>দেখতে দেখতে একটা বছর চলে গেল, আর আমি একটা মেয়ের সাথেই রয়ে গেলাম। দেখো, নতুন বছর তোমার হাতটা ধরে শুরু করতে চাই। আমারে কথা দিয়েছো সব পরিস্থিতিতেই আমার সাথে থাকবা, এবং আশা করি সারা জীবন আমার সাথে এভাবেই থেকে যাবা।</p>
+
+              <p>আমাদের মধ্যে অনেক ঝগড়া হয়, অনেক রাগারাগি হয়, কিন্তু আমি অনেক ভালোবাসি তোমাকে। এই সূর্য আর চাঁদ যেমন সত্যি, তোমার প্রতি আমার ভালোবাসাও সত্যি। সত্যি বলতে, যদি আমাকে কখনো কেউ জিজ্ঞেস করে তোমাকে কতটা ভালোবাসি, আমি তাকে বলতাম—পৃথিবী থেকে মহাকাশ যত বড়, আমার তোমার প্রতি ভালোবাসাও তত বড়।</p>
+
+              <blockquote class="letter-poetry">
+                <p>
+                  আমি তোমাকে ছাড়া থাকতে পারি না আমার জান, আমার কলিজা—<br />
+                  তাই নির্বিকারভাবে ছুটে চলি তোমার তরে,<br />
+                  দেখো এসেছে বৈশাখ, এসেছে নতুন বছর,<br />
+                  নতুন করে দেখো হে আকাশ, হে গগন...<br />
+                  জান, তুমি আমার ভালোবাসা!
+                </p>
+              </blockquote>
+
+              <p>আমি তোমাকে ছাড়া থাকতে পারি না। তুমি রাগলে আমি সহ্য করতে পারি না, ভয় পাই। আমারে কখনো একা রেখো না, আমার সাথে কখনো কথা না বলে থাকবা না—আমি একা একা খুব কষ্ট পাই, খুব ভয় পাই। আমি তোমাকে খুব ভালোবাসি, আর এর জন্যই তোমার জন্য চিন্তা হয়। তুমি কি করবা, কি খাবা, ঠিকভাবে থাকতে পারবা তো! আমি তোমার জান, তাই এত চিন্তা করি, খুব ভয় লাগে। আর তোমার সাথে দেখা করার জন্য আমি মরিয়া হয়ে যাই, বোঝাতে পারবো না—তাই একটু দেখা করতে চাই।</p>
+
+              <p>আমি জানি আমি তোমাকে অনেক বেশি কষ্ট দিয়েছি, সবথেকে বেশি কষ্ট দিয়েছি। তবে কি জানো? আমি খারাপ হলেও তোমাকে খুব বেশি ভালোবাসি। এই নতুন বছরটা শুরু করতে চাই তোমার হাত ধরে, আমারে না রেখে যাবার প্রতিশ্রুতিতে। আমাকে কখনো একা ফেলে যেও না—কখনো না।</p>
+
+              <p>আমি তোমাকে আমার নিজের থেকে বেশি ভালোবাসি, নিজের থেকে বেশি, সবকিছু থেকে বেশি আমার জান। আমার হৃদয়টা তোমার জন্য আর তোমারটা আমার। তোমার চোখ দুটো আমাকে শান্তি দেয়, তোমার স্পর্শ আমাকে শান্ত করে। আর আমি তোমাকে নিঃস্বার্থে, সবকিছুর বিনিময়ে তোমাকে চাই—তোমাকে চাই, অনেক ভালোবাসি জান।</p>
+
+              <blockquote class="letter-poetry letter-poetry--closing">
+                <p>
+                  দাও তোমার হাতটা ধরে নতুন বছরে পা রাখি,<br />
+                  আর আশা আমার বুকে তোমারে শান্তি দেয়।
+                </p>
+              </blockquote>
+
+              <footer class="letter-signoff">
+                <p>অনেক ভালোবাসি জান,</p>
+                <p class="letter-signature">— তোমার জান</p>
+              </footer>
             </div>
-          </header>
-
-          <div class="letter-body">
-            <p>দেখতে দেখতে একটা বছর চলে গেল, আর আমি একটা মেয়ের সাথেই রয়ে গেলাম। দেখো, নতুন বছর তোমার হাতটা ধরে শুরু করতে চাই। আমারে কথা দিয়েছো সব পরিস্থিতিতেই আমার সাথে থাকবা, এবং আশা করি সারা জীবন আমার সাথে এভাবেই থেকে যাবা।</p>
-
-            <p>আমাদের মধ্যে অনেক ঝগড়া হয়, অনেক রাগারাগি হয়, কিন্তু আমি অনেক ভালোবাসি তোমাকে। এই সূর্য আর চাঁদ যেমন সত্যি, তোমার প্রতি আমার ভালোবাসাও সত্যি। সত্যি বলতে, যদি আমাকে কখনো কেউ জিজ্ঞেস করে তোমাকে কতটা ভালোবাসি, আমি তাকে বলতাম—পৃথিবী থেকে মহাকাশ যত বড়, আমার তোমার প্রতি ভালোবাসাও তত বড়।</p>
-
-            <blockquote class="letter-poetry">
-              <p>
-                আমি তোমাকে ছাড়া থাকতে পারি না আমার জান, আমার কলিজা—<br />
-                তাই নির্বিকারভাবে ছুটে চলি তোমার তরে,<br />
-                দেখো এসেছে বৈশাখ, এসেছে নতুন বছর,<br />
-                নতুন করে দেখো হে আকাশ, হে গগন...<br />
-                জান, তুমি আমার ভালোবাসা!
-              </p>
-            </blockquote>
-
-            <p>আমি তোমাকে ছাড়া থাকতে পারি না। তুমি রাগলে আমি সহ্য করতে পারি না, ভয় পাই। আমারে কখনো একা রেখো না, আমার সাথে কখনো কথা না বলে থাকবা না—আমি একা একা খুব কষ্ট পাই, খুব ভয় পাই। আমি তোমাকে খুব ভালোবাসি, আর এর জন্যই তোমার জন্য চিন্তা হয়। তুমি কি করবা, কি খাবা, ঠিকভাবে থাকতে পারবা তো! আমি তোমার জান, তাই এত চিন্তা করি, খুব ভয় লাগে। আর তোমার সাথে দেখা করার জন্য আমি মরিয়া হয়ে যাই, বোঝাতে পারবো না—তাই একটু দেখা করতে চাই।</p>
-
-            <p>আমি জানি আমি তোমাকে অনেক বেশি কষ্ট দিয়েছি, সবথেকে বেশি কষ্ট দিয়েছি। তবে কি জানো? আমি খারাপ হলেও তোমাকে খুব বেশি ভালোবাসি। এই নতুন বছরটা শুরু করতে চাই তোমার হাত ধরে, আমারে না রেখে যাবার প্রতিশ্রুতিতে। আমাকে কখনো একা ফেলে যেও না—কখনো না।</p>
-
-            <p>আমি তোমাকে আমার নিজের থেকে বেশি ভালোবাসি, নিজের থেকে বেশি, সবকিছু থেকে বেশি আমার জান। আমার হৃদয়টা তোমার জন্য আর তোমারটা আমার। তোমার চোখ দুটো আমাকে শান্তি দেয়, তোমার স্পর্শ আমাকে শান্ত করে। আর আমি তোমাকে নিঃস্বার্থে, সবকিছুর বিনিময়ে তোমাকে চাই—তোমাকে চাই, অনেক ভালোবাসি জান।</p>
-
-            <blockquote class="letter-poetry letter-poetry--closing">
-              <p>
-                দাও তোমার হাতটা ধরে নতুন বছরে পা রাখি,<br />
-                আর আশা আমার বুকে তোমারে শান্তি দেয়।
-              </p>
-            </blockquote>
-
-            <footer class="letter-signoff">
-              <p>অনেক ভালোবাসি জান,</p>
-              <p class="letter-signature">— তোমার জান</p>
-            </footer>
           </div>
-        </div>
-      </article>
+        </article>
       </div>
     </div>
   </div>
 
-  <!-- ================= STAGE 4 MODAL 2: ONE-BY-ONE ANIMATED MEMORY DECK ================= -->
+  <!-- ================= STAGE 4 MODAL 2: ONE-BY-ONE ANIMATED MEMORY DECK (15 PHOTOS) ================= -->
   <div id="modal-gallery" class="modal" role="dialog" aria-modal="true" aria-labelledby="gallery-title" aria-hidden="true">
     <div class="modal__backdrop" data-close-modal></div>
     <div class="modal__dialog modal__dialog--deck cartoon-card cartoon-card--cream">
       <div class="modal__header">
         <div>
           <p class="gallery-eyebrow">Our Story Since 2024 💕</p>
-          <h2 id="gallery-title" class="modal__title bn">আমাদের ১০টি স্মৃতি</h2>
+          <h2 id="gallery-title" class="modal__title bn">আমাদের ১৫টি স্মৃতি</h2>
         </div>
         <button class="modal__close" type="button" data-close-modal aria-label="Close gallery">✕</button>
       </div>
@@ -739,12 +681,11 @@
         <div class="deck-progress__track">
           <div id="deck-progress-fill" class="deck-progress__fill"></div>
         </div>
-        <span id="deck-counter" class="deck-counter">1 / 10</span>
+        <span id="deck-counter" class="deck-counter">1 / 15</span>
       </div>
 
       <p class="gallery-hint bn">ছবিতে ক্লিক করো বা সোয়াইপ করো — একে একে আমাদের স্মৃতি দেখো ✨</p>
 
-      <!-- Stacked One-By-One Polaroid Deck -->
       <div id="memory-deck" class="memory-deck" aria-live="polite">
         <div class="deck-ghost deck-ghost--2" aria-hidden="true"></div>
         <div class="deck-ghost deck-ghost--1" aria-hidden="true"></div>
@@ -790,7 +731,7 @@
         <img id="lightbox-img" src="" alt="" />
       </div>
       <figcaption class="lightbox__caption">
-        <span id="lightbox-counter" class="lightbox__counter">1 / 10</span>
+        <span id="lightbox-counter" class="lightbox__counter">1 / 15</span>
         <p id="lightbox-text" class="bn"></p>
         <span id="lightbox-sub" class="lightbox__sub"></span>
       </figcaption>
@@ -832,7 +773,6 @@
         </button>
       </div>
 
-      <!-- Full-Modal Animated "I LOVE YOU jan" Celebration Reveal -->
       <div id="love-explosion" class="love-explosion hidden" aria-live="polite">
         <div class="love-explosion__sparkles" aria-hidden="true">
           <span>💖</span><span>✨</span><span>💕</span><span>🌟</span><span>💗</span>
@@ -842,6 +782,76 @@
         <button id="love-back-btn" class="chunky-btn chunky-btn--gold love-back-btn" type="button">
           <span>Forever Yours 💕</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= STAGE 4 MODAL 4: CUTE PASSWORD-GATED CHAT ROOM ================= -->
+  <div id="modal-chat" class="modal" role="dialog" aria-modal="true" aria-labelledby="chat-modal-title" aria-hidden="true">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--chat cartoon-card cartoon-card--cream">
+      <button class="modal__close chat-close-btn" type="button" data-close-modal aria-label="Close chat">✕</button>
+
+      <!-- Step 1: Love Password Gate -->
+      <div id="chat-lock-view" class="chat-lock-view">
+        <div class="chat-lock-icon" aria-hidden="true">🔐💖</div>
+        <p class="gallery-eyebrow">Secret Love Corner</p>
+        <h2 id="chat-modal-title" class="chat-lock-title bn">ভালোবাসলে কি বলবা?</h2>
+        <p class="chat-lock-sub bn">এই মিষ্টি চ্যাট রুমটা খুলতে ঠিক কথাটা লিখে দাও 🥺</p>
+
+        <form id="chat-lock-form" class="chat-lock-form" autocomplete="off" novalidate>
+          <input
+            id="chat-password-input"
+            class="chat-password-input"
+            type="text"
+            placeholder="Write the magic 3 words..."
+            autocomplete="off"
+            aria-label="Chat password"
+          />
+          <p id="chat-lock-error" class="login-error" role="alert" aria-live="polite"></p>
+          <button type="submit" class="chunky-btn chunky-btn--yes chat-unlock-btn">
+            Unlock Our Chat 💕
+          </button>
+        </form>
+      </div>
+
+      <!-- Step 2: Unlocked Cute Pastel Chat Room -->
+      <div id="chat-room-view" class="chat-room-view hidden">
+        <header class="chat-room__header">
+          <div class="chat-room__profile">
+            <span class="chat-avatar" aria-hidden="true">🌙</span>
+            <div>
+              <p class="chat-room__name bn">Moon ও তোমার জান</p>
+              <p class="chat-room__status"><span class="online-dot"></span> Forever online ♥</p>
+            </div>
+          </div>
+          <div class="chat-room__tools">
+            <button id="chat-clear-btn" class="chat-tool-btn" type="button" title="Reset chat" aria-label="Reset chat">↺</button>
+            <button id="chat-relock-btn" class="chat-tool-btn" type="button" title="Lock chat" aria-label="Lock chat">🔒</button>
+          </div>
+        </header>
+
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+        <div class="chat-chips" aria-label="Quick cute replies">
+          <button type="button" class="chat-chip" data-quick-msg="I love you too 💖">I love you too 💖</button>
+          <button type="button" class="chat-chip bn" data-quick-msg="মিস করছি তোমায় 🥺">মিস করছি 🥺</button>
+          <button type="button" class="chat-chip bn" data-quick-msg="দেখা করতে চাই জান! 🥰">দেখা করতে চাই 🥰</button>
+          <button type="button" class="chat-chip bn" data-quick-msg="তুমি আমার শান্তি 🌙">তুমি আমার শান্তি 🌙</button>
+        </div>
+
+        <form id="chat-form" class="chat-composer" autocomplete="off">
+          <input
+            id="chat-input"
+            class="chat-input bn"
+            type="text"
+            placeholder="মিষ্টি কিছু লিখো, জান..."
+            aria-label="Write a message"
+            maxlength="400"
+          />
+          <button class="chat-send-btn" type="submit" aria-label="Send message">➤</button>
+        </form>
+        <p class="chat-note bn">💌 এই মেসেজগুলো এই ফোনে/ব্রাউজারে সেভ থাকে</p>
       </div>
     </div>
   </div>

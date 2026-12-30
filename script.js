@@ -11,21 +11,21 @@
 
   const EXACT_PASSWORD = "2024";
 
-  // 10 Real Memories (assets/pic1.jpg ... assets/pic10.jpg)
+  // 15 Real Memories (assets/pic1.jpg ... assets/pic15.jpg) with poetic romantic captions
   const MEMORIES = [
     {
       src: "assets/pic1.jpg",
-      caption: "সবুজ ছায়ার নিচে তোমার পাশে দাঁড়িয়ে থাকা এই মুহূর্তটাই আমার শান্তি।",
-      sub: "Under the shade of trees",
+      caption: "সবুজ ছায়ার নিচে তোমার পাশে দাঁড়িয়ে থাকলে মনে হয়, পুরো পৃথিবী আমার হাতের মুঠোয়।",
+      sub: "Under the shade of endless peace",
       focus: "center 72%",
-      tilt: "-2.2deg",
+      tilt: "-2deg",
       tapeTilt: "-3deg",
       small: false,
     },
     {
       src: "assets/pic2.jpg",
-      caption: "রোদের মতো উষ্ণ তোমার আলিঙ্গন — আমার সবচেয়ে নিরাপদ আশ্রয়।",
-      sub: "Golden hour with you",
+      caption: "সোনালি রোদ গায়ে মেখে তোমার ওই নরম আলিঙ্গন — এটাই আমার সারা জীবনের সবচেয়ে নিরাপদ ঘর।",
+      sub: "Wrapped in golden hour & you",
       focus: "center 38%",
       tilt: "1.8deg",
       tapeTilt: "2.5deg",
@@ -33,8 +33,8 @@
     },
     {
       src: "assets/pic3.jpg",
-      caption: "যেখানে ছায়াও আমাদের হাত ছাড়ে না, সেখানে আমি কীভাবে ছাড়ি?",
-      sub: "Two shadows, one heart",
+      caption: "যেখানে আমাদের ছায়াও একে অপরের হাত ছাড়ে না, সেখানে আমি কীভাবে তোমায় ছাড়া থাকবো?",
+      sub: "Two shadows, forever intertwined",
       focus: "center 55%",
       tilt: "-1.4deg",
       tapeTilt: "1.5deg",
@@ -42,17 +42,17 @@
     },
     {
       src: "assets/pic4.jpg",
-      caption: "তোমার ওই লাজুক হাসিটা আজও আমার হৃদয়ে দোলা দেয়।",
-      sub: "That shy little smile",
+      caption: "তোমার ওই লাজুক মিষ্টি হাসিটা দেখলে আজও প্রথম দিনের মতোই হৃদয়টা ধুকপুক করে ওঠে।",
+      sub: "That shy smile that stole my heart",
       focus: "center 35%",
-      tilt: "2.4deg",
+      tilt: "2.2deg",
       tapeTilt: "-2deg",
       small: true,
     },
     {
       src: "assets/pic5.jpg",
-      caption: "সেই দিনের মতোই আজও তোমার দিকে তাকালে পুরো পৃথিবী থেমে যায়।",
-      sub: "Where our forever smiled",
+      caption: "সেই দিনের মতোই আজও তোমার চোখে তাকালে সময় থেমে যায়, শুধু তুমিই থাকো সামনে।",
+      sub: "When time stood still for us",
       focus: "center 76%",
       tilt: "-2deg",
       tapeTilt: "3deg",
@@ -60,8 +60,8 @@
     },
     {
       src: "assets/pic6.jpg",
-      caption: "সাদাকালো ছবিতেও তোমার সাথে আমার ভালোবাসা সবচেয়ে রঙিন।",
-      sub: "Timeless in black & white",
+      caption: "সাদাকালো ফ্রেমেও তোমার ভালোবাসা আমার জীবনকে হাজারো রঙে রাঙিয়ে রাখে, জান।",
+      sub: "Black & white, yet full of color",
       focus: "center 58%",
       tilt: "1.5deg",
       tapeTilt: "-3.5deg",
@@ -69,8 +69,8 @@
     },
     {
       src: "assets/pic7.jpg",
-      caption: "তোমার চোখের দিকে তাকালেই আমি আমার ঘর খুঁজে পাই, জান।",
-      sub: "My favorite view",
+      caption: "তোমার ওই মায়াবী চোখের দিকে তাকালেই আমি আমার সব ক্লান্তি আর কষ্ট ভুলে যাই।",
+      sub: "Your eyes are my favorite home",
       focus: "center 40%",
       tilt: "-1.8deg",
       tapeTilt: "2deg",
@@ -78,8 +78,8 @@
     },
     {
       src: "assets/pic8.jpg",
-      caption: "আমার কাঁধে তোমার মাথা রেখে তাকানো — এর চেয়ে সুন্দর কিছু নেই।",
-      sub: "My peace, my home",
+      caption: "আমার কাঁধে তোমার মাথা রেখে তাকানো — এর চেয়ে সুন্দর দৃশ্য এই পৃথিবীতে আর নেই।",
+      sub: "Quiet love on a sunny afternoon",
       focus: "center 36%",
       tilt: "2.1deg",
       tapeTilt: "-1.5deg",
@@ -87,20 +87,65 @@
     },
     {
       src: "assets/pic9.jpg",
-      caption: "বৃষ্টিভেজা দিনে রিকশায় বসে তোমার পাশে পথ চলাই আমার সুখ।",
-      sub: "Every ride with you",
+      caption: "বৃষ্টিভেজা শহরে রিকশায় তোমার পাশে বসে পথ চলাই আমার সবচেয়ে প্রিয় স্বপ্নপূরণ।",
+      sub: "Rainy streets & your warm hand",
       focus: "center 40%",
-      tilt: "-2.3deg",
+      tilt: "-2.1deg",
       tapeTilt: "2.8deg",
       small: false,
     },
     {
       src: "assets/pic10.jpg",
-      caption: "এই হাতটা ধরেই ২০২৭ আর বাকি সারা জীবন পার করতে চাই।",
-      sub: "Always holding your hand",
+      caption: "এই হাতটা যেমন শক্ত করে ধরে আছি, সারা জীবন এভাবেই তোমায় আগলে রাখবো।",
+      sub: "Holding on through every season",
       focus: "center 44%",
       tilt: "1.4deg",
       tapeTilt: "-2.2deg",
+      small: false,
+    },
+    {
+      src: "assets/pic11.jpg",
+      caption: "খোলা আকাশের নিচে তোমায় বুকে জড়িয়ে রাখলে মনে হয়, আর কিছুরই দরকার নেই।",
+      sub: "Holding my whole world close",
+      focus: "center 58%",
+      tilt: "-1.8deg",
+      tapeTilt: "2deg",
+      small: false,
+    },
+    {
+      src: "assets/pic12.jpg",
+      caption: "তোমার হাতের চুড়ি আর আমার আঙুলের ছোঁয়ায় লেখা থাকুক আমাদের চিরদিনের গল্প।",
+      sub: "Every promise woven in our hands",
+      focus: "center 50%",
+      tilt: "1.9deg",
+      tapeTilt: "-2.5deg",
+      small: false,
+    },
+    {
+      src: "assets/pic13.jpg",
+      caption: "তোমার মাথাটা আমার গালের পাশে — এই একটুখানি ছোঁয়াতেই আমার পুরো মনটা শান্ত হয়ে যায়।",
+      sub: "Closest to my heart, always",
+      focus: "center 40%",
+      tilt: "-1.5deg",
+      tapeTilt: "1.8deg",
+      small: false,
+    },
+    {
+      src: "assets/pic14.jpg",
+      caption: "মিষ্টি রোদের মতোই তোমার মুখের হাসি আমার প্রতিটি সকালকে আলোয় ভরিয়ে দেয়।",
+      sub: "You are my brightest sunshine",
+      focus: "center 38%",
+      tilt: "2deg",
+      tapeTilt: "-2deg",
+      small: false,
+    },
+    {
+      src: "assets/pic15.jpg",
+      caption: "চলতি পথে তোমার পাশে বসে একসাথে হাসা — এভাবেই ২০২৭ আর বাকি জীবনটা কাটাতে চাই।",
+      sub: "Laughing our way into 2027",
+      focus: "center 42%",
+      tilt: "-1.6deg",
+      tapeTilt: "2.4deg",
       small: false,
     },
   ];
@@ -176,6 +221,22 @@
   const loveExplosion = document.getElementById("love-explosion");
   const loveBackBtn = document.getElementById("love-back-btn");
 
+  const fallingStarsLayer = document.getElementById("falling-stars-layer");
+  const starScorePill = document.getElementById("star-score-pill");
+  const starScoreCount = document.getElementById("star-score-count");
+
+  const chatLockView = document.getElementById("chat-lock-view");
+  const chatLockForm = document.getElementById("chat-lock-form");
+  const chatPasswordInput = document.getElementById("chat-password-input");
+  const chatLockError = document.getElementById("chat-lock-error");
+  const chatRoomView = document.getElementById("chat-room-view");
+  const chatMessagesEl = document.getElementById("chat-messages");
+  const chatForm = document.getElementById("chat-form");
+  const chatInput = document.getElementById("chat-input");
+  const chatClearBtn = document.getElementById("chat-clear-btn");
+  const chatRelockBtn = document.getElementById("chat-relock-btn");
+  const chatChips = document.querySelectorAll(".chat-chip");
+
   const audioToggle = document.getElementById("audio-toggle");
   const audioMuteBtn = document.getElementById("audio-mute-btn");
   const muteIcon = document.getElementById("mute-icon");
@@ -202,6 +263,8 @@
       if (isActive) stage.scrollTop = 0;
     });
     replayGiftBtn.classList.toggle("hidden", target !== stageHub);
+    if (target === stageHub) startFallingStars();
+    else stopFallingStars();
   }
 
   // Subtle cute pop SFX for the arrow pop using Web Audio
@@ -737,6 +800,14 @@
     });
   }
 
+  function preloadAdjacentPhotos(idx) {
+    [idx - 1, idx + 1, idx + 2].forEach((i) => {
+      const norm = (i + MEMORIES.length) % MEMORIES.length;
+      const pre = new Image();
+      pre.src = MEMORIES[norm].src;
+    });
+  }
+
   function paintDeckCard(index) {
     currentPhotoIndex = (index + MEMORIES.length) % MEMORIES.length;
     const item = MEMORIES[currentPhotoIndex];
@@ -758,6 +829,8 @@
 
     deckNext.textContent =
       currentPhotoIndex === MEMORIES.length - 1 ? "Replay 1st Memory ↺" : "Next Memory →";
+
+    preloadAdjacentPhotos(currentPhotoIndex);
   }
 
   function goToDeckPhoto(targetIndex, direction = "next") {
@@ -780,8 +853,8 @@
       setTimeout(() => {
         activePolaroid.classList.remove(enterClass);
         deckAnimating = false;
-      }, 420);
-    }, 310);
+      }, 240);
+    }, 165);
   }
 
   activePolaroid.addEventListener("click", (e) => {
@@ -998,6 +1071,281 @@
   // Also reset when reopening promise card
   document.querySelectorAll('[data-open-modal="modal-promise"]').forEach((btn) => {
     btn.addEventListener("click", resetPromiseModal);
+  });
+
+  // ---------------- Interactive Catchable Falling Stars on Stage 3 Hub ----------------
+  const STAR_WISHES = [
+    "I love you! 💖",
+    "Forever Moon 🌙",
+    "Make a wish! ✨",
+    "তুমি আমার শান্তি!",
+    "So lucky to have u!",
+    "হাতটা ছাড়ো না ♥",
+    "Happy 2027, jan! 🎉",
+  ];
+  const STAR_ICONS = ["⭐", "🌟", "✨", "💫"];
+  let starTimer = null;
+  let caughtStars = 0;
+
+  function playStarChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!sfxCtx) sfxCtx = new AudioCtx();
+      if (sfxCtx.state === "suspended") sfxCtx.resume();
+      const now = sfxCtx.currentTime;
+      const notes = [783.99, 1046.5, 1318.5];
+      notes.forEach((freq, i) => {
+        const osc = sfxCtx.createOscillator();
+        const gain = sfxCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.045);
+        gain.gain.setValueAtTime(0.001, now + i * 0.045);
+        gain.gain.exponentialRampToValueAtTime(0.075, now + i * 0.045 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.34);
+        osc.connect(gain);
+        gain.connect(sfxCtx.destination);
+        osc.start(now + i * 0.045);
+        osc.stop(now + i * 0.045 + 0.36);
+      });
+    } catch {
+      // ignore
+    }
+  }
+
+  function spawnFallingStar() {
+    if (!stageHub.classList.contains("stage--active") || !fallingStarsLayer) return;
+    if (fallingStarsLayer.children.length >= 7) return;
+
+    const star = document.createElement("button");
+    star.type = "button";
+    star.className = "catch-star";
+    star.setAttribute("aria-label", "Catch falling star");
+    star.textContent = STAR_ICONS[Math.floor(Math.random() * STAR_ICONS.length)];
+
+    const startX = 6 + Math.random() * 88;
+    const drift = (Math.random() > 0.5 ? -1 : 1) * (40 + Math.random() * 90);
+    const dur = 5.6 + Math.random() * 4.2;
+    const tailAngle = drift < 0 ? 18 : -18;
+
+    star.style.left = `${startX}vw`;
+    star.style.setProperty("--drift-x", `${drift}px`);
+    star.style.setProperty("--fall-dur", `${dur}s`);
+    star.style.setProperty("--tail-angle", `${tailAngle}deg`);
+
+    let caught = false;
+    const catchIt = (e) => {
+      if (caught) return;
+      caught = true;
+      e.stopPropagation();
+
+      const rect = star.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      star.classList.add("is-caught");
+      caughtStars += 1;
+      starScoreCount.textContent = String(caughtStars);
+      starScorePill.classList.remove("is-bump");
+      void starScorePill.offsetWidth;
+      starScorePill.classList.add("is-bump");
+      setTimeout(() => starScorePill.classList.remove("is-bump"), 220);
+
+      playStarChime();
+      burstConfetti(cx, cy, 24, 0.72);
+
+      // Floating cute wish text right where she caught the star
+      const wish = document.createElement("span");
+      wish.className = "star-wish-float bn";
+      wish.textContent = STAR_WISHES[Math.floor(Math.random() * STAR_WISHES.length)];
+      wish.style.left = `${Math.min(window.innerWidth - 80, Math.max(80, cx))}px`;
+      wish.style.top = `${Math.max(40, cy - 10)}px`;
+      document.body.appendChild(wish);
+      setTimeout(() => wish.remove(), 1100);
+
+      setTimeout(() => star.remove(), 360);
+    };
+
+    star.addEventListener("pointerdown", catchIt);
+    star.addEventListener("click", catchIt);
+    star.addEventListener("animationend", () => {
+      if (!caught) star.remove();
+    });
+
+    fallingStarsLayer.appendChild(star);
+  }
+
+  function startFallingStars() {
+    if (prefersReducedMotion || starTimer) return;
+    // Spawn a couple right away so Moon sees stars falling immediately!
+    spawnFallingStar();
+    setTimeout(spawnFallingStar, 520);
+    starTimer = setInterval(spawnFallingStar, 1450);
+  }
+
+  function stopFallingStars() {
+    clearInterval(starTimer);
+    starTimer = null;
+    if (fallingStarsLayer) fallingStarsLayer.innerHTML = "";
+  }
+
+  // ---------------- Modal 4: Cute Password-Gated Chat Room ("ভালোবাসলে কি বলবা?" -> "i love you") ----------------
+  const CHAT_STORAGE_KEY = "moon_2027_love_chat_v1";
+  const CHAT_PASSWORD = "i love you";
+  let chatUnlocked = false;
+
+  const DEFAULT_MESSAGES = [
+    {
+      sender: "him",
+      text: "হেই Moon! এই ছোট্ট চ্যাট রুমটা শুধু আমাদের দুজনের জন্য বানিয়েছি 🌙💖",
+      time: "12:00 AM",
+    },
+    {
+      sender: "him",
+      text: "মনে আছে? পৃথিবী থেকে মহাকাশ যত বড়, আমার ভালোবাসাও তত বড় — তুমি যা লিখতে চাও, এখানে লিখো জান!",
+      time: "12:01 AM",
+    },
+  ];
+
+  const SWEET_REPLIES = [
+    "আমিও তোমায় অনেক অনেক ভালোবাসি, আমার জান! 💖",
+    "তোমার প্রতিটা কথা আমার মনে শান্তি দেয়, Moon 🌙",
+    "সারাজীবন এভাবেই আমার পাশে থাকো, কখনো ছেড়ো না 🥺♥",
+    "তোমার সাথে দেখা করার জন্য মনটা ছটফট করছে!",
+    "উফ! এত কিউট কেন তুমি? আমার কলিজাটা 😘",
+    "২০২৭ হোক শুধু তোমার আর আমার সবচেয়ে সুন্দর বছর ✨",
+  ];
+
+  function getNowTime() {
+    try {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    } catch {
+      return "Now";
+    }
+  }
+
+  function loadMessages() {
+    try {
+      const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return [...DEFAULT_MESSAGES];
+  }
+
+  function saveMessages(list) {
+    try {
+      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(list));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  let chatHistory = loadMessages();
+
+  function renderChatMessages() {
+    chatMessagesEl.innerHTML = "";
+    chatHistory.forEach((msg) => {
+      const bubble = document.createElement("div");
+      bubble.className = `chat-bubble bn chat-bubble--${msg.sender === "moon" ? "moon" : "him"}`;
+      const textNode = document.createTextNode(msg.text);
+      const timeSpan = document.createElement("span");
+      timeSpan.className = "chat-bubble__time";
+      timeSpan.textContent = msg.time || "";
+      bubble.appendChild(textNode);
+      bubble.appendChild(timeSpan);
+      chatMessagesEl.appendChild(bubble);
+    });
+    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+  }
+
+  function showChatLock() {
+    chatUnlocked = false;
+    chatLockView.classList.remove("hidden");
+    chatRoomView.classList.add("hidden");
+    chatLockError.textContent = "";
+    chatPasswordInput.value = "";
+  }
+
+  function showChatRoom() {
+    chatUnlocked = true;
+    chatLockView.classList.add("hidden");
+    chatRoomView.classList.remove("hidden");
+    renderChatMessages();
+    setTimeout(() => chatInput.focus(), 140);
+  }
+
+  function sendChatMessage(rawText) {
+    const text = rawText.trim();
+    if (!text) return;
+
+    chatHistory.push({ sender: "moon", text, time: getNowTime() });
+    saveMessages(chatHistory);
+    renderChatMessages();
+    chatInput.value = "";
+
+    const r = chatRoomView.getBoundingClientRect();
+    burstConfetti(r.left + r.width / 2, r.bottom - 70, 14, 0.55);
+
+    setTimeout(() => {
+      const reply = SWEET_REPLIES[Math.floor(Math.random() * SWEET_REPLIES.length)];
+      chatHistory.push({ sender: "him", text: reply, time: getNowTime() });
+      saveMessages(chatHistory);
+      renderChatMessages();
+      playStarChime();
+    }, 680);
+  }
+
+  chatLockForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const cleaned = chatPasswordInput.value.trim().toLowerCase().replace(/\s+/g, " ");
+    if (cleaned !== CHAT_PASSWORD) {
+      chatLockError.textContent = "উঁহু! ঠিকমতো লিখো জান, ভালোবাসলে কী বলো? 🥺";
+      chatPasswordInput.classList.remove("shake");
+      void chatPasswordInput.offsetWidth;
+      chatPasswordInput.classList.add("shake");
+      playCuteBoop();
+      return;
+    }
+
+    chatLockError.textContent = "";
+    playPopSound();
+    const r = chatLockForm.getBoundingClientRect();
+    burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 56, 0.85);
+    showChatRoom();
+  });
+
+  chatPasswordInput.addEventListener("input", () => {
+    if (chatLockError.textContent) chatLockError.textContent = "";
+  });
+
+  chatForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    sendChatMessage(chatInput.value);
+  });
+
+  chatChips.forEach((chip) => {
+    chip.addEventListener("click", () => sendChatMessage(chip.dataset.quickMsg));
+  });
+
+  chatClearBtn.addEventListener("click", () => {
+    chatHistory = [...DEFAULT_MESSAGES];
+    saveMessages(chatHistory);
+    renderChatMessages();
+    showToast("Chat reset ♥", 1800);
+  });
+
+  chatRelockBtn.addEventListener("click", showChatLock);
+
+  document.querySelectorAll('[data-open-modal="modal-chat"]').forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (chatUnlocked) showChatRoom();
+      else showChatLock();
+    });
   });
 
   // ---------------- Auto-Start Darkhaast Immediately on Page Load + First Interaction Fallback ----------------
