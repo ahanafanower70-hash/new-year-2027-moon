@@ -1302,24 +1302,100 @@ input:focus-visible {
   50% { transform: translateY(-9px) scale(1.04); }
 }
 
-.target-heart.is-hit {
-  animation: heartPopOut 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) forwards;
+.heart-year-progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 0.85rem;
 }
 
-@keyframes heartPopOut {
-  0% { transform: translate(455px, 112px) scale(1); opacity: 1; }
-  40% { transform: translate(455px, 112px) scale(1.38); opacity: 1; }
-  100% { transform: translate(455px, 112px) scale(0.05); opacity: 0; }
+.year-chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 2.2px solid #5e1735;
+  color: #5e1735;
+  font-family: var(--font-cartoon);
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 3px 0 rgba(94, 23, 53, 0.28);
+  transition: transform 0.24s cubic-bezier(0.22, 1.45, 0.36, 1), background 0.2s ease, color 0.2s ease;
+}
+
+.year-chip--2027 {
+  background: #ffe0ec;
+  border-color: #c91f5d;
+  color: #9e1246;
+}
+
+.year-chip.is-popped {
+  background: linear-gradient(135deg, #ffe28a 0%, #f5b33d 100%);
+  color: var(--ink);
+  border-color: var(--ink);
+  transform: scale(1.08);
+  text-decoration: line-through;
+}
+
+.year-heart__body {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.36s cubic-bezier(0.22, 1.45, 0.36, 1), opacity 0.36s ease;
+}
+
+.year-heart.is-hit .year-heart__body {
+  animation: yearHeartPopOut 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) forwards;
+}
+
+@keyframes yearHeartPopOut {
+  0% { transform: scale(1); opacity: 1; }
+  38% { transform: scale(1.42); opacity: 1; }
+  100% { transform: scale(0.05); opacity: 0; }
+}
+
+.archery-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.hearts-left-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #fff2f6;
+  border: 2.2px solid #5e1735;
+  color: #5e1735;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+#pop-burst {
+  transform-origin: 0px 0px;
+}
+
+#pop-burst.is-bursting #pop-ring,
+#pop-burst.is-bursting #pop-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: popBurstLocal 0.56s ease-out forwards;
 }
 
 #pop-burst.is-bursting {
-  animation: popBurstAnim 0.65s ease-out forwards;
+  animation: popBurstFade 0.56s ease-out forwards;
 }
 
-@keyframes popBurstAnim {
-  0% { opacity: 1; transform: translate(455px, 112px) scale(0.45); }
-  65% { opacity: 1; transform: translate(455px, 112px) scale(1.35); }
-  100% { opacity: 0; transform: translate(455px, 112px) scale(1.65); }
+@keyframes popBurstLocal {
+  0% { transform: scale(0.45); }
+  70% { transform: scale(1.3); }
+  100% { transform: scale(1.6); }
+}
+
+@keyframes popBurstFade {
+  0% { opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { opacity: 0; }
 }
 
 .wish-reveal {

@@ -718,151 +718,292 @@
     else if (e.key === "Enter") submitPin();
   });
 
-  // ---------------- Stage 2: Interactive Cupid Bow & Arrow Heart Pop ----------------
-  const BOW_ORIGIN = { x: 135, y: 240 };
-  const HEART_CENTER = { x: 455, y: 112 };
-  const BASE_ANGLE_DEG = (Math.atan2(HEART_CENTER.y - BOW_ORIGIN.y, HEART_CENTER.x - BOW_ORIGIN.x) * 180) / Math.PI;
-  const BASE_DIST = Math.hypot(HEART_CENTER.x - BOW_ORIGIN.x, HEART_CENTER.y - BOW_ORIGIN.y);
+  // ---------------- Stage 2: Manual-Aim Cupid Bow & Arrow (4 Hearts: 2024 → 2025 → 2026 → 2027) ----------------
+  const BOW_ORIGIN = { x: 115, y: 220 };
+  const YEAR_HEARTS = [
+    { year: "2024", x: 370, y: 68, r: 46 },
+    { year: "2025", x: 520, y: 100, r: 46 },
+    { year: "2026", x: 395, y: 198, r: 46 },
+    { year: "2027", x: 515, y: 266, r: 52 },
+  ];
+  const bowGroup = document.getElementById("bow-group");
+  const heartsLeftPill = document.getElementById("hearts-left-pill");
+  const yearHeartEls = {};
+  const yearChipEls = {};
+  YEAR_HEARTS.forEach((h) => {
+    yearHeartEls[h.year] = document.querySelector(`.year-heart[data-year="${h.year}"]`);
+    yearChipEls[h.year] = document.querySelector(`.year-chip[data-year-chip="${h.year}"]`);
+  });
 
+  let poppedYears = new Set();
+  let aimAngleDeg = -18;
   let isPulling = false;
   let pullStartX = 0;
   let pullStartY = 0;
   let pullAmount = 0;
   let arrowShot = false;
-  let heartHitDone = false;
+  let arrowHitDone = false;
   let arrowAnimId = null;
   let arrowFallbackTimer = null;
 
-  function setBowDraw(amount) {
-    pullAmount = Math.max(0, Math.min(58, amount));
+  function toSvgPoint(clientX, clientY) {
+    const rect = archerySvg.getBoundingClientRect();
+    const scaleX = rect.width ? 600 / rect.width : 1;
+    const scaleY = rect.height ? 340 / rect.height : 1;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY,
+    };
+  }
+
+  function updateHeartsLeftUI() {
+    const left = YEAR_HEARTS.length - poppedYears.size;
+    if (heartsLeftPill) {
+      if (left > 0) {
+        const remaining = YEAR_HEARTS.filter((h) => !poppedYears.has(h.year)).map((h) => h.year);
+        heartsLeftPill.textContent = `বাকি: ${left}টি হার্ট (${remaining.join(", ")})`;
+      } else {
+        heartsLeftPill.textContent = "সবগুলো হার্ট ফেটেছে! 🎉";
+      }
+    }
+    YEAR_HEARTS.forEach((h) => {
+      const popped = poppedYears.has(h.year);
+      if (yearHeartEls[h.year]) yearHeartEls[h.year].classList.toggle("is-hit", popped);
+      if (yearChipEls[h.year]) {
+        yearChipEls[h.year].classList.toggle("is-popped", popped);
+        yearChipEls[h.year].textContent = popped ? `${h.year} ✅` : `${h.year} ♥`;
+      }
+    });
+  }
+
+  function setBowPose(angleDeg, drawAmount) {
+    aimAngleDeg = Math.max(-68, Math.min(34, angleDeg));
+    pullAmount = Math.max(0, Math.min(58, drawAmount));
+
+    if (bowGroup) {
+      bowGroup.setAttribute("transform", `translate(${BOW_ORIGIN.x}, ${BOW_ORIGIN.y}) rotate(${aimAngleDeg.toFixed(1)})`);
+    }
+
     const stringMidX = -8 - pullAmount * 0.92;
     bowString.setAttribute("points", `-8,-68 ${stringMidX},0 -8,68`);
 
-    const rad = (BASE_ANGLE_DEG * Math.PI) / 180;
-    const ax = BOW_ORIGIN.x - Math.cos(rad) * pullAmount;
-    const ay = BOW_ORIGIN.y - Math.sin(rad) * pullAmount;
-    arrowSprite.setAttribute("transform", `translate(${ax}, ${ay}) rotate(${BASE_ANGLE_DEG})`);
+    const rad = (aimAngleDeg * Math.PI) / 180;
+    if (!arrowShot) {
+      const ax = BOW_ORIGIN.x - Math.cos(rad) * pullAmount;
+      const ay = BOW_ORIGIN.y - Math.sin(rad) * pullAmount;
+      arrowSprite.setAttribute("transform", `translate(${ax.toFixed(1)}, ${ay.toFixed(1)}) rotate(${aimAngleDeg.toFixed(1)})`);
+    }
 
-    aimGuide.setAttribute("opacity", pullAmount > 4 ? String(Math.min(0.85, pullAmount / 48)) : "0");
+    // Live aim guide ray along manual angle
+    const guideLen = 470;
+    aimGuide.setAttribute("x1", String(BOW_ORIGIN.x));
+    aimGuide.setAttribute("y1", String(BOW_ORIGIN.y));
+    aimGuide.setAttribute("x2", (BOW_ORIGIN.x + Math.cos(rad) * guideLen).toFixed(1));
+    aimGuide.setAttribute("y2", (BOW_ORIGIN.y + Math.sin(rad) * guideLen).toFixed(1));
+    aimGuide.setAttribute("opacity", arrowShot ? "0" : pullAmount > 2 ? "0.78" : "0.45");
   }
 
-  function resetArcheryGame() {
+  function setBowDraw(amount) {
+    setBowPose(aimAngleDeg, amount);
+  }
+
+  function reloadArrow() {
     cancelAnimationFrame(arrowAnimId);
     clearTimeout(arrowFallbackTimer);
     arrowFallbackTimer = null;
-    isPulling = false;
     arrowShot = false;
-    heartHitDone = false;
-    targetHeart.classList.remove("is-hit");
+    arrowHitDone = false;
+    isPulling = false;
+    arrowSprite.setAttribute("opacity", "1");
+    shootBtn.disabled = false;
+    setBowPose(aimAngleDeg, 0);
+  }
+
+  function resetArcheryGame() {
+    poppedYears.clear();
+    aimAngleDeg = -18;
     popBurst.classList.remove("is-bursting");
     archeryArena.classList.remove("hidden");
     archeryControls.classList.remove("hidden");
     wishReveal.classList.add("hidden");
-    arrowTitle.textContent = "Shoot the Heart! 💘";
-    arrowSprite.setAttribute("opacity", "1");
-    setBowDraw(0);
-    shootBtn.disabled = false;
+    arrowTitle.textContent = "নিজে নিশানা করে ৪টি হার্ট ফাটাও! 💘";
+    updateHeartsLeftUI();
+    reloadArrow();
   }
 
-  function fireArrow(startPull = 38) {
-    if (arrowShot) return;
+  function aimAtSvgPoint(pt) {
+    // Allow aiming directly at any spot in the arena (right of the bow)
+    const dx = pt.x - BOW_ORIGIN.x;
+    const dy = pt.y - BOW_ORIGIN.y;
+    if (dx > 18) {
+      const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+      setBowPose(ang, Math.max(pullAmount, 22));
+    }
+  }
+
+  function fireArrow(startPull = 40) {
+    if (arrowShot || poppedYears.size >= YEAR_HEARTS.length) return;
     arrowShot = true;
-    heartHitDone = false;
+    arrowHitDone = false;
     isPulling = false;
     shootBtn.disabled = true;
     aimGuide.setAttribute("opacity", "0");
 
-    // Snap string back cleanly
     bowString.setAttribute("points", "-8,-68 4,0 -8,68");
     setTimeout(() => {
       bowString.setAttribute("points", "-8,-68 -8,0 -8,68");
     }, 90);
 
-    const rad = (BASE_ANGLE_DEG * Math.PI) / 180;
+    const shotAngle = aimAngleDeg;
+    const rad = (shotAngle * Math.PI) / 180;
     const startDist = -startPull;
-    const endDist = BASE_DIST - 26;
-    const duration = 360;
+    const maxDist = 590;
+    const duration = 520;
     const startTime = performance.now();
 
+    function checkHitAt(tipX, tipY) {
+      let best = null;
+      let bestD = Infinity;
+      for (const h of YEAR_HEARTS) {
+        if (poppedYears.has(h.year)) continue;
+        const d = Math.hypot(tipX - h.x, tipY - h.y);
+        if (d <= h.r && d < bestD) {
+          best = h;
+          bestD = d;
+        }
+      }
+      return best;
+    }
+
+    function finishShot(hitHeart) {
+      if (arrowHitDone) return;
+      arrowHitDone = true;
+      cancelAnimationFrame(arrowAnimId);
+      clearTimeout(arrowFallbackTimer);
+      arrowFallbackTimer = null;
+      arrowSprite.setAttribute("opacity", "0");
+      if (hitHeart) {
+        onHeartHit(hitHeart);
+      } else {
+        playCuteBoop();
+        showToast("একটু উপরে বা নিচে ঘুরিয়ে নিশানা করো, জান! 🎯", 1700);
+        setTimeout(() => {
+          if (poppedYears.size < YEAR_HEARTS.length) reloadArrow();
+        }, 280);
+      }
+    }
+
+    // Pre-compute analytical ray hit so even throttled mobile browsers resolve the exact aimed hit!
+    let rayHit = null;
+    for (let dist = startDist; dist <= maxDist; dist += 4) {
+      const tipX = BOW_ORIGIN.x + Math.cos(rad) * (dist + 64);
+      const tipY = BOW_ORIGIN.y + Math.sin(rad) * (dist + 64);
+      const h = checkHitAt(tipX, tipY);
+      if (h) {
+        rayHit = { heart: h, hitDist: dist };
+        break;
+      }
+    }
+    const flightEndDist = rayHit ? rayHit.hitDist : maxDist;
+
     function step(now) {
-      if (heartHitDone) return;
+      if (arrowHitDone) return;
       const t = Math.max(0, Math.min(1, (now - startTime) / duration));
-      // Fast confident arrow easing
-      const eased = 1 - Math.pow(1 - t, 2.2);
-      const dist = startDist + (endDist - startDist) * eased;
+      const dist = startDist + (flightEndDist - startDist) * t;
       const x = BOW_ORIGIN.x + Math.cos(rad) * dist;
       const y = BOW_ORIGIN.y + Math.sin(rad) * dist;
-      arrowSprite.setAttribute("transform", `translate(${x}, ${y}) rotate(${BASE_ANGLE_DEG})`);
+      arrowSprite.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${shotAngle.toFixed(1)})`);
 
       if (t < 1) {
         arrowAnimId = requestAnimationFrame(step);
       } else {
-        onHeartHit();
+        finishShot(rayHit ? rayHit.heart : null);
       }
     }
 
     arrowAnimId = requestAnimationFrame(step);
-    // Safety fallback so low-power/throttled mobile browsers never get stuck before revealing the wish
-    clearTimeout(arrowFallbackTimer);
     arrowFallbackTimer = setTimeout(() => {
-      if (!heartHitDone) onHeartHit();
-    }, duration + 160);
+      if (!arrowHitDone) finishShot(rayHit ? rayHit.heart : null);
+    }, duration + 180);
   }
 
-  function onHeartHit() {
-    if (heartHitDone) return;
-    heartHitDone = true;
-    cancelAnimationFrame(arrowAnimId);
-    clearTimeout(arrowFallbackTimer);
-    arrowFallbackTimer = null;
+  function onHeartHit(heartObj) {
+    if (!heartObj || poppedYears.has(heartObj.year)) {
+      reloadArrow();
+      return;
+    }
+    poppedYears.add(heartObj.year);
     playPopSound();
-    targetHeart.classList.add("is-hit");
-    popBurst.classList.add("is-bursting");
-    arrowSprite.setAttribute("opacity", "0");
+    updateHeartsLeftUI();
 
-    // Fire big celebratory heart & confetti burst from exact screen coordinates of heart!
+    // Move pop burst right onto the popped heart!
+    popBurst.setAttribute("transform", `translate(${heartObj.x}, ${heartObj.y})`);
+    popBurst.classList.remove("is-bursting");
+    void popBurst.getBoundingClientRect();
+    popBurst.classList.add("is-bursting");
+
     const svgRect = archerySvg.getBoundingClientRect();
     const scaleX = svgRect.width / 600;
     const scaleY = svgRect.height / 340;
-    const hitX = svgRect.left + HEART_CENTER.x * scaleX;
-    const hitY = svgRect.top + HEART_CENTER.y * scaleY;
+    const hitX = svgRect.left + heartObj.x * scaleX;
+    const hitY = svgRect.top + heartObj.y * scaleY;
 
-    burstConfetti(hitX, hitY, 130, 1.15);
-    setTimeout(() => {
-      burstConfetti(svgRect.left + svgRect.width * 0.5, svgRect.top + svgRect.height * 0.45, 70, 0.9);
-    }, 240);
+    const allDone = poppedYears.size >= YEAR_HEARTS.length;
+    burstConfetti(hitX, hitY, allDone ? 140 : 65, allDone ? 1.15 : 0.88);
+    showToast(allDone ? "সবগুলো হার্ট ফাটিয়েছো, জান! 🎉💖" : `${heartObj.year} হার্ট ফেটেছে! 💥 বাকি ${YEAR_HEARTS.length - poppedYears.size}টি`, 1800);
 
-    setTimeout(() => {
-      arrowTitle.textContent = "Happy New Year 2027! 🎉";
-      archeryArena.classList.add("hidden");
-      archeryControls.classList.add("hidden");
-      wishReveal.classList.remove("hidden");
-      stageGift.scrollTop = 0;
-    }, 460);
+    if (allDone) {
+      setTimeout(() => {
+        burstConfetti(svgRect.left + svgRect.width * 0.5, svgRect.top + svgRect.height * 0.45, 75, 0.95);
+        arrowTitle.textContent = "Happy New Year 2027! 🎉";
+        archeryArena.classList.add("hidden");
+        archeryControls.classList.add("hidden");
+        wishReveal.classList.remove("hidden");
+        stageGift.scrollTop = 0;
+      }, 520);
+    } else {
+      setTimeout(reloadArrow, 280);
+    }
   }
 
-  // Rock-solid Touch + Mouse handlers for Bow & Arrow (no fragile setPointerCapture!)
+  // Rock-solid Manual Aim Touch + Mouse handlers (no setPointerCapture!)
   function beginBowPull(clientX, clientY) {
-    if (arrowShot) return;
+    if (arrowShot || poppedYears.size >= YEAR_HEARTS.length) return;
     isPulling = true;
-    pullStartX = clientX;
-    pullStartY = clientY;
-    setBowDraw(14);
+    const pt = toSvgPoint(clientX, clientY);
+    pullStartX = pt.x;
+    pullStartY = pt.y;
+    // If she taps right side near hearts, aim straight toward her tap; if left side, slingshot drag!
+    if (pt.x > 210) {
+      aimAtSvgPoint(pt);
+    } else {
+      setBowPose(aimAngleDeg, 18);
+    }
   }
 
   function moveBowPull(clientX, clientY) {
     if (!isPulling || arrowShot) return;
-    const dx = pullStartX - clientX;
-    const dy = clientY - pullStartY;
-    const dist = Math.max(0, dx * 0.72 + dy * 0.58 + 14);
-    setBowDraw(dist);
+    const pt = toSvgPoint(clientX, clientY);
+    if (pullStartX <= 210) {
+      // Slingshot pullback: pull back left/down/up -> aim opposite!
+      const dx = pullStartX - pt.x;
+      const dy = pullStartY - pt.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 8) {
+        const ang = (Math.atan2(dy, Math.max(12, dx)) * 180) / Math.PI;
+        setBowPose(ang, Math.min(58, dist * 0.8 + 14));
+      }
+    } else {
+      // Direct hand aiming toward finger/cursor!
+      aimAtSvgPoint(pt);
+      setBowPose(aimAngleDeg, 38);
+    }
   }
 
   function releasePull() {
     if (!isPulling || arrowShot) return;
     isPulling = false;
-    if (pullAmount >= 18) fireArrow(pullAmount);
-    else fireArrow(32);
+    fireArrow(Math.max(24, pullAmount));
   }
 
   archeryArena.addEventListener(
@@ -894,12 +1035,20 @@
   );
   archeryArena.addEventListener("touchcancel", () => {
     isPulling = false;
-    setBowDraw(0);
+    setBowPose(aimAngleDeg, 0);
   });
 
   archeryArena.addEventListener("mousedown", (e) => {
     if (e.button !== 0 || arrowShot) return;
     beginBowPull(e.clientX, e.clientY);
+  });
+  archeryArena.addEventListener("mousemove", (e) => {
+    if (isPulling || arrowShot || !stageGift.classList.contains("stage--active")) return;
+    const pt = toSvgPoint(e.clientX, e.clientY);
+    if (pt.x > BOW_ORIGIN.x + 25) {
+      const ang = (Math.atan2(pt.y - BOW_ORIGIN.y, pt.x - BOW_ORIGIN.x) * 180) / Math.PI;
+      setBowPose(ang, 14);
+    }
   });
   window.addEventListener("mousemove", (e) => {
     if (isPulling) moveBowPull(e.clientX, e.clientY);
@@ -909,9 +1058,9 @@
   });
 
   shootBtn.addEventListener("click", () => {
-    if (arrowShot) return;
-    setBowDraw(48);
-    setTimeout(() => fireArrow(48), 180);
+    if (arrowShot || poppedYears.size >= YEAR_HEARTS.length) return;
+    // Fires strictly along the user's current manual aim angle (NO auto-aim!)
+    fireArrow(42);
   });
 
   enterHubBtn.addEventListener("click", () => {
