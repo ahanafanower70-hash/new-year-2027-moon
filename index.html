@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Happy New Year 2027, Moon</title>
+  <meta name="description" content="A midnight romantic New Year 2027 gift for Moon." />
+
+  <!-- Google Fonts: Playfair Display (English), Hind Siliguri & Noto Serif Bengali (Bangla) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background Ambient Layers -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--bottom" aria-hidden="true"></div>
+
+  <!-- Optional Audio Element (place assets/song.mp3 to use your custom song) -->
+  <audio id="bg-audio" loop preload="metadata">
+    <source src="assets/song.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Floating Music Player (Darkhaast - Official T-Series YouTube Embed + optional local assets/song.mp3) -->
+  <div id="music-widget" class="music-widget" aria-label="Background song player">
+    <div id="music-panel" class="music-panel glass-card" aria-hidden="true">
+      <div class="music-panel__header">
+        <div>
+          <p class="music-panel__title">Darkhaast</p>
+          <p class="music-panel__subtitle">Tu Meri Baahon Mein • Arijit Singh</p>
+        </div>
+        <button id="music-panel-close" class="music-panel__close" type="button" aria-label="Minimize music panel">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="music-panel__frame-wrap">
+        <div id="yt-player"></div>
+      </div>
+      <div class="music-panel__footer">
+        <span id="music-status" class="music-panel__status">Click play to listen ♥</span>
+        <a
+          class="music-panel__ext"
+          href="https://www.youtube.com/watch?v=LMnJp_dSdnw"
+          target="_blank"
+          rel="noopener noreferrer"
+        >YouTube ↗</a>
+      </div>
+    </div>
+
+    <button
+      id="audio-toggle"
+      class="audio-btn"
+      type="button"
+      aria-label="Play or pause Darkhaast"
+      aria-pressed="false"
+      title="Darkhaast — Tu Meri Baahon Mein"
+    >
+      <span class="audio-btn__icon" aria-hidden="true">
+        <svg class="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+          <line x1="2" y1="2" x2="22" y2="22" stroke="currentColor" stroke-width="1.8"></line>
+        </svg>
+        <span class="equalizer">
+          <span></span><span></span><span></span>
+        </span>
+      </span>
+      <span class="audio-btn__label">Darkhaast</span>
+    </button>
+  </div>
+  <div id="audio-toast" class="audio-toast" role="status" aria-live="polite"></div>
+
+  <!-- Subtle top action shown on Stage 3 -->
+  <button id="replay-gift-btn" class="replay-btn hidden" type="button" title="Replay Gift Box">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="8" width="18" height="4" rx="1"></rect>
+      <path d="M12 8v13"></path>
+      <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path>
+      <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"></path>
+    </svg>
+    <span>Gift Box</span>
+  </button>
+
+  <main class="app">
+    <!-- ================= STAGE 1: LOGIN SCREEN ================= -->
+    <section id="stage-login" class="stage stage--active" aria-label="Login screen">
+      <div class="glass-card login-card">
+        <div class="login-card__moon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="moonGrad" x1="12" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f7e2b3" />
+                <stop offset="0.6" stop-color="#e0b56d" />
+                <stop offset="1" stop-color="#d49388" />
+              </linearGradient>
+            </defs>
+            <path d="M40.5 11.2A21.5 21.5 0 1 0 52.8 43.3 17 17 0 0 1 40.5 11.2Z" fill="url(#moonGrad)" opacity="0.92" />
+            <circle cx="48" cy="18" r="1.8" fill="#f7e2b3" />
+            <circle cx="54" cy="27" r="1.2" fill="#e8b4aa" />
+          </svg>
+        </div>
+
+        <!-- Cute Penguin Icon -->
+        <div class="login-penguin" aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="penguin-svg">
+            <ellipse cx="60" cy="108" rx="30" ry="6" fill="rgba(0,0,0,0.45)" />
+            <!-- Feet -->
+            <ellipse cx="46" cy="101" rx="10" ry="5" fill="#e2a85f" />
+            <ellipse cx="74" cy="101" rx="10" ry="5" fill="#e2a85f" />
+            <!-- Body -->
+            <path d="M60 16 C36 16, 26 42, 26 70 C26 95, 39 102, 60 102 C81 102, 94 95, 94 70 C94 42, 84 16, 60 16 Z" fill="#1e222b" stroke="rgba(226,185,111,0.35)" stroke-width="1.5" />
+            <!-- Belly -->
+            <path d="M60 36 C43 36, 37 56, 37 74 C37 92, 47 97, 60 97 C73 97, 83 92, 83 74 C83 56, 77 36, 60 36 Z" fill="#f2ede4" />
+            <!-- Flippers -->
+            <path class="flipper flipper--left" d="M29 53 C18 62, 16 78, 25 83 C30 86, 32 76, 33 65 Z" fill="#1b1f27" />
+            <path class="flipper flipper--right" d="M91 53 C102 62, 104 78, 95 83 C90 86, 88 76, 87 65 Z" fill="#1b1f27" />
+            <!-- Eyes -->
+            <g class="penguin-eyes">
+              <circle cx="48" cy="48" r="4.6" fill="#111318" />
+              <circle cx="49.5" cy="46.4" r="1.6" fill="#ffffff" />
+              <circle cx="72" cy="48" r="4.6" fill="#111318" />
+              <circle cx="73.5" cy="46.4" r="1.6" fill="#ffffff" />
+            </g>
+            <!-- Cheeks -->
+            <ellipse cx="41" cy="56" rx="5.5" ry="3.2" fill="#e6a199" opacity="0.58" />
+            <ellipse cx="79" cy="56" rx="5.5" ry="3.2" fill="#e6a199" opacity="0.58" />
+            <!-- Beak -->
+            <path d="M54 54 Q60 51 66 54 L60 61 Z" fill="#e8ad63" />
+            <!-- Tiny gold scarf -->
+            <path d="M36 66 Q60 76 84 66 Q83 73 60 80 Q37 73 36 66 Z" fill="#d99b90" />
+            <path d="M68 74 L74 88 L66 90 L62 77 Z" fill="#c98479" />
+            <!-- Heart held softly -->
+            <path class="pulse-heart" d="M60 83 C60 83, 51 77, 51 71.5 C51 68.5, 53.5 66.5, 56 66.5 C57.9 66.5, 59.3 67.6, 60 69 C60.7 67.6, 62.1 66.5, 64 66.5 C66.5 66.5, 69 68.5, 69 71.5 C69 77, 60 83, 60 83 Z" fill="#f0c27d" />
+          </svg>
+        </div>
+
+        <p class="eyebrow">A Midnight Surprise</p>
+        <h1 class="login-card__title">Welcome, <span>Moon</span></h1>
+        <p class="login-card__subtitle">শুধু তোমার জন্য সাজানো নতুন বছর ২০২৭-এর একটি ছোট্ট উপহার</p>
+
+        <form id="login-form" class="login-form" novalidate autocomplete="off">
+          <div class="input-group">
+            <label for="input-name">Your Name</label>
+            <input
+              id="input-name"
+              name="name"
+              type="text"
+              placeholder="Moon"
+              value=""
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="input-password">Secret Password</label>
+            <div class="password-wrap">
+              <input
+                id="input-password"
+                name="password"
+                type="password"
+                inputmode="numeric"
+                placeholder="Enter secret year"
+                autocomplete="off"
+                required
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                class="toggle-pw"
+                aria-label="Show password"
+              >
+                <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-closed hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"></path>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"></path>
+                  <path d="M1 1l22 22"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <p id="login-error" class="login-error" role="alert" aria-live="polite"></p>
+
+          <button type="submit" class="btn-gold login-submit">
+            <span>Unlock My Heart</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        </form>
+
+        <p class="login-hint">password is starting year of our relation</p>
+      </div>
+    </section>
+
+    <!-- ================= STAGE 2: GIFT BOX REVEAL ================= -->
+    <section id="stage-gift" class="stage" aria-label="New Year 2027 Gift Reveal">
+      <div class="gift-stage-inner">
+        <p class="eyebrow eyebrow--gold">For My Dearest Moon</p>
+        <h2 class="gift-heading">Happy New Year <span>2027</span></h2>
+        <p class="gift-subtext">একটি নতুন বছর, একটি নতুন সূচনা — তোমার জন্য আমার ভালোবাসার উপহার</p>
+
+        <div class="gift-scene">
+          <div class="gift-glow" aria-hidden="true"></div>
+
+          <button id="gift-box" class="gift-box" type="button" aria-label="Open your New Year 2027 gift box">
+            <!-- Radiant burst emerging from inside -->
+            <span class="gift-box__light" aria-hidden="true"></span>
+
+            <!-- Gift Lid + Bow -->
+            <span class="gift-box__lid" aria-hidden="true">
+              <span class="gift-bow">
+                <span class="gift-bow__loop gift-bow__loop--left"></span>
+                <span class="gift-bow__loop gift-bow__loop--right"></span>
+                <span class="gift-bow__loop gift-bow__loop--back-left"></span>
+                <span class="gift-bow__loop gift-bow__loop--back-right"></span>
+                <span class="gift-bow__knot"></span>
+              </span>
+              <span class="gift-lid__band-v"></span>
+              <span class="gift-lid__band-h"></span>
+            </span>
+
+            <!-- Gift Base -->
+            <span class="gift-box__body" aria-hidden="true">
+              <span class="gift-body__band-v"></span>
+              <span class="gift-body__band-h"></span>
+              <span class="gift-body__tag">2027</span>
+            </span>
+          </button>
+
+          <div class="gift-shadow" aria-hidden="true"></div>
+        </div>
+
+        <p id="gift-prompt" class="gift-prompt">
+          <span class="sparkle-dot"></span>
+          Tap the gift box to open your surprise
+          <span class="sparkle-dot"></span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= STAGE 3: INTERACTIVE PENGUIN SURPRISE HUB ================= -->
+    <section id="stage-hub" class="stage" aria-label="Surprise hub for Moon">
+      <div class="hub-container">
+        <header class="hub-header">
+          <p class="eyebrow eyebrow--gold">Forever Yours • 2024 — 2027</p>
+          <h2 class="hub-title">Happy New Year, <span>Moon</span></h2>
+          <p class="hub-subtitle">এই রাতের প্রতিটি তারা আর আমার প্রতিটি নিঃশ্বাসে শুধু তুমিই আছো</p>
+        </header>
+
+        <!-- Adorable Penguin Duo -->
+        <div class="penguin-duo" aria-label="Cute penguin couple animation">
+          <div class="duo-halo" aria-hidden="true"></div>
+          <div class="floating-duo-hearts" aria-hidden="true">
+            <span>♥</span><span>✦</span><span>♥</span><span>♥</span>
+          </div>
+
+          <svg viewBox="0 0 280 155" class="duo-svg" role="img" aria-label="Two cute penguins in love">
+            <defs>
+              <linearGradient id="goldScarf" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#f5d89a" />
+                <stop offset="1" stop-color="#cfa154" />
+              </linearGradient>
+              <linearGradient id="roseBow" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#f1c0b7" />
+                <stop offset="1" stop-color="#cf8a7e" />
+              </linearGradient>
+              <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+                <stop stop-color="rgba(0,0,0,0.58)" />
+                <stop offset="1" stop-color="rgba(0,0,0,0)" />
+              </radialGradient>
+            </defs>
+
+            <!-- Soft ground shadow -->
+            <ellipse cx="140" cy="142" rx="95" ry="10" fill="url(#floorShadow)" />
+
+            <!-- Left Penguin (Him - Gold Bowtie/Scarf) -->
+            <g class="duo-penguin duo-penguin--left">
+              <ellipse cx="86" cy="135" rx="11" ry="5.2" fill="#e2a85f" />
+              <ellipse cx="114" cy="135" rx="11" ry="5.2" fill="#e2a85f" />
+              <path d="M100 32 C72 32, 60 62, 60 98 C60 128, 76 136, 100 136 C124 136, 140 128, 140 98 C140 62, 128 32, 100 32 Z" fill="#1e222b" stroke="rgba(226,185,111,0.38)" stroke-width="1.5" />
+              <path d="M100 56 C80 56, 72 79, 72 103 C72 124, 84 130, 100 130 C116 130, 128 124, 128 103 C128 79, 120 56, 100 56 Z" fill="#f3eee6" />
+              <!-- Left outer flipper -->
+              <path class="duo-wave-left" d="M62 74 C49 85, 48 104, 58 109 C64 112, 66 99, 67 88 Z" fill="#1a1e26" />
+              <!-- Inner hugging flipper -->
+              <path d="M135 80 C147 86, 152 98, 145 104 C139 109, 134 99, 132 90 Z" fill="#1a1e26" />
+              <!-- Eyes (happy gentle blink) -->
+              <g class="penguin-eyes">
+                <circle cx="88" cy="70" r="4.8" fill="#111318" />
+                <circle cx="89.6" cy="68.3" r="1.7" fill="#fff" />
+                <circle cx="112" cy="70" r="4.8" fill="#111318" />
+                <circle cx="113.6" cy="68.3" r="1.7" fill="#fff" />
+              </g>
+              <ellipse cx="79" cy="79" rx="6" ry="3.4" fill="#e6a199" opacity="0.55" />
+              <ellipse cx="121" cy="79" rx="6" ry="3.4" fill="#e6a199" opacity="0.55" />
+              <!-- Beak -->
+              <path d="M94 76 Q100 72 106 76 L100 84 Z" fill="#e8ad63" />
+              <!-- Gold Scarf -->
+              <path d="M72 90 Q100 101 128 90 Q126 98 100 105 Q74 98 72 90 Z" fill="url(#goldScarf)" />
+              <path d="M84 99 L79 116 L88 118 L92 101 Z" fill="#d8a95d" />
+            </g>
+
+            <!-- Right Penguin (Moon - Rose-Gold Bow & Blush) -->
+            <g class="duo-penguin duo-penguin--right">
+              <ellipse cx="166" cy="135" rx="10.5" ry="5" fill="#e2a85f" />
+              <ellipse cx="194" cy="135" rx="10.5" ry="5" fill="#e2a85f" />
+              <path d="M180 39 C155 39, 143 66, 143 100 C143 128, 158 136, 180 136 C202 136, 217 128, 217 100 C217 66, 205 39, 180 39 Z" fill="#232630" stroke="rgba(232,180,170,0.45)" stroke-width="1.5" />
+              <path d="M180 61 C162 61, 155 82, 155 104 C155 124, 166 130, 180 130 C194 130, 205 124, 205 104 C205 82, 198 61, 180 61 Z" fill="#f7f2eb" />
+              <!-- Inner cozy flipper -->
+              <path d="M145 84 C135 90, 132 102, 139 107 C145 110, 148 100, 149 92 Z" fill="#1e222b" />
+              <!-- Right outer flipper -->
+              <path class="duo-wave-right" d="M214 78 C227 88, 228 106, 218 111 C212 114, 210 102, 209 91 Z" fill="#1e222b" />
+              <!-- Cute head bow -->
+              <g transform="translate(194, 46) rotate(22)">
+                <path d="M0 0 C-8 -7, -14 0, -10 6 C-7 9, -2 4, 0 0 Z" fill="url(#roseBow)" />
+                <path d="M0 0 C8 -7, 14 0, 10 6 C7 9, 2 4, 0 0 Z" fill="url(#roseBow)" />
+                <circle cx="0" cy="1" r="3" fill="#f6d8d2" />
+              </g>
+              <!-- Eyes -->
+              <g class="penguin-eyes penguin-eyes--delay">
+                <circle cx="169" cy="74" r="4.6" fill="#111318" />
+                <circle cx="170.5" cy="72.4" r="1.6" fill="#fff" />
+                <circle cx="191" cy="74" r="4.6" fill="#111318" />
+                <circle cx="192.5" cy="72.4" r="1.6" fill="#fff" />
+              </g>
+              <ellipse cx="161" cy="83" rx="5.8" ry="3.4" fill="#ea9fa0" opacity="0.62" />
+              <ellipse cx="199" cy="83" rx="5.8" ry="3.4" fill="#ea9fa0" opacity="0.62" />
+              <!-- Beak -->
+              <path d="M174.5 79.5 Q180 76 185.5 79.5 L180 86.5 Z" fill="#e8ad63" />
+              <!-- Rose-gold collar ribbon -->
+              <path d="M155 95 Q180 104 205 95 Q203 102 180 108 Q157 102 155 95 Z" fill="url(#roseBow)" />
+            </g>
+
+            <!-- Center glowing heart between them -->
+            <path class="duo-center-heart" d="M140 50 C140 50, 129 42, 129 35 C129 30.8, 132.4 28, 136 28 C138.2 28, 139.4 29.4, 140 31 C140.6 29.4, 141.8 28, 144 28 C147.6 28, 151 30.8, 151 35 C151 42, 140 50, 140 50 Z" fill="#f3c681" />
+          </svg>
+        </div>
+
+        <!-- Three Surprise Cards -->
+        <div class="hub-grid">
+          <button class="surprise-card glass-card" type="button" data-open-modal="modal-letter">
+            <span class="surprise-card__badge">01</span>
+            <span class="surprise-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
+                <path d="m22 6-10 7L2 6"></path>
+                <path d="M12 13v.01"></path>
+              </svg>
+            </span>
+            <h3 class="surprise-card__title bn">তোমার জন্য চিঠি</h3>
+            <p class="surprise-card__desc bn">হৃদয়ের সব কথা যা শুধু তোমাকেই বলতে চাই</p>
+            <span class="surprise-card__cta">Open Letter →</span>
+          </button>
+
+          <button class="surprise-card glass-card" type="button" data-open-modal="modal-gallery">
+            <span class="surprise-card__badge">02</span>
+            <span class="surprise-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2.5"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="m21 15-5-5L5 21"></path>
+              </svg>
+            </span>
+            <h3 class="surprise-card__title bn">আমাদের ১০টি স্মৃতি</h3>
+            <p class="surprise-card__desc bn">একসাথে কাটানো সবচেয়ে সুন্দর দশটি মুহূর্ত</p>
+            <span class="surprise-card__cta">View Gallery →</span>
+          </button>
+
+          <button class="surprise-card glass-card" type="button" data-open-modal="modal-promise">
+            <span class="surprise-card__badge">03</span>
+            <span class="surprise-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+              </svg>
+            </span>
+            <h3 class="surprise-card__title bn">নতুন বছরের প্রতিশ্রুতি</h3>
+            <p class="surprise-card__desc bn">২০২৭ আর বাকি সারা জীবনের জন্য আমার কথা</p>
+            <span class="surprise-card__cta">Read Promise →</span>
+          </button>
+        </div>
+
+        <footer class="hub-footer">
+          <p>Made with endless love for <span>Moon</span> — Happy New Year 2027</p>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= STAGE 4 MODAL 1: BANGLA LOVE LETTER PAPER ================= -->
+  <div id="modal-letter" class="modal" role="dialog" aria-modal="true" aria-labelledby="letter-title" aria-hidden="true">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--letter">
+      <button class="modal__close modal__close--paper" type="button" data-close-modal aria-label="Close letter">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+
+      <article class="letter-paper">
+        <!-- Subtle paper fold lines -->
+        <div class="letter-paper__fold letter-paper__fold--top" aria-hidden="true"></div>
+        <div class="letter-paper__fold letter-paper__fold--bottom" aria-hidden="true"></div>
+
+        <div class="letter-paper__inner">
+          <header class="letter-header">
+            <div class="letter-seal" aria-hidden="true">
+              <span>♥</span>
+            </div>
+            <p class="letter-date">New Year 2027 • For Moon</p>
+            <h2 id="letter-title" class="letter-title">আমার জান, আমার প্রিয়তমা</h2>
+            <div class="letter-ornament" aria-hidden="true">
+              <span></span><i>✦</i><span></span>
+            </div>
+          </header>
+
+          <div class="letter-body">
+            <p>দেখতে দেখতে একটা বছর চলে গেল, আর আমি একটা মেয়ের সাথেই রয়ে গেলাম। দেখো, নতুন বছর তোমার হাতটা ধরে শুরু করতে চাই। আমারে কথা দিয়েছো সব পরিস্থিতিতেই আমার সাথে থাকবা, এবং আশা করি সারা জীবন আমার সাথে এভাবেই থেকে যাবা।</p>
+
+            <p>আমাদের মধ্যে অনেক ঝগড়া হয়, অনেক রাগারাগি হয়, কিন্তু আমি অনেক ভালোবাসি তোমাকে। এই সূর্য আর চাঁদ যেমন সত্যি, তোমার প্রতি আমার ভালোবাসাও সত্যি। সত্যি বলতে, যদি আমাকে কখনো কেউ জিজ্ঞেস করে তোমাকে কতটা ভালোবাসি, আমি তাকে বলতাম—পৃথিবী থেকে মহাকাশ যত বড়, আমার তোমার প্রতি ভালোবাসাও তত বড়।</p>
+
+            <blockquote class="letter-poetry">
+              <p>
+                আমি তোমাকে ছাড়া থাকতে পারি না আমার জান, আমার কলিজা—<br />
+                তাই নির্বিকারভাবে ছুটে চলি তোমার তরে,<br />
+                দেখো এসেছে বৈশাখ, এসেছে নতুন বছর,<br />
+                নতুন করে দেখো হে আকাশ, হে গগন...<br />
+                জান, তুমি আমার ভালোবাসা!
+              </p>
+            </blockquote>
+
+            <p>আমি তোমাকে ছাড়া থাকতে পারি না। তুমি রাগলে আমি সহ্য করতে পারি না, ভয় পাই। আমারে কখনো একা রেখো না, আমার সাথে কখনো কথা না বলে থাকবা না—আমি একা একা খুব কষ্ট পাই, খুব ভয় পাই। আমি তোমাকে খুব ভালোবাসি, আর এর জন্যই তোমার জন্য চিন্তা হয়। তুমি কি করবা, কি খাবা, ঠিকভাবে থাকতে পারবা তো! আমি তোমার জান, তাই এত চিন্তা করি, খুব ভয় লাগে। আর তোমার সাথে দেখা করার জন্য আমি মরিয়া হয়ে যাই, বোঝাতে পারবো না—তাই একটু দেখা করতে চাই।</p>
+
+            <p>আমি জানি আমি তোমাকে অনেক বেশি কষ্ট দিয়েছি, সবথেকে বেশি কষ্ট দিয়েছি। তবে কি জানো? আমি খারাপ হলেও তোমাকে খুব বেশি ভালোবাসি। এই নতুন বছরটা শুরু করতে চাই তোমার হাত ধরে, আমারে না রেখে যাবার প্রতিশ্রুতিতে। আমাকে কখনো একা ফেলে যেও না—কখনো না।</p>
+
+            <p>আমি তোমাকে আমার নিজের থেকে বেশি ভালোবাসি, নিজের থেকে বেশি, সবকিছু থেকে বেশি আমার জান। আমার হৃদয়টা তোমার জন্য আর তোমারটা আমার। তোমার চোখ দুটো আমাকে শান্তি দেয়, তোমার স্পর্শ আমাকে শান্ত করে। আর আমি তোমাকে নিঃস্বার্থে, সবকিছুর বিনিময়ে তোমাকে চাই—তোমাকে চাই, অনেক ভালোবাসি জান।</p>
+
+            <blockquote class="letter-poetry letter-poetry--closing">
+              <p>
+                দাও তোমার হাতটা ধরে নতুন বছরে পা রাখি,<br />
+                আর আশা আমার বুকে তোমারে শান্তি দেয়।
+              </p>
+            </blockquote>
+
+            <footer class="letter-signoff">
+              <p>অনেক ভালোবাসি জান,</p>
+              <p class="letter-signature">— তোমার জান</p>
+            </footer>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- ================= STAGE 4 MODAL 2: 10-PHOTO MEMORY GALLERY ================= -->
+  <div id="modal-gallery" class="modal" role="dialog" aria-modal="true" aria-labelledby="gallery-title" aria-hidden="true">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--gallery glass-card">
+      <div class="modal__header">
+        <div>
+          <p class="eyebrow eyebrow--gold">Our Story Since 2024</p>
+          <h2 id="gallery-title" class="modal__title bn">আমাদের ১০টি স্মৃতি</h2>
+        </div>
+        <button class="modal__close" type="button" data-close-modal aria-label="Close gallery">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <p class="gallery-hint">যেকোনো ছবিতে ক্লিক করে বড় করে দেখো</p>
+
+      <!-- Polaroid Grid injected cleanly by script.js -->
+      <div id="polaroid-grid" class="polaroid-grid"></div>
+    </div>
+  </div>
+
+  <!-- ================= LIGHTBOX ZOOM VIEW ================= -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo zoom view" aria-hidden="true">
+    <div class="lightbox__backdrop" data-close-lightbox></div>
+    <button class="lightbox__close" type="button" data-close-lightbox aria-label="Close photo view">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18"></path>
+        <path d="m6 6 12 12"></path>
+      </svg>
+    </button>
+
+    <button id="lightbox-prev" class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous photo">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"></path>
+      </svg>
+    </button>
+
+    <figure class="lightbox__frame">
+      <div class="lightbox__img-wrap">
+        <img id="lightbox-img" src="" alt="" />
+      </div>
+      <figcaption class="lightbox__caption">
+        <span id="lightbox-counter" class="lightbox__counter">1 / 10</span>
+        <p id="lightbox-text" class="bn"></p>
+        <span id="lightbox-sub" class="lightbox__sub"></span>
+      </figcaption>
+    </figure>
+
+    <button id="lightbox-next" class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next photo">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ================= STAGE 4 MODAL 3: NEW YEAR PROMISE POPUP ================= -->
+  <div id="modal-promise" class="modal" role="dialog" aria-modal="true" aria-labelledby="promise-title" aria-hidden="true">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--promise glass-card">
+      <button class="modal__close" type="button" data-close-modal aria-label="Close promise">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+
+      <div class="promise-emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="28" stroke="rgba(226,185,111,0.35)" stroke-width="1.2" stroke-dasharray="3 4" />
+          <path d="M32 45.5l-1.5-1.4C24 38.2 19 33.8 19 28.5 19 24.4 22.2 21.5 26 21.5c2.2 0 4.3 1.1 6 2.9 1.7-1.8 3.8-2.9 6-2.9 3.8 0 7 2.9 7 7 0 5.3-5 9.7-11.5 15.6L32 45.5z" fill="#e8b86d" />
+        </svg>
+      </div>
+
+      <p class="eyebrow eyebrow--gold">A Promise For 2027</p>
+      <h2 id="promise-title" class="promise-title bn">নতুন বছরের প্রতিশ্রুতি</h2>
+
+      <div class="promise-list">
+        <div class="promise-item">
+          <span class="promise-dot">✦</span>
+          <p class="bn">যত ঝড়, যত রাগারাগিই আসুক না কেন — আমি কখনো তোমার হাতটা ছেড়ে যাবো না।</p>
+        </div>
+        <div class="promise-item">
+          <span class="promise-dot">✦</span>
+          <p class="bn">তোমার প্রতিটি মন খারাপের দিনে আমিই হবো তোমার সবচেয়ে কাছের মানুষ, তোমার শান্তির আশ্রয়।</p>
+        </div>
+        <div class="promise-item">
+          <span class="promise-dot">✦</span>
+          <p class="bn">২০২৭ হোক আমাদের আরও বেশি হাসি, আরও বেশি দেখা আর সারা জীবন একসাথে থাকার প্রতিজ্ঞা।</p>
+        </div>
+      </div>
+
+      <p class="promise-quote">"My heart is yours, and yours is mine — forever, Moon."</p>
+
+      <button id="seal-promise-btn" class="btn-gold promise-btn" type="button">
+        <span class="seal-icon" aria-hidden="true">♥</span>
+        <span class="bn">কথা দিলাম, পাশে থাকবো</span>
+      </button>
+      <p id="seal-confirmation" class="seal-confirmation bn" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
