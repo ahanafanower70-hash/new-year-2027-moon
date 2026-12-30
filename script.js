@@ -216,6 +216,10 @@
   const letterFullWrap = document.getElementById("letter-full-wrap");
   const envReplayBtn = document.getElementById("env-replay-btn");
 
+  const promiseSealStage = document.getElementById("promise-seal-stage");
+  const waxScrollCard = document.getElementById("wax-scroll-card");
+  const breakSealBtn = document.getElementById("break-seal-btn");
+  const promiseResealBtn = document.getElementById("promise-reseal-btn");
   const sealPromiseBtn = document.getElementById("seal-promise-btn");
   const promiseMainContent = document.getElementById("promise-main-content");
   const loveExplosion = document.getElementById("love-explosion");
@@ -226,16 +230,21 @@
   const starScoreCount = document.getElementById("star-score-count");
 
   const chatLockView = document.getElementById("chat-lock-view");
-  const chatLockForm = document.getElementById("chat-lock-form");
-  const chatPasswordInput = document.getElementById("chat-password-input");
+  const chatPinDotsEl = document.getElementById("chat-pin-dots");
+  const chatPinDotEls = document.querySelectorAll(".chat-pin-dot");
+  const chatDialKeys = document.querySelectorAll(".chat-dial-key");
   const chatLockError = document.getElementById("chat-lock-error");
   const chatRoomView = document.getElementById("chat-room-view");
+  const msgOnlineDot = document.getElementById("msg-online-dot");
+  const msgConnStatus = document.getElementById("msg-conn-status");
+  const chatSyncBtn = document.getElementById("chat-sync-btn");
   const chatMessagesEl = document.getElementById("chat-messages");
+  const senderMoonBtn = document.getElementById("sender-moon");
+  const senderHimBtn = document.getElementById("sender-him");
   const chatForm = document.getElementById("chat-form");
   const chatInput = document.getElementById("chat-input");
   const chatClearBtn = document.getElementById("chat-clear-btn");
   const chatRelockBtn = document.getElementById("chat-relock-btn");
-  const chatChips = document.querySelectorAll(".chat-chip");
 
   const audioToggle = document.getElementById("audio-toggle");
   const audioMuteBtn = document.getElementById("audio-mute-btn");
@@ -262,8 +271,11 @@
       stage.setAttribute("aria-hidden", String(!isActive));
       if (isActive) stage.scrollTop = 0;
     });
-    replayGiftBtn.classList.toggle("hidden", target !== stageHub);
-    if (target === stageHub) startFallingStars();
+    const onHub = target === stageHub;
+    replayGiftBtn.classList.toggle("hidden", !onHub);
+    if (fallingStarsLayer) fallingStarsLayer.classList.toggle("hidden", !onHub);
+    if (starScorePill) starScorePill.classList.toggle("hidden", !onHub);
+    if (onHub) startFallingStars();
     else stopFallingStars();
   }
 
@@ -1041,11 +1053,42 @@
     btn.addEventListener("click", resetEnvelopeState);
   });
 
-  // ---------------- Modal 3: Full-Modal Animated "I LOVE YOU jan" Reveal ----------------
+  // ---------------- Modal 3: Wax-Sealed ("সিলগালা") Vintage Parchment Promise -> "I LOVE YOU jan" ----------------
+  let promiseSealBroken = false;
+
   function resetPromiseModal() {
-    promiseMainContent.classList.remove("hidden");
+    promiseSealBroken = false;
+    waxScrollCard.classList.remove("is-breaking");
+    promiseSealStage.classList.remove("hidden");
+    promiseMainContent.classList.add("hidden");
     loveExplosion.classList.add("hidden");
   }
+
+  function breakPromiseSeal() {
+    if (promiseSealBroken) return;
+    promiseSealBroken = true;
+    waxScrollCard.classList.add("is-breaking");
+    playPopSound();
+    const r = waxScrollCard.getBoundingClientRect();
+    burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 68, 0.92);
+
+    setTimeout(() => {
+      promiseSealStage.classList.add("hidden");
+      promiseMainContent.classList.remove("hidden");
+      const dialog = document.querySelector(".modal__dialog--promise-scroll");
+      if (dialog) dialog.scrollTop = 0;
+    }, 460);
+  }
+
+  waxScrollCard.addEventListener("click", breakPromiseSeal);
+  waxScrollCard.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      breakPromiseSeal();
+    }
+  });
+  breakSealBtn.addEventListener("click", breakPromiseSeal);
+  promiseResealBtn.addEventListener("click", resetPromiseModal);
 
   sealPromiseBtn.addEventListener("click", () => {
     const rect = sealPromiseBtn.getBoundingClientRect();
@@ -1068,12 +1111,11 @@
     setTimeout(resetPromiseModal, 360);
   });
 
-  // Also reset when reopening promise card
   document.querySelectorAll('[data-open-modal="modal-promise"]').forEach((btn) => {
     btn.addEventListener("click", resetPromiseModal);
   });
 
-  // ---------------- Interactive Catchable Falling Stars on Stage 3 Hub ----------------
+  // ---------------- Interactive Catchable Diagonal Shooting Stars on Stage 3 Hub ----------------
   const STAR_WISHES = [
     "I love you! 💖",
     "Forever Moon 🌙",
@@ -1081,6 +1123,7 @@
     "তুমি আমার শান্তি!",
     "So lucky to have u!",
     "হাতটা ছাড়ো না ♥",
+    "নিজের সংসার ইনশাআল্লাহ!",
     "Happy 2027, jan! 🎉",
   ];
   const STAR_ICONS = ["⭐", "🌟", "✨", "💫"];
@@ -1113,25 +1156,40 @@
     }
   }
 
-  function spawnFallingStar() {
+  function spawnShootingStar() {
     if (!stageHub.classList.contains("stage--active") || !fallingStarsLayer) return;
-    if (fallingStarsLayer.children.length >= 7) return;
+    if (fallingStarsLayer.children.length >= 6) return;
 
     const star = document.createElement("button");
     star.type = "button";
     star.className = "catch-star";
-    star.setAttribute("aria-label", "Catch falling star");
-    star.textContent = STAR_ICONS[Math.floor(Math.random() * STAR_ICONS.length)];
+    star.setAttribute("aria-label", "Catch shooting star");
 
-    const startX = 6 + Math.random() * 88;
-    const drift = (Math.random() > 0.5 ? -1 : 1) * (40 + Math.random() * 90);
-    const dur = 5.6 + Math.random() * 4.2;
-    const tailAngle = drift < 0 ? 18 : -18;
+    const head = document.createElement("span");
+    head.className = "catch-star__head";
+    head.textContent = STAR_ICONS[Math.floor(Math.random() * STAR_ICONS.length)];
+    const tail = document.createElement("span");
+    tail.className = "catch-star__tail";
+    star.appendChild(tail);
+    star.appendChild(head);
 
-    star.style.left = `${startX}vw`;
-    star.style.setProperty("--drift-x", `${drift}px`);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const fromRight = Math.random() > 0.25;
+    const startX = fromRight ? vw * (0.45 + Math.random() * 0.62) : vw * (0.02 + Math.random() * 0.48);
+    const startY = -65 - Math.random() * 40;
+    const dx = fromRight ? -(vw * (0.48 + Math.random() * 0.32)) : vw * (0.48 + Math.random() * 0.32);
+    const dy = vh + 140;
+    const tailAngleDeg = (Math.atan2(-dy, -dx) * 180) / Math.PI;
+    const dur = 4.2 + Math.random() * 2.8;
+
+    star.style.setProperty("--start-x", `${startX}px`);
+    star.style.setProperty("--start-y", `${startY}px`);
+    star.style.setProperty("--end-x", `${startX + dx}px`);
+    star.style.setProperty("--end-y", `${startY + dy}px`);
+    star.style.setProperty("--tail-rot", `${tailAngleDeg}deg`);
+    star.style.setProperty("--tail-len", `${105 + Math.random() * 55}px`);
     star.style.setProperty("--fall-dur", `${dur}s`);
-    star.style.setProperty("--tail-angle", `${tailAngle}deg`);
 
     let caught = false;
     const catchIt = (e) => {
@@ -1143,7 +1201,10 @@
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
 
+      star.style.setProperty("--catch-x", `${rect.left}px`);
+      star.style.setProperty("--catch-y", `${rect.top}px`);
       star.classList.add("is-caught");
+
       caughtStars += 1;
       starScoreCount.textContent = String(caughtStars);
       starScorePill.classList.remove("is-bump");
@@ -1152,18 +1213,17 @@
       setTimeout(() => starScorePill.classList.remove("is-bump"), 220);
 
       playStarChime();
-      burstConfetti(cx, cy, 24, 0.72);
+      burstConfetti(cx, cy, 28, 0.78);
 
-      // Floating cute wish text right where she caught the star
       const wish = document.createElement("span");
       wish.className = "star-wish-float bn";
       wish.textContent = STAR_WISHES[Math.floor(Math.random() * STAR_WISHES.length)];
-      wish.style.left = `${Math.min(window.innerWidth - 80, Math.max(80, cx))}px`;
-      wish.style.top = `${Math.max(40, cy - 10)}px`;
+      wish.style.left = `${Math.min(vw - 88, Math.max(88, cx))}px`;
+      wish.style.top = `${Math.max(44, cy - 12)}px`;
       document.body.appendChild(wish);
-      setTimeout(() => wish.remove(), 1100);
+      setTimeout(() => wish.remove(), 1120);
 
-      setTimeout(() => star.remove(), 360);
+      setTimeout(() => star.remove(), 380);
     };
 
     star.addEventListener("pointerdown", catchIt);
@@ -1177,10 +1237,10 @@
 
   function startFallingStars() {
     if (prefersReducedMotion || starTimer) return;
-    // Spawn a couple right away so Moon sees stars falling immediately!
-    spawnFallingStar();
-    setTimeout(spawnFallingStar, 520);
-    starTimer = setInterval(spawnFallingStar, 1450);
+    spawnShootingStar();
+    setTimeout(spawnShootingStar, 450);
+    setTimeout(spawnShootingStar, 1050);
+    starTimer = setInterval(spawnShootingStar, 1250);
   }
 
   function stopFallingStars() {
@@ -1189,138 +1249,442 @@
     if (fallingStarsLayer) fallingStarsLayer.innerHTML = "";
   }
 
-  // ---------------- Modal 4: Cute Password-Gated Chat Room ("ভালোবাসলে কি বলবা?" -> "i love you") ----------------
-  const CHAT_STORAGE_KEY = "moon_2027_love_chat_v1";
-  const CHAT_PASSWORD = "i love you";
+  // ---------------- Modal 4: Real Two-Phone 24h Encrypted Messenger (PIN "2024") ----------------
+  const CHAT_STORAGE_KEY = "moon_2027_messenger_v2";
+  const CHAT_SENDER_KEY = "moon_2027_messenger_sender";
+  const CHAT_TTL_MS = 24 * 60 * 60 * 1000; // Strictly auto-delete after 24 hours (1 day)
+  const CHAT_APP_SALT = "MoonAndJaan_NewYear_2027_Private_Salt_v2";
+
   let chatUnlocked = false;
+  let chatPinValue = "";
+  let chatPinLocked = false;
+  let activeSender = "moon";
+  try {
+    const savedSender = localStorage.getItem(CHAT_SENDER_KEY);
+    if (savedSender === "moon" || savedSender === "him") activeSender = savedSender;
+  } catch {
+    // ignore
+  }
 
-  const DEFAULT_MESSAGES = [
-    {
-      sender: "him",
-      text: "হেই Moon! এই ছোট্ট চ্যাট রুমটা শুধু আমাদের দুজনের জন্য বানিয়েছি 🌙💖",
-      time: "12:00 AM",
-    },
-    {
-      sender: "him",
-      text: "মনে আছে? পৃথিবী থেকে মহাকাশ যত বড়, আমার ভালোবাসাও তত বড় — তুমি যা লিখতে চাও, এখানে লিখো জান!",
-      time: "12:01 AM",
-    },
-  ];
+  let chatTopic = "";
+  let chatCryptoKey = null;
+  let chatWs = null;
+  let chatPollTimer = null;
+  let chatExpiryTimer = null;
+  let chatHistory = [];
+  let chatSeenIds = new Set();
 
-  const SWEET_REPLIES = [
-    "আমিও তোমায় অনেক অনেক ভালোবাসি, আমার জান! 💖",
-    "তোমার প্রতিটা কথা আমার মনে শান্তি দেয়, Moon 🌙",
-    "সারাজীবন এভাবেই আমার পাশে থাকো, কখনো ছেড়ো না 🥺♥",
-    "তোমার সাথে দেখা করার জন্য মনটা ছটফট করছে!",
-    "উফ! এত কিউট কেন তুমি? আমার কলিজাটা 😘",
-    "২০২৭ হোক শুধু তোমার আর আমার সবচেয়ে সুন্দর বছর ✨",
-  ];
-
-  function getNowTime() {
+  function formatMsgTime(ts) {
     try {
-      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     } catch {
-      return "Now";
+      return "";
     }
   }
 
-  function loadMessages() {
+  function pruneExpiredMessages(list) {
+    const cutoff = Date.now() - CHAT_TTL_MS;
+    return list.filter((m) => m && typeof m.ts === "number" && m.ts > cutoff && typeof m.text === "string");
+  }
+
+  function loadLocalChat() {
     try {
       const raw = localStorage.getItem(CHAT_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? pruneExpiredMessages(parsed) : [];
     } catch {
-      // ignore storage errors
+      return [];
     }
-    return [...DEFAULT_MESSAGES];
   }
 
-  function saveMessages(list) {
+  function saveLocalChat() {
+    chatHistory = pruneExpiredMessages(chatHistory);
+    chatHistory.sort((a, b) => a.ts - b.ts);
     try {
-      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(list));
+      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatHistory));
     } catch {
-      // ignore storage errors
+      // ignore
     }
   }
 
-  let chatHistory = loadMessages();
+  chatHistory = loadLocalChat();
+  chatHistory.forEach((m) => {
+    if (m.id) chatSeenIds.add(m.id);
+  });
+
+  // Web Crypto helpers (AES-GCM 256-bit client-side encryption derived from PIN "2024")
+  function bytesToBase64(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function initChatCrypto() {
+    if (chatCryptoKey && chatTopic) return;
+    if (!window.crypto || !window.crypto.subtle) return;
+
+    const enc = new TextEncoder();
+    const topicHash = await crypto.subtle.digest("SHA-256", enc.encode(`${CHAT_APP_SALT}:${EXACT_PASSWORD}:topic`));
+    const hex = Array.from(new Uint8Array(topicHash))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("")
+      .slice(0, 28);
+    chatTopic = `mn27_${hex}`;
+
+    const keyMaterial = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(`${EXACT_PASSWORD}:${CHAT_APP_SALT}`),
+      "PBKDF2",
+      false,
+      ["deriveKey"]
+    );
+    chatCryptoKey = await crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt: enc.encode(CHAT_APP_SALT),
+        iterations: 100000,
+        hash: "SHA-256",
+      },
+      keyMaterial,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+
+  async function encryptPayload(obj) {
+    await initChatCrypto();
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const encoded = new TextEncoder().encode(JSON.stringify(obj));
+    const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, chatCryptoKey, encoded);
+    return `v2:${bytesToBase64(iv)}:${bytesToBase64(new Uint8Array(cipher))}`;
+  }
+
+  async function decryptPayload(str) {
+    if (typeof str !== "string" || !str.startsWith("v2:")) return null;
+    await initChatCrypto();
+    const parts = str.split(":");
+    if (parts.length !== 3) return null;
+    const iv = base64ToBytes(parts[1]);
+    const cipher = base64ToBytes(parts[2]);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, chatCryptoKey, cipher);
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  function setConnStatus(isOnline, text) {
+    if (msgOnlineDot) msgOnlineDot.classList.toggle("is-offline", !isOnline);
+    if (msgConnStatus) msgConnStatus.textContent = text;
+  }
+
+  function updateSenderUI() {
+    senderMoonBtn.classList.toggle("is-active", activeSender === "moon");
+    senderHimBtn.classList.toggle("is-active", activeSender === "him");
+  }
 
   function renderChatMessages() {
+    const beforeLen = chatHistory.length;
+    chatHistory = pruneExpiredMessages(chatHistory);
+    if (chatHistory.length !== beforeLen) saveLocalChat();
+
     chatMessagesEl.innerHTML = "";
+    if (chatHistory.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "msg-empty bn";
+      empty.innerHTML =
+        '<span class="msg-empty__icon" aria-hidden="true">💬</span>এখনো কোনো মেসেজ নেই।<br />নিচে প্রথম মেসেজটা লিখো — দুজনের ফোনেই দেখা যাবে, ২৪ ঘণ্টা পর অটো-ডিলিট হবে।';
+      chatMessagesEl.appendChild(empty);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
     chatHistory.forEach((msg) => {
+      const isMine = msg.sender === activeSender;
       const bubble = document.createElement("div");
-      bubble.className = `chat-bubble bn chat-bubble--${msg.sender === "moon" ? "moon" : "him"}`;
+      bubble.className = `msg-bubble bn ${isMine ? "msg-bubble--moon" : "msg-bubble--him"}`;
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "msg-bubble__name";
+      nameEl.textContent = msg.sender === "moon" ? "Moon 🌙" : "তোমার জান 💖";
+
       const textNode = document.createTextNode(msg.text);
-      const timeSpan = document.createElement("span");
-      timeSpan.className = "chat-bubble__time";
-      timeSpan.textContent = msg.time || "";
+
+      const meta = document.createElement("span");
+      meta.className = "msg-bubble__meta";
+      meta.textContent = formatMsgTime(msg.ts);
+
+      bubble.appendChild(nameEl);
       bubble.appendChild(textNode);
-      bubble.appendChild(timeSpan);
-      chatMessagesEl.appendChild(bubble);
+      bubble.appendChild(meta);
+      fragment.appendChild(bubble);
     });
+
+    chatMessagesEl.appendChild(fragment);
     chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+  }
+
+  async function ingestEncryptedEnvelope(rawStr, playSound = false) {
+    try {
+      const msg = await decryptPayload(rawStr);
+      if (!msg || !msg.id || typeof msg.text !== "string" || typeof msg.ts !== "number") return false;
+      if (msg.ts <= Date.now() - CHAT_TTL_MS) return false;
+      if (chatSeenIds.has(msg.id)) return false;
+
+      chatSeenIds.add(msg.id);
+      chatHistory.push({
+        id: msg.id,
+        sender: msg.sender === "him" ? "him" : "moon",
+        text: msg.text.slice(0, 500),
+        ts: msg.ts,
+      });
+      saveLocalChat();
+      renderChatMessages();
+      if (playSound && msg.sender !== activeSender) playStarChime();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function pollChatHistory() {
+    if (!chatUnlocked) return;
+    try {
+      await initChatCrypto();
+      if (!chatTopic) return;
+      const res = await fetch(`https://ntfy.sh/${chatTopic}/json?poll=1&since=24h`, {
+        cache: "no-store",
+      });
+      if (!res.ok) throw new Error("poll failed");
+      const text = await res.text();
+      let added = false;
+      for (const line of text.split("\n")) {
+        if (!line.trim()) continue;
+        try {
+          const ev = JSON.parse(line);
+          if (ev.event === "message" && ev.message) {
+            const ok = await ingestEncryptedEnvelope(ev.message, false);
+            if (ok) added = true;
+          }
+        } catch {
+          // ignore malformed line
+        }
+      }
+      if (added) renderChatMessages();
+      setConnStatus(true, "⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • লাইভ কানেক্টেড");
+    } catch {
+      setConnStatus(false, "⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • অফলাইন (রিসেট হচ্ছে)");
+    }
+  }
+
+  function disconnectLiveChat() {
+    if (chatWs) {
+      try {
+        chatWs.close();
+      } catch {
+        // ignore
+      }
+      chatWs = null;
+    }
+    clearInterval(chatPollTimer);
+    chatPollTimer = null;
+    clearInterval(chatExpiryTimer);
+    chatExpiryTimer = null;
+  }
+
+  async function connectLiveChat() {
+    disconnectLiveChat();
+    if (!chatUnlocked) return;
+    await initChatCrypto();
+    if (!chatTopic) {
+      setConnStatus(false, "এই ব্রাউজারে এনক্রিপ্টেড চ্যাট সাপোর্ট নেই");
+      return;
+    }
+
+    setConnStatus(true, "⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • সংযুক্ত হচ্ছে...");
+    await pollChatHistory();
+
+    try {
+      chatWs = new WebSocket(`wss://ntfy.sh/${chatTopic}/ws?since=all`);
+      chatWs.onopen = () => {
+        setConnStatus(true, "⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • লাইভ কানেক্টেড");
+      };
+      chatWs.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.event === "message" && data.message) {
+            ingestEncryptedEnvelope(data.message, true);
+          }
+        } catch {
+          // ignore
+        }
+      };
+      chatWs.onclose = () => {
+        if (chatUnlocked) setConnStatus(false, "⏳ পুনরায় সংযুক্ত হচ্ছে...");
+      };
+      chatWs.onerror = () => {
+        if (chatUnlocked) setConnStatus(false, "⏳ অফলাইন মোড • চেষ্টা চলছে");
+      };
+    } catch {
+      setConnStatus(false, "⏳ পোলিং মোডে চলছে");
+    }
+
+    // Gentle safety poll every 6s in case phone drops WebSocket while switching WiFi/4G
+    chatPollTimer = setInterval(pollChatHistory, 6000);
+    // Automatically prune any message that passes 24 hours
+    chatExpiryTimer = setInterval(renderChatMessages, 60000);
+  }
+
+  async function sendChatMessage(rawText) {
+    const text = rawText.trim();
+    if (!text) return;
+
+    const msgObj = {
+      id: `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+      sender: activeSender,
+      text: text.slice(0, 500),
+      ts: Date.now(),
+    };
+
+    // Show instantly on sender's screen
+    chatSeenIds.add(msgObj.id);
+    chatHistory.push(msgObj);
+    saveLocalChat();
+    renderChatMessages();
+    chatInput.value = "";
+
+    // Encrypt & push to shared relay so the other phone sees it immediately!
+    try {
+      const payload = await encryptPayload(msgObj);
+      const res = await fetch(`https://ntfy.sh/${chatTopic}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: payload,
+      });
+      if (!res.ok) throw new Error("send failed");
+      setConnStatus(true, "⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • লাইভ কানেক্টেড");
+    } catch {
+      setConnStatus(false, "নেটওয়ার্ক সমস্যা — পরে আবার চেষ্টা করো");
+      showToast("মেসেজ পাঠাতে সমস্যা হয়েছে, নেট চেক করো!", 2600);
+    }
+  }
+
+  function renderChatPinDots() {
+    chatPinDotEls.forEach((dot, idx) => {
+      dot.classList.toggle("is-filled", idx < chatPinValue.length);
+    });
+  }
+
+  function resetChatPin() {
+    chatPinValue = "";
+    chatPinLocked = false;
+    chatPinDotsEl.classList.remove("is-error", "is-success");
+    renderChatPinDots();
   }
 
   function showChatLock() {
     chatUnlocked = false;
+    disconnectLiveChat();
     chatLockView.classList.remove("hidden");
     chatRoomView.classList.add("hidden");
     chatLockError.textContent = "";
-    chatPasswordInput.value = "";
+    resetChatPin();
   }
 
   function showChatRoom() {
     chatUnlocked = true;
     chatLockView.classList.add("hidden");
     chatRoomView.classList.remove("hidden");
+    updateSenderUI();
     renderChatMessages();
-    setTimeout(() => chatInput.focus(), 140);
+    connectLiveChat();
+    setTimeout(() => chatInput.focus(), 160);
   }
 
-  function sendChatMessage(rawText) {
-    const text = rawText.trim();
-    if (!text) return;
-
-    chatHistory.push({ sender: "moon", text, time: getNowTime() });
-    saveMessages(chatHistory);
-    renderChatMessages();
-    chatInput.value = "";
-
-    const r = chatRoomView.getBoundingClientRect();
-    burstConfetti(r.left + r.width / 2, r.bottom - 70, 14, 0.55);
-
-    setTimeout(() => {
-      const reply = SWEET_REPLIES[Math.floor(Math.random() * SWEET_REPLIES.length)];
-      chatHistory.push({ sender: "him", text: reply, time: getNowTime() });
-      saveMessages(chatHistory);
-      renderChatMessages();
-      playStarChime();
-    }, 680);
-  }
-
-  chatLockForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const cleaned = chatPasswordInput.value.trim().toLowerCase().replace(/\s+/g, " ");
-    if (cleaned !== CHAT_PASSWORD) {
-      chatLockError.textContent = "উঁহু! ঠিকমতো লিখো জান, ভালোবাসলে কী বলো? 🥺";
-      chatPasswordInput.classList.remove("shake");
-      void chatPasswordInput.offsetWidth;
-      chatPasswordInput.classList.add("shake");
+  function submitChatPin() {
+    if (chatPinLocked) return;
+    if (chatPinValue.length < 4) {
+      chatLockError.textContent = "৪ ডিজিটের পিন দাও, জান! 💕";
       playCuteBoop();
       return;
     }
 
+    if (chatPinValue !== EXACT_PASSWORD) {
+      chatPinLocked = true;
+      chatLockError.textContent = "Oops! Wrong year, jaan! Try the year our relation started 💕";
+      chatPinDotsEl.classList.remove("is-error");
+      void chatPinDotsEl.offsetWidth;
+      chatPinDotsEl.classList.add("is-error");
+      playCuteBoop();
+      setTimeout(resetChatPin, 620);
+      return;
+    }
+
+    chatPinLocked = true;
     chatLockError.textContent = "";
+    chatPinDotsEl.classList.add("is-success");
     playPopSound();
-    const r = chatLockForm.getBoundingClientRect();
-    burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 56, 0.85);
-    showChatRoom();
+    const r = chatPinDotsEl.getBoundingClientRect();
+    burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 46, 0.8);
+
+    setTimeout(() => {
+      chatPinLocked = false;
+      showChatRoom();
+    }, 380);
+  }
+
+  function handleChatDigit(digit) {
+    if (chatPinLocked || chatPinValue.length >= 4) return;
+    if (chatLockError.textContent) chatLockError.textContent = "";
+    chatPinValue += digit;
+    renderChatPinDots();
+    if (chatPinValue.length === 4) setTimeout(submitChatPin, 140);
+  }
+
+  chatDialKeys.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const d = btn.dataset.chatDigit;
+      const action = btn.dataset.chatAction;
+      if (d !== undefined) handleChatDigit(d);
+      else if (action === "backspace") {
+        if (!chatPinLocked && chatPinValue.length > 0) {
+          chatPinValue = chatPinValue.slice(0, -1);
+          renderChatPinDots();
+        }
+      } else if (action === "submit") {
+        submitChatPin();
+      }
+    });
   });
 
-  chatPasswordInput.addEventListener("input", () => {
-    if (chatLockError.textContent) chatLockError.textContent = "";
+  document.addEventListener("keydown", (e) => {
+    if (!activeModal || activeModal.id !== "modal-chat" || chatUnlocked) return;
+    if (/^[0-9]$/.test(e.key)) handleChatDigit(e.key);
+    else if (e.key === "Backspace" && !chatPinLocked && chatPinValue.length > 0) {
+      chatPinValue = chatPinValue.slice(0, -1);
+      renderChatPinDots();
+    } else if (e.key === "Enter") {
+      submitChatPin();
+    }
+  });
+
+  [senderMoonBtn, senderHimBtn].forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeSender = btn.dataset.sender === "him" ? "him" : "moon";
+      try {
+        localStorage.setItem(CHAT_SENDER_KEY, activeSender);
+      } catch {
+        // ignore
+      }
+      updateSenderUI();
+      renderChatMessages();
+    });
   });
 
   chatForm.addEventListener("submit", (e) => {
@@ -1328,15 +1692,16 @@
     sendChatMessage(chatInput.value);
   });
 
-  chatChips.forEach((chip) => {
-    chip.addEventListener("click", () => sendChatMessage(chip.dataset.quickMsg));
+  chatSyncBtn.addEventListener("click", () => {
+    pollChatHistory();
+    showToast("রিফ্রেশ হচ্ছে... ↻", 1200);
   });
 
   chatClearBtn.addEventListener("click", () => {
-    chatHistory = [...DEFAULT_MESSAGES];
-    saveMessages(chatHistory);
+    chatHistory = [];
+    saveLocalChat();
     renderChatMessages();
-    showToast("Chat reset ♥", 1800);
+    showToast("এই ফোনের চ্যাট ভিউ পরিষ্কার হয়েছে", 2000);
   });
 
   chatRelockBtn.addEventListener("click", showChatLock);
