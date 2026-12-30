@@ -122,165 +122,167 @@
       <div id="lamp-rig" class="lamp-rig" aria-label="Interactive lamp">
         <div class="lamp-wire" aria-hidden="true"></div>
 
-        <div class="lamp-head-wrap">
-          <button id="lamp-fixture" class="lamp-fixture" type="button" aria-label="Toggle lamp">
-            <span class="lamp-cap"></span>
-            <span class="lamp-shade">
-              <span class="lamp-shade__shine"></span>
-              <span class="lamp-shade__face">
-                <span class="lamp-eye"></span>
-                <span class="lamp-smile"></span>
-                <span class="lamp-eye"></span>
-              </span>
-            </span>
-            <span class="lamp-bulb"></span>
-            <span class="lamp-beam" aria-hidden="true"></span>
-          </button>
+              <div class="lamp-head-wrap">
+                <button id="lamp-fixture" class="lamp-fixture" type="button" aria-label="Toggle lamp">
+                  <span class="lamp-cap"></span>
+                  <span class="lamp-shade">
+                    <span class="lamp-shade__shine"></span>
+                    <span class="lamp-shade__face">
+                      <span class="lamp-eye"></span>
+                      <span class="lamp-smile"></span>
+                      <span class="lamp-eye"></span>
+                    </span>
+                  </span>
+              <span class="lamp-bulb"></span>
+              <span class="lamp-beam" aria-hidden="true"></span>
+              </button>
 
-          <!-- Pull Cord ("Dori") is now a sibling button (never nested inside another button!) -->
-          <button id="lamp-cord-btn" class="lamp-cord-btn" type="button"
-            aria-label="Pull the lamp cord to turn on the light" aria-pressed="false">
-            <span id="lamp-cord-line" class="lamp-cord-line"></span>
-            <span class="lamp-cord-bead" aria-hidden="true"></span>
-            <span class="lamp-cord-knob" aria-hidden="true">★</span>
+              <!-- Pull Cord ("Dori") is now a sibling button (never nested inside another button!) -->
+              <button id="lamp-cord-btn" class="lamp-cord-btn" type="button"
+                aria-label="Pull the lamp cord to turn on the light" aria-pressed="false">
+                <span id="lamp-cord-line" class="lamp-cord-line"></span>
+                <span class="lamp-cord-bead" aria-hidden="true"></span>
+                <span class="lamp-cord-knob" aria-hidden="true">★</span>
+              </button>
+          </div>
+
+            <button id="lamp-prompt" class="lamp-prompt bn" type="button">
+              <span class="lamp-prompt__arrow" aria-hidden="true">↓</span>
+              <span>দড়িটা টেনে বাতিটা জ্বালাও, Moon!</span>
           </button>
         </div>
 
-        <button id="lamp-prompt" class="lamp-prompt bn" type="button">
-          <span class="lamp-prompt__arrow" aria-hidden="true">↓</span>
-          <span>দড়িটা টেনে বাতিটা জ্বালাও, Moon!</span>
-        </button>
-      </div>
-
-      <div class="login-shell">
-        <div id="login-card" class="login-card cartoon-card cartoon-card--cream">
-          <svg class="card-heart-bg" viewBox="0 0 200 180" aria-hidden="true">
-            <path
-              d="M100 164 C100 164, 18 112, 18 56 C18 28, 40 12, 64 12 C81 12, 93 22, 100 35 C107 22, 119 12, 136 12 C160 12, 182 28, 182 56 C182 112, 100 164, 100 164 Z"
-              fill="#f7c8d6" opacity="0.45" />
-          </svg>
-
-          <!-- Cute Kawaii Cat Couple peeking out of a cardboard box -->
-          <div id="cat-box-wrap" class="cat-box-wrap" aria-hidden="true">
-            <div id="cat-reaction-bubble" class="cat-reaction-bubble" aria-hidden="true">🥺</div>
-            <svg viewBox="0 0 260 170" class="cat-box-svg">
-              <path class="mini-float mini-float--1"
-                d="M56 38 C56 38, 46 31, 46 25 C46 21.5, 48.8 19, 52 19 C53.8 19, 55.2 20, 56 21.5 C56.8 20, 58.2 19, 60 19 C63.2 19, 66 21.5, 66 25 C66 31, 56 38, 56 38 Z"
-                fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2" />
-              <path class="mini-float mini-float--2"
-                d="M206 34 C206 34, 198 28, 198 23 C198 20, 200.4 18, 203 18 C204.5 18, 205.5 19, 206 20 C206.5 19, 207.5 18, 209 18 C211.6 18, 214 20, 214 23 C214 28, 206 34, 206 34 Z"
-                fill="#ffca69" stroke="#2d1e2e" stroke-width="2" />
-
-              <ellipse cx="130" cy="158" rx="88" ry="8" fill="rgba(45,30,46,0.16)" />
-              <path d="M54 96 L32 76 L94 76 L108 96 Z" fill="#d9b27a" stroke="#2d1e2e" stroke-width="3.5"
-                stroke-linejoin="round" />
-              <path d="M206 96 L228 76 L166 76 L152 96 Z" fill="#d9b27a" stroke="#2d1e2e" stroke-width="3.5"
-                stroke-linejoin="round" />
-
-              <g class="kawaii-cat kawaii-cat--left">
-                <path d="M68 68 L62 40 L89 56 Z" fill="#b7c6bc" stroke="#2d1e2e" stroke-width="3.5"
-                  stroke-linejoin="round" />
-                <path d="M70 62 L67 48 L82 57 Z" fill="#f3b2be" />
-                <path d="M106 56 L124 40 L122 68 Z" fill="#b7c6bc" stroke="#2d1e2e" stroke-width="3.5"
-                  stroke-linejoin="round" />
-                <path d="M111 57 L120 48 L119 62 Z" fill="#f3b2be" />
-                <ellipse cx="95" cy="78" rx="33" ry="28" fill="#c7d5cb" stroke="#2d1e2e" stroke-width="3.5" />
-                <g class="penguin-eyes">
-                  <circle cx="83" cy="77" r="4" fill="#2d1e2e" />
-                  <circle cx="84.2" cy="75.8" r="1.4" fill="#fff" />
-                  <circle cx="107" cy="77" r="4" fill="#2d1e2e" />
-                  <circle cx="108.2" cy="75.8" r="1.4" fill="#fff" />
-                </g>
-                <ellipse cx="75" cy="84" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.72" />
-                <ellipse cx="115" cy="84" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.72" />
-                <path d="M90 83 Q95 88 100 83" fill="none" stroke="#2d1e2e" stroke-width="2.6" stroke-linecap="round" />
-                <ellipse cx="81" cy="99" rx="8" ry="6" fill="#c7d5cb" stroke="#2d1e2e" stroke-width="3" />
-                <ellipse cx="111" cy="99" rx="8" ry="6" fill="#c7d5cb" stroke="#2d1e2e" stroke-width="3" />
-              </g>
-
-              <g class="kawaii-cat kawaii-cat--right">
-                <path d="M138 68 L136 42 L158 57 Z" fill="#fff5ea" stroke="#2d1e2e" stroke-width="3.5"
-                  stroke-linejoin="round" />
-                <path d="M142 62 L141 49 L153 58 Z" fill="#f7b4c2" />
-                <path d="M174 57 L196 42 L192 68 Z" fill="#fff5ea" stroke="#2d1e2e" stroke-width="3.5"
-                  stroke-linejoin="round" />
-                <path d="M178 58 L190 49 L188 62 Z" fill="#f7b4c2" />
-                <g transform="translate(185, 50) rotate(18)">
-                  <path d="M0 0 C-7 -6, -12 0, -8 5 C-6 7, -2 3, 0 0 Z" fill="#ff7fa3" stroke="#2d1e2e"
-                    stroke-width="2.2" />
-                  <path d="M0 0 C7 -6, 12 0, 8 5 C6 7, 2 3, 0 0 Z" fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2.2" />
-                  <circle cx="0" cy="0.5" r="2.6" fill="#ffe28a" stroke="#2d1e2e" stroke-width="1.8" />
-                </g>
-                <ellipse cx="165" cy="79" rx="33" ry="28" fill="#fff9f2" stroke="#2d1e2e" stroke-width="3.5" />
-                <g class="penguin-eyes penguin-eyes--delay">
-                  <circle cx="153" cy="78" r="4" fill="#2d1e2e" />
-                  <circle cx="154.2" cy="76.8" r="1.4" fill="#fff" />
-                  <circle cx="177" cy="78" r="4" fill="#2d1e2e" />
-                  <circle cx="178.2" cy="76.8" r="1.4" fill="#fff" />
-                </g>
-                <ellipse cx="145" cy="85" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.78" />
-                <ellipse cx="185" cy="85" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.78" />
-                <path d="M161 84 Q165 92 169 84 Z" fill="#ff8fa8" stroke="#2d1e2e" stroke-width="2.2"
-                  stroke-linejoin="round" />
-                <ellipse cx="150" cy="99" rx="8" ry="6" fill="#fff9f2" stroke="#2d1e2e" stroke-width="3" />
-                <ellipse cx="180" cy="99" rx="8" ry="6" fill="#fff9f2" stroke="#2d1e2e" stroke-width="3" />
-              </g>
-
-              <rect x="54" y="96" width="152" height="58" rx="8" fill="#e9c48c" stroke="#2d1e2e" stroke-width="3.5" />
-              <path d="M54 96 L42 114 L196 114 L206 96 Z" fill="#f3d4a3" stroke="#2d1e2e" stroke-width="3.5"
-                stroke-linejoin="round" />
+        <div class="login-shell">
+          <div id="login-card" class="login-card cartoon-card cartoon-card--cream">
+            <svg class="card-heart-bg" viewBox="0 0 200 180" aria-hidden="true">
               <path
-                d="M130 142 C130 142, 118 134, 118 126.5 C118 122.5, 121.2 120, 124.8 120 C127 120, 128.8 121.2, 130 123 C131.2 121.2, 133 120, 135.2 120 C138.8 120, 142 122.5, 142 126.5 C142 134, 130 142, 130 142 Z"
-                fill="#ff6f96" stroke="#2d1e2e" stroke-width="2.5" />
+                d="M100 164 C100 164, 18 112, 18 56 C18 28, 40 12, 64 12 C81 12, 93 22, 100 35 C107 22, 119 12, 136 12 C160 12, 182 28, 182 56 C182 112, 100 164, 100 164 Z"
+                fill="#f7c8d6" opacity="0.45" />
             </svg>
-          </div>
 
-          <!-- Step 1A: Cute YES / NO Prompt -->
-          <div id="gate-prompt" class="gate-step">
-            <h1 class="cartoon-heading">I made something<br />special for u, <span>Moon</span>!</h1>
-            <p class="gate-sub">Do u wanna open it? 🥺💕</p>
-            <div class="yes-no-row">
-              <button id="btn-yes" class="chunky-btn chunky-btn--yes" type="button">YES</button>
-              <button id="btn-no" class="chunky-btn chunky-btn--no" type="button">NO</button>
+            <!-- Cute Kawaii Cat Couple peeking out of a cardboard box -->
+            <div id="cat-box-wrap" class="cat-box-wrap" aria-hidden="true">
+              <div id="cat-reaction-bubble" class="cat-reaction-bubble" aria-hidden="true">🥺</div>
+              <svg viewBox="0 0 260 170" class="cat-box-svg">
+                <path class="mini-float mini-float--1"
+                  d="M56 38 C56 38, 46 31, 46 25 C46 21.5, 48.8 19, 52 19 C53.8 19, 55.2 20, 56 21.5 C56.8 20, 58.2 19, 60 19 C63.2 19, 66 21.5, 66 25 C66 31, 56 38, 56 38 Z"
+                  fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2" />
+                <path class="mini-float mini-float--2"
+                  d="M206 34 C206 34, 198 28, 198 23 C198 20, 200.4 18, 203 18 C204.5 18, 205.5 19, 206 20 C206.5 19, 207.5 18, 209 18 C211.6 18, 214 20, 214 23 C214 28, 206 34, 206 34 Z"
+                  fill="#ffca69" stroke="#2d1e2e" stroke-width="2" />
+
+                <ellipse cx="130" cy="158" rx="88" ry="8" fill="rgba(45,30,46,0.16)" />
+                <path d="M54 96 L32 76 L94 76 L108 96 Z" fill="#d9b27a" stroke="#2d1e2e" stroke-width="3.5"
+                  stroke-linejoin="round" />
+                <path d="M206 96 L228 76 L166 76 L152 96 Z" fill="#d9b27a" stroke="#2d1e2e" stroke-width="3.5"
+                  stroke-linejoin="round" />
+
+                <g class="kawaii-cat kawaii-cat--left">
+                  <path d="M68 68 L62 40 L89 56 Z" fill="#b7c6bc" stroke="#2d1e2e" stroke-width="3.5"
+                    stroke-linejoin="round" />
+                  <path d="M70 62 L67 48 L82 57 Z" fill="#f3b2be" />
+                  <path d="M106 56 L124 40 L122 68 Z" fill="#b7c6bc" stroke="#2d1e2e" stroke-width="3.5"
+                    stroke-linejoin="round" />
+                  <path d="M111 57 L120 48 L119 62 Z" fill="#f3b2be" />
+                  <ellipse cx="95" cy="78" rx="33" ry="28" fill="#c7d5cb" stroke="#2d1e2e" stroke-width="3.5" />
+                  <g class="penguin-eyes">
+                    <circle cx="83" cy="77" r="4" fill="#2d1e2e" />
+                    <circle cx="84.2" cy="75.8" r="1.4" fill="#fff" />
+                    <circle cx="107" cy="77" r="4" fill="#2d1e2e" />
+                    <circle cx="108.2" cy="75.8" r="1.4" fill="#fff" />
+                  </g>
+                  <ellipse cx="75" cy="84" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.72" />
+                  <ellipse cx="115" cy="84" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.72" />
+                  <path d="M90 83 Q95 88 100 83" fill="none" stroke="#2d1e2e" stroke-width="2.6"
+                    stroke-linecap="round" />
+                  <ellipse cx="81" cy="99" rx="8" ry="6" fill="#c7d5cb" stroke="#2d1e2e" stroke-width="3" />
+                  <ellipse cx="111" cy="99" rx="8" ry="6" fill="#c7d5cb" stroke="#2d1e2e" stroke-width="3" />
+                </g>
+
+                <g class="kawaii-cat kawaii-cat--right">
+                  <path d="M138 68 L136 42 L158 57 Z" fill="#fff5ea" stroke="#2d1e2e" stroke-width="3.5"
+                    stroke-linejoin="round" />
+                  <path d="M142 62 L141 49 L153 58 Z" fill="#f7b4c2" />
+                  <path d="M174 57 L196 42 L192 68 Z" fill="#fff5ea" stroke="#2d1e2e" stroke-width="3.5"
+                    stroke-linejoin="round" />
+                  <path d="M178 58 L190 49 L188 62 Z" fill="#f7b4c2" />
+                  <g transform="translate(185, 50) rotate(18)">
+                    <path d="M0 0 C-7 -6, -12 0, -8 5 C-6 7, -2 3, 0 0 Z" fill="#ff7fa3" stroke="#2d1e2e"
+                      stroke-width="2.2" />
+                    <path d="M0 0 C7 -6, 12 0, 8 5 C6 7, 2 3, 0 0 Z" fill="#ff7fa3" stroke="#2d1e2e"
+                      stroke-width="2.2" />
+                    <circle cx="0" cy="0.5" r="2.6" fill="#ffe28a" stroke="#2d1e2e" stroke-width="1.8" />
+                  </g>
+                  <ellipse cx="165" cy="79" rx="33" ry="28" fill="#fff9f2" stroke="#2d1e2e" stroke-width="3.5" />
+                  <g class="penguin-eyes penguin-eyes--delay">
+                    <circle cx="153" cy="78" r="4" fill="#2d1e2e" />
+                    <circle cx="154.2" cy="76.8" r="1.4" fill="#fff" />
+                    <circle cx="177" cy="78" r="4" fill="#2d1e2e" />
+                    <circle cx="178.2" cy="76.8" r="1.4" fill="#fff" />
+                  </g>
+                  <ellipse cx="145" cy="85" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.78" />
+                  <ellipse cx="185" cy="85" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.78" />
+                  <path d="M161 84 Q165 92 169 84 Z" fill="#ff8fa8" stroke="#2d1e2e" stroke-width="2.2"
+                    stroke-linejoin="round" />
+                  <ellipse cx="150" cy="99" rx="8" ry="6" fill="#fff9f2" stroke="#2d1e2e" stroke-width="3" />
+                  <ellipse cx="180" cy="99" rx="8" ry="6" fill="#fff9f2" stroke="#2d1e2e" stroke-width="3" />
+                </g>
+
+                <rect x="54" y="96" width="152" height="58" rx="8" fill="#e9c48c" stroke="#2d1e2e" stroke-width="3.5" />
+                <path d="M54 96 L42 114 L196 114 L206 96 Z" fill="#f3d4a3" stroke="#2d1e2e" stroke-width="3.5"
+                  stroke-linejoin="round" />
+                <path
+                  d="M130 142 C130 142, 118 134, 118 126.5 C118 122.5, 121.2 120, 124.8 120 C127 120, 128.8 121.2, 130 123 C131.2 121.2, 133 120, 135.2 120 C138.8 120, 142 122.5, 142 126.5 C142 134, 130 142, 130 142 Z"
+                  fill="#ff6f96" stroke="#2d1e2e" stroke-width="2.5" />
+              </svg>
             </div>
-            <p id="no-tease" class="no-tease" aria-live="polite"></p>
-          </div>
 
-          <!-- Step 1B: Cute Cartoon Dial Pad Password ("2024", NO name input) -->
-          <div id="gate-password" class="gate-step hidden">
-            <h1 class="cartoon-heading">Enter Secret Year <span>Moon</span> 🌙</h1>
-            <p class="gate-sub bn">ডায়াল প্যাডে আমাদের শুরুর বছরটা দাও</p>
-
-            <div id="pin-dots" class="pin-dots" aria-label="Entered digits">
-              <span class="pin-dot" data-slot="0"></span>
-              <span class="pin-dot" data-slot="1"></span>
-              <span class="pin-dot" data-slot="2"></span>
-              <span class="pin-dot" data-slot="3"></span>
+            <!-- Step 1A: Cute YES / NO Prompt -->
+            <div id="gate-prompt" class="gate-step">
+              <h1 class="cartoon-heading">I made something<br />special for u, <span>Moon</span>!</h1>
+              <p class="gate-sub">Do u wanna open it? 🥺💕</p>
+              <div class="yes-no-row">
+                <button id="btn-yes" class="chunky-btn chunky-btn--yes" type="button">YES</button>
+                <button id="btn-no" class="chunky-btn chunky-btn--no" type="button">NO</button>
+              </div>
+              <p id="no-tease" class="no-tease" aria-live="polite"></p>
             </div>
 
-            <p id="login-error" class="login-error" role="alert" aria-live="polite"></p>
+            <!-- Step 1B: Cute Cartoon Dial Pad Password ("2024", NO name input) -->
+            <div id="gate-password" class="gate-step hidden">
+              <h1 class="cartoon-heading">Enter Secret Year <span>Moon</span> 🌙</h1>
+              <p class="gate-sub bn">ডায়াল প্যাডে আমাদের শুরুর বছরটা দাও</p>
 
-            <div class="dial-pad" role="group" aria-label="Password dial pad">
-              <button type="button" class="dial-key" data-digit="1">1</button>
-              <button type="button" class="dial-key" data-digit="2">2</button>
-              <button type="button" class="dial-key" data-digit="3">3</button>
-              <button type="button" class="dial-key" data-digit="4">4</button>
-              <button type="button" class="dial-key" data-digit="5">5</button>
-              <button type="button" class="dial-key" data-digit="6">6</button>
-              <button type="button" class="dial-key" data-digit="7">7</button>
-              <button type="button" class="dial-key" data-digit="8">8</button>
-              <button type="button" class="dial-key" data-digit="9">9</button>
-              <button type="button" class="dial-key dial-key--action" data-action="backspace"
-                aria-label="Delete last digit">⌫</button>
-              <button type="button" class="dial-key" data-digit="0">0</button>
-              <button type="button" class="dial-key dial-key--submit" data-action="submit"
-                aria-label="Unlock">♥</button>
+              <div id="pin-dots" class="pin-dots" aria-label="Entered digits">
+                <span class="pin-dot" data-slot="0"></span>
+                <span class="pin-dot" data-slot="1"></span>
+                <span class="pin-dot" data-slot="2"></span>
+                <span class="pin-dot" data-slot="3"></span>
+              </div>
+
+              <p id="login-error" class="login-error" role="alert" aria-live="polite"></p>
+
+              <div class="dial-pad" role="group" aria-label="Password dial pad">
+                <button type="button" class="dial-key" data-digit="1">1</button>
+                <button type="button" class="dial-key" data-digit="2">2</button>
+                <button type="button" class="dial-key" data-digit="3">3</button>
+                <button type="button" class="dial-key" data-digit="4">4</button>
+                <button type="button" class="dial-key" data-digit="5">5</button>
+                <button type="button" class="dial-key" data-digit="6">6</button>
+                <button type="button" class="dial-key" data-digit="7">7</button>
+                <button type="button" class="dial-key" data-digit="8">8</button>
+                <button type="button" class="dial-key" data-digit="9">9</button>
+                <button type="button" class="dial-key dial-key--action" data-action="backspace"
+                  aria-label="Delete last digit">⌫</button>
+                <button type="button" class="dial-key" data-digit="0">0</button>
+                <button type="button" class="dial-key dial-key--submit" data-action="submit"
+                  aria-label="Unlock">♥</button>
+              </div>
+
+              <p class="login-hint">password is starting year of our relation</p>
             </div>
-
-            <p class="login-hint">password is starting year of our relation</p>
           </div>
         </div>
-      </div>
     </section>
 
     <!-- ================= STAGE 2: CUPID BOW & ARROW HEART POP ================= -->
@@ -623,6 +625,40 @@
             <p class="surprise-card__desc bn">শুধু আমাদের দুজনের মিষ্টি কথা বলার জায়গা</p>
             <span class="surprise-card__cta">Open Chat →</span>
           </button>
+
+          <!-- 05: Interactive Fireworks Celebration Button Card -->
+          <button id="fireworks-card-btn" class="surprise-card surprise-card--fireworks cartoon-card" type="button" data-open-modal="modal-fireworks">
+            <span class="surprise-card__badge">05</span>
+            <div class="fw-card-layout">
+              <span class="surprise-card__sticker fw-card-sticker" aria-hidden="true">
+                <svg viewBox="0 0 96 84" class="sticker-svg">
+                  <g stroke="#2d1e2e" stroke-width="2.6" stroke-linecap="round">
+                    <line x1="48" y1="42" x2="48" y2="10" />
+                    <line x1="48" y1="42" x2="76" y2="20" />
+                    <line x1="48" y1="42" x2="80" y2="48" />
+                    <line x1="48" y1="42" x2="66" y2="70" />
+                    <line x1="48" y1="42" x2="30" y2="70" />
+                    <line x1="48" y1="42" x2="16" y2="48" />
+                    <line x1="48" y1="42" x2="20" y2="20" />
+                  </g>
+                  <circle cx="48" cy="10" r="5" fill="#ffd166" stroke="#2d1e2e" stroke-width="2.2" />
+                  <circle cx="76" cy="20" r="5" fill="#ff7fa3" stroke="#2d1e2e" stroke-width="2.2" />
+                  <circle cx="80" cy="48" r="4.5" fill="#7be5d6" stroke="#2d1e2e" stroke-width="2.2" />
+                  <circle cx="66" cy="70" r="4.5" fill="#ffd166" stroke="#2d1e2e" stroke-width="2.2" />
+                  <circle cx="30" cy="70" r="4.5" fill="#ff9eb5" stroke="#2d1e2e" stroke-width="2.2" />
+                  <circle cx="16" cy="48" r="4.5" fill="#ffe28a" stroke="#2d1e2e" stroke-width="2.2" />
+                  <circle cx="20" cy="20" r="5" fill="#c8a8ff" stroke="#2d1e2e" stroke-width="2.2" />
+                  <circle class="sticker-mini-heart" cx="48" cy="42" r="10" fill="#fff5cc" stroke="#2d1e2e" stroke-width="2.8" />
+                  <path d="M48 46 C48 46, 42.5 42.5, 42.5 39.2 C42.5 37.3, 44 36, 45.6 36 C46.8 36, 47.5 36.7, 48 37.5 C48.5 36.7, 49.2 36, 50.4 36 C52 36, 53.5 37.3, 53.5 39.2 C53.5 42.5, 48 46, 48 46 Z" fill="#ff5d96" />
+                </svg>
+              </span>
+              <div class="fw-card-copy">
+                <h3 class="surprise-card__title bn">আতশবাজি ফুটাও! 🎆</h3>
+                <p class="surprise-card__desc bn">চাপ দাও — আকাশ জুড়ে আতশবাজি ফুটে তোমায় ২০২৭-এ স্বাগত জানাবে</p>
+              </div>
+              <span class="surprise-card__cta fw-card-cta">Launch Fireworks 🎆</span>
+            </div>
+          </button>
         </div>
 
         <footer class="hub-footer">
@@ -929,94 +965,109 @@
   <div id="modal-chat" class="modal" role="dialog" aria-modal="true" aria-labelledby="chat-modal-title"
     aria-hidden="true">
     <div class="modal__backdrop" data-close-modal></div>
-      <div class="modal__dialog modal__dialog--chat">
-        <button class="modal__close chat-close-btn" type="button" data-close-modal aria-label="Close chat">✕</button>
+    <div class="modal__dialog modal__dialog--chat">
+      <button class="modal__close chat-close-btn" type="button" data-close-modal aria-label="Close chat">✕</button>
 
-          <!-- Step 1: Same PIN "2024" Gate -->
-          <div id="chat-lock-view" class="chat-lock-view">
-            <div class="chat-lock-icon" aria-hidden="true">🔐💌</div>
-            <p class="chat-lock-eyebrow">Private Messenger</p>
-            <h2 id="chat-modal-title" class="chat-lock-title bn">আমাদের গোপন চ্যাট</h2>
-            <p class="chat-lock-sub bn">চ্যাট শুরু করতে পিন দাও (একই পিন)</p>
+      <!-- Step 1: Same PIN "2024" Gate -->
+      <div id="chat-lock-view" class="chat-lock-view">
+        <div class="chat-lock-icon" aria-hidden="true">🔐💌</div>
+        <p class="chat-lock-eyebrow">Private Messenger</p>
+        <h2 id="chat-modal-title" class="chat-lock-title bn">আমাদের গোপন চ্যাট</h2>
+        <p class="chat-lock-sub bn">চ্যাট শুরু করতে পিন দাও (একই পিন)</p>
 
-            <div id="chat-pin-dots" class="chat-pin-dots" aria-label="Entered chat PIN digits">
-              <span class="chat-pin-dot"></span>
-              <span class="chat-pin-dot"></span>
-              <span class="chat-pin-dot"></span>
-              <span class="chat-pin-dot"></span>
-            </div>
-
-              <p id="chat-lock-error" class="login-error chat-lock-error" role="alert" aria-live="polite"></p>
-
-              <div class="chat-dial-pad" role="group" aria-label="Chat PIN dial pad">
-                <button type="button" class="chat-dial-key" data-chat-digit="1">1</button>
-                <button type="button" class="chat-dial-key" data-chat-digit="2">2</button>
-                <button type="button" class="chat-dial-key" data-chat-digit="3">3</button>
-                <button type="button" class="chat-dial-key" data-chat-digit="4">4</button>
-                <button type="button" class="chat-dial-key" data-chat-digit="5">5</button>
-                <button type="button" class="chat-dial-key" data-chat-digit="6">6</button>
-                <button type="button" class="chat-dial-key" data-chat-digit="7">7</button>
-                <button type="button" class="chat-dial-key" data-chat-digit="8">8</button>
-                <button type="button" class="chat-dial-key" data-chat-digit="9">9</button>
-                <button type="button" class="chat-dial-key chat-dial-key--action" data-chat-action="backspace"
-                  aria-label="Delete last digit">⌫</button>
-                <button type="button" class="chat-dial-key" data-chat-digit="0">0</button>
-                <button type="button" class="chat-dial-key chat-dial-key--submit" data-chat-action="submit"
-                  aria-label="Unlock chat">♥</button>
-              </div>
-
-              <p class="chat-lock-hint">password is starting year of our relation</p>
-            </div>
-
-          <!-- Step 2: Clean Normal Messenger (Text Only, 2-Phone Live Sync, 24h Auto-Delete) -->
-          <div id="chat-room-view" class="chat-room-view hidden">
-            <header class="msg-header">
-              <div class="msg-header__profile">
-                <div class="msg-avatar" aria-hidden="true">
-                  <span>🌙</span>
-                  <i id="msg-online-dot" class="msg-avatar__dot"></i>
-                </div>
-                <div>
-                  <p class="msg-header__name bn">Moon &amp; তোমার জান</p>
-                  <p id="msg-conn-status" class="msg-header__meta bn">⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • সংযুক্ত হচ্ছে...</p>
-                </div>
-              </div>
-              <div class="msg-header__actions">
-                <button id="chat-sync-btn" class="msg-tool-btn" type="button" title="Refresh messages"
-                  aria-label="Refresh messages">↻</button>
-                <button id="chat-clear-btn" class="msg-tool-btn" type="button" title="Clear local view"
-                  aria-label="Clear local view">🗑</button>
-                <button id="chat-relock-btn" class="msg-tool-btn" type="button" title="Lock chat"
-                  aria-label="Lock chat">🔒</button>
-              </div>
-            </header>
-
-            <div id="chat-messages" class="msg-body" aria-live="polite"></div>
-
-            <!-- Clean Sender Switcher (so each phone chooses who is typing) -->
-            <div class="msg-sender-bar" role="group" aria-label="Send message as">
-              <span class="msg-sender-label bn">আমি:</span>
-              <button id="sender-moon" class="msg-sender-pill is-active" type="button" data-sender="moon">Moon
-                🌙</button>
-              <button id="sender-him" class="msg-sender-pill" type="button" data-sender="him">তোমার জান 💖</button>
-            </div>
-
-            <form id="chat-form" class="msg-composer" autocomplete="off">
-              <input id="chat-input" class="msg-input bn" type="text" placeholder="মেসেজ লিখো..."
-                aria-label="Write a message" maxlength="500" />
-              <button class="msg-send-btn" type="submit" aria-label="Send message">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M22 2 11 13"></path>
-                  <path d="M22 2 15 22l-4-9-9-4 20-7z"></path>
-                </svg>
-              </button>
-            </form>
-          </div>
+        <div id="chat-pin-dots" class="chat-pin-dots" aria-label="Entered chat PIN digits">
+          <span class="chat-pin-dot"></span>
+          <span class="chat-pin-dot"></span>
+          <span class="chat-pin-dot"></span>
+          <span class="chat-pin-dot"></span>
         </div>
+
+        <p id="chat-lock-error" class="login-error chat-lock-error" role="alert" aria-live="polite"></p>
+
+        <div class="chat-dial-pad" role="group" aria-label="Chat PIN dial pad">
+          <button type="button" class="chat-dial-key" data-chat-digit="1">1</button>
+          <button type="button" class="chat-dial-key" data-chat-digit="2">2</button>
+          <button type="button" class="chat-dial-key" data-chat-digit="3">3</button>
+          <button type="button" class="chat-dial-key" data-chat-digit="4">4</button>
+          <button type="button" class="chat-dial-key" data-chat-digit="5">5</button>
+          <button type="button" class="chat-dial-key" data-chat-digit="6">6</button>
+          <button type="button" class="chat-dial-key" data-chat-digit="7">7</button>
+          <button type="button" class="chat-dial-key" data-chat-digit="8">8</button>
+          <button type="button" class="chat-dial-key" data-chat-digit="9">9</button>
+          <button type="button" class="chat-dial-key chat-dial-key--action" data-chat-action="backspace"
+            aria-label="Delete last digit">⌫</button>
+          <button type="button" class="chat-dial-key" data-chat-digit="0">0</button>
+          <button type="button" class="chat-dial-key chat-dial-key--submit" data-chat-action="submit"
+            aria-label="Unlock chat">♥</button>
+        </div>
+
+        <p class="chat-lock-hint">password is starting year of our relation</p>
       </div>
 
-      <script src="script.js"></script>
+      <!-- Step 2: Clean Normal Messenger (Text Only, 2-Phone Live Sync, 24h Auto-Delete) -->
+      <div id="chat-room-view" class="chat-room-view hidden">
+        <header class="msg-header">
+          <div class="msg-header__profile">
+            <div class="msg-avatar" aria-hidden="true">
+              <span>🌙</span>
+              <i id="msg-online-dot" class="msg-avatar__dot"></i>
+            </div>
+            <div>
+              <p class="msg-header__name bn">Moon &amp; তোমার জান</p>
+              <p id="msg-conn-status" class="msg-header__meta bn">⏳ ২৪ ঘণ্টা পর অটো-ডিলিট • সংযুক্ত হচ্ছে...</p>
+            </div>
+          </div>
+          <div class="msg-header__actions">
+            <button id="chat-sync-btn" class="msg-tool-btn" type="button" title="Refresh messages"
+              aria-label="Refresh messages">↻</button>
+            <button id="chat-clear-btn" class="msg-tool-btn" type="button" title="Clear local view"
+              aria-label="Clear local view">🗑</button>
+            <button id="chat-relock-btn" class="msg-tool-btn" type="button" title="Lock chat"
+              aria-label="Lock chat">🔒</button>
+          </div>
+        </header>
+
+        <div id="chat-messages" class="msg-body" aria-live="polite"></div>
+
+        <!-- Clean Sender Switcher (so each phone chooses who is typing) -->
+        <div class="msg-sender-bar" role="group" aria-label="Send message as">
+          <span class="msg-sender-label bn">আমি:</span>
+          <button id="sender-moon" class="msg-sender-pill is-active" type="button" data-sender="moon">Moon
+            🌙</button>
+          <button id="sender-him" class="msg-sender-pill" type="button" data-sender="him">তোমার জান 💖</button>
+        </div>
+
+        <form id="chat-form" class="msg-composer" autocomplete="off">
+          <input id="chat-input" class="msg-input bn" type="text" placeholder="মেসেজ লিখো..."
+            aria-label="Write a message" maxlength="500" />
+          <button class="msg-send-btn" type="submit" aria-label="Send message">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 2 11 13"></path>
+              <path d="M22 2 15 22l-4-9-9-4 20-7z"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= STAGE 4 MODAL 5: FULLSCREEN FIREWORKS ("আতশবাজি") SHOW ================= -->
+  <div id="modal-fireworks" class="modal modal--fireworks" role="dialog" aria-modal="true" aria-labelledby="fw-title" aria-hidden="true">
+    <canvas id="fireworks-canvas" class="fireworks-canvas" aria-hidden="true"></canvas>
+    <button id="fw-close-btn" class="fw-close-btn" type="button" data-close-modal aria-label="Close fireworks">✕</button>
+
+    <div class="fw-overlay">
+      <p class="fw-eyebrow">🎆 Happy New Year 2027 🎆</p>
+      <h2 id="fw-title" class="fw-headline bn">আমি তোমাকে নতুন বছর ২০২৭-এ স্বাগতম</h2>
+      <p class="fw-sub bn">যেকোনো জায়গায় ট্যাপ করো — আরও আতশবাজি ফুটে উঠবে, জান! 💖</p>
+      <button id="fw-burst-btn" class="chunky-btn chunky-btn--gold fw-burst-btn" type="button">
+        <span>আরও আতশবাজি ফুটাও! 🎆</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 
 </html>

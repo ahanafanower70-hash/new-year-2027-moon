@@ -247,6 +247,11 @@
   const chatClearBtn = document.getElementById("chat-clear-btn");
   const chatRelockBtn = document.getElementById("chat-relock-btn");
 
+  const modalFireworks = document.getElementById("modal-fireworks");
+  const fireworksCanvas = document.getElementById("fireworks-canvas");
+  const fwBurstBtn = document.getElementById("fw-burst-btn");
+  const fwCloseBtn = document.getElementById("fw-close-btn");
+
   const audioToggle = document.getElementById("audio-toggle");
   const audioMuteBtn = document.getElementById("audio-mute-btn");
   const muteIcon = document.getElementById("mute-icon");
@@ -837,6 +842,7 @@
     if (!modal) return;
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
+    if (modal.id === "modal-fireworks") stopFireworksShow();
     if (activeModal === modal) activeModal = null;
   }
 
@@ -1794,6 +1800,265 @@
       if (chatUnlocked) showChatRoom();
       else showChatLock();
     });
+  });
+
+  // ---------------- Modal 5: Fullscreen Realistic Fireworks ("আতশবাজি") Show ----------------
+  const fwCtx = fireworksCanvas ? fireworksCanvas.getContext("2d") : null;
+  const FW_PALETTE = [
+    ["#ffd166", "#fff4b8", "#ff9f1c"],
+    ["#ff6f96", "#ffc2d9", "#ff2f72"],
+    ["#7ef0dc", "#d6fff6", "#2ec4b6"],
+    ["#c8a8ff", "#efe5ff", "#9b5de5"],
+    ["#ff9b71", "#ffe0cc", "#ff595e"],
+  ];
+  let fwRockets = [];
+  let fwSparks = [];
+  let fwRunning = false;
+  let fwRafId = null;
+  let fwAutoTimer = null;
+
+  function resizeFireworksCanvas() {
+    if (!fireworksCanvas || !fwCtx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    fireworksCanvas.width = Math.floor(w * dpr);
+    fireworksCanvas.height = Math.floor(h * dpr);
+    fireworksCanvas.style.width = `${w}px`;
+    fireworksCanvas.style.height = `${h}px`;
+    fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function playFireworkBoom() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!sfxCtx) sfxCtx = new AudioCtx();
+      if (sfxCtx.state === "suspended") sfxCtx.resume();
+      const now = sfxCtx.currentTime;
+
+      // Soft warm thump
+      const osc = sfxCtx.createOscillator();
+      const gain = sfxCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(145, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.24);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(sfxCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+
+      // Gentle sparkly crackle burst
+      const bufSize = Math.floor(sfxCtx.sampleRate * 0.16);
+      const buf = sfxCtx.createBuffer(1, bufSize, sfxCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i += 1) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.28));
+      }
+      const noise = sfxCtx.createBufferSource();
+      noise.buffer = buf;
+      const filter = sfxCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 1800 + Math.random() * 900;
+      const ng = sfxCtx.createGain();
+      ng.gain.setValueAtTime(0.06, now + 0.02);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      noise.connect(filter);
+      filter.connect(ng);
+      ng.connect(sfxCtx.destination);
+      noise.start(now + 0.02);
+    } catch {
+      // silent ignore
+    }
+  }
+
+  function explodeFirework(x, y, isHeart = false) {
+    const colors = FW_PALETTE[Math.floor(Math.random() * FW_PALETTE.length)];
+    const count = isHeart ? 56 : 74;
+
+    for (let i = 0; i < count; i += 1) {
+      let vx;
+      let vy;
+      if (isHeart) {
+        const t = (i / count) * Math.PI * 2;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        const scale = 0.24 + Math.random() * 0.05;
+        vx = hx * scale;
+        vy = hy * scale;
+      } else {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.6 + Math.pow(Math.random(), 0.7) * 5.8;
+        vx = Math.cos(angle) * speed;
+        vy = Math.sin(angle) * speed;
+      }
+      fwSparks.push({
+        x,
+        y,
+        px: x,
+        py: y,
+        vx,
+        vy,
+        alpha: 1,
+        decay: 0.011 + Math.random() * 0.012,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        size: 1.8 + Math.random() * 2.1,
+      });
+    }
+    playFireworkBoom();
+  }
+
+  function launchFirework(targetX, targetY) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const tx = typeof targetX === "number" ? targetX : w * (0.14 + Math.random() * 0.72);
+    const ty = typeof targetY === "number" ? targetY : h * (0.14 + Math.random() * 0.42);
+    const sx = w * (0.2 + Math.random() * 0.6);
+    const sy = h + 12;
+    const frames = 28 + Math.floor(Math.random() * 14);
+    const colors = FW_PALETTE[Math.floor(Math.random() * FW_PALETTE.length)];
+
+    fwRockets.push({
+      x: sx,
+      y: sy,
+      vx: (tx - sx) / frames,
+      vy: (ty - sy) / frames,
+      targetY: ty,
+      color: colors[0],
+      isHeart: Math.random() > 0.62,
+      life: frames,
+    });
+  }
+
+  function stepFireworks() {
+    if (!fwRunning || !fwCtx) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    // Trail fade for rich glowing sky streaks
+    fwCtx.globalCompositeOperation = "source-over";
+    fwCtx.fillStyle = "rgba(8, 5, 20, 0.2)";
+    fwCtx.fillRect(0, 0, w, h);
+
+    fwCtx.globalCompositeOperation = "lighter";
+
+    fwRockets = fwRockets.filter((r) => {
+      const px = r.x;
+      const py = r.y;
+      r.x += r.vx;
+      r.y += r.vy;
+      r.life -= 1;
+
+      fwCtx.strokeStyle = r.color;
+      fwCtx.lineWidth = 3;
+      fwCtx.beginPath();
+      fwCtx.moveTo(px, py);
+      fwCtx.lineTo(r.x, r.y);
+      fwCtx.stroke();
+
+      if (r.life <= 0 || r.y <= r.targetY) {
+        explodeFirework(r.x, r.y, r.isHeart);
+        return false;
+      }
+      return true;
+    });
+
+    fwSparks = fwSparks.filter((s) => {
+      s.px = s.x;
+      s.py = s.y;
+      s.vx *= 0.978;
+      s.vy *= 0.978;
+      s.vy += 0.068;
+      s.x += s.vx;
+      s.y += s.vy;
+      s.alpha -= s.decay;
+
+      if (s.alpha <= 0.02) return false;
+      fwCtx.globalAlpha = Math.max(0, s.alpha);
+      fwCtx.strokeStyle = s.color;
+      fwCtx.lineWidth = s.size;
+      fwCtx.lineCap = "round";
+      fwCtx.beginPath();
+      fwCtx.moveTo(s.px, s.py);
+      fwCtx.lineTo(s.x, s.y);
+      fwCtx.stroke();
+      return true;
+    });
+
+    fwCtx.globalAlpha = 1;
+    fwCtx.globalCompositeOperation = "source-over";
+    fwRafId = requestAnimationFrame(stepFireworks);
+  }
+
+  function startFireworksShow() {
+    if (!modalFireworks || !fwCtx) return;
+    resizeFireworksCanvas();
+    fwRockets = [];
+    fwSparks = [];
+    fwCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    fwRunning = true;
+    ensureMusicPlaying();
+
+    // Big opening salute!
+    launchFirework(window.innerWidth * 0.25, window.innerHeight * 0.28);
+    setTimeout(() => launchFirework(window.innerWidth * 0.75, window.innerHeight * 0.25), 220);
+    setTimeout(() => launchFirework(window.innerWidth * 0.5, window.innerHeight * 0.2), 450);
+
+    clearInterval(fwAutoTimer);
+    fwAutoTimer = setInterval(() => {
+      if (!modalFireworks.classList.contains("is-open")) {
+        stopFireworksShow();
+        return;
+      }
+      launchFirework();
+      if (Math.random() > 0.55) {
+        setTimeout(() => launchFirework(), 260);
+      }
+    }, 1050);
+
+    cancelAnimationFrame(fwRafId);
+    fwRafId = requestAnimationFrame(stepFireworks);
+  }
+
+  function stopFireworksShow() {
+    fwRunning = false;
+    clearInterval(fwAutoTimer);
+    fwAutoTimer = null;
+    cancelAnimationFrame(fwRafId);
+    fwRafId = null;
+    fwRockets = [];
+    fwSparks = [];
+  }
+
+  document.querySelectorAll('[data-open-modal="modal-fireworks"]').forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setTimeout(startFireworksShow, 60);
+    });
+  });
+
+  if (fireworksCanvas) {
+    fireworksCanvas.addEventListener("pointerdown", (e) => {
+      explodeFirework(e.clientX, e.clientY, Math.random() > 0.55);
+      launchFirework();
+    });
+  }
+
+  if (fwBurstBtn) {
+    fwBurstBtn.addEventListener("click", () => {
+      launchFirework(window.innerWidth * 0.22, window.innerHeight * 0.24);
+      setTimeout(() => launchFirework(window.innerWidth * 0.5, window.innerHeight * 0.18), 140);
+      setTimeout(() => launchFirework(window.innerWidth * 0.78, window.innerHeight * 0.26), 280);
+    });
+  }
+
+  if (fwCloseBtn) {
+    fwCloseBtn.addEventListener("click", stopFireworksShow);
+  }
+
+  window.addEventListener("resize", () => {
+    if (fwRunning) resizeFireworksCanvas();
   });
 
   // ---------------- Auto-Start Darkhaast Immediately on Page Load + First Interaction Fallback ----------------
