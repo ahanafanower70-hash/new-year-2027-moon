@@ -653,7 +653,6 @@
     burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 54, 0.85);
 
     setTimeout(() => {
-      resetStarCount();
       resetArcheryGame();
       showStage(stageGift);
       pinLocked = false;
@@ -1836,21 +1835,21 @@
   ];
   const STAR_ICONS = ["⭐", "🌟", "✨", "💫"];
   let starTimer = null;
-  // Always start fresh on every login / page load (renew star count to 0 after each login)
+  // Persist star count independently per device (never renewed/reset on login or reload)
   let caughtStars = 0;
-
-  function resetStarCount() {
-    caughtStars = 0;
-    try {
-      localStorage.removeItem(STAR_COUNT_KEY);
-    } catch {
-      // ignore
-    }
-    updateStarUnlockUI();
+  try {
+    const savedStars = parseInt(localStorage.getItem(STAR_COUNT_KEY) || "0", 10);
+    if (Number.isFinite(savedStars) && savedStars > 0) caughtStars = savedStars;
+  } catch {
+    // ignore
   }
 
   function saveStarCount() {
-    // Kept in-memory only for the current login session so every login renews from 0
+    try {
+      localStorage.setItem(STAR_COUNT_KEY, String(caughtStars));
+    } catch {
+      // ignore
+    }
   }
 
   function playStarChime() {
@@ -3646,7 +3645,7 @@
   initDeckDots();
   paintDeckCard(0);
   syncSongUI();
-  resetStarCount();
+  updateStarUnlockUI();
   initYouTubePlayer();
   updateMuteUI();
   resizeCanvases();
